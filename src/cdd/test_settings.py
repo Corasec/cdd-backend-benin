@@ -10,7 +10,8 @@ import sys
 os.environ.update(
     SECRET_KEY="tests",
     DEBUG="False",
-    DATABASE_URL="sqlite://:memory:",
+    # TEST_DATABASE_URL: run the tests on a temporary MySQL server
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL", "sqlite://:memory:"),
     NO_SQL_URL="http://couchdb.invalid",
     NO_SQL_USER="tests",
     NO_SQL_PASS="tests",
@@ -32,7 +33,7 @@ sys.modules["cdd.local_settings"] = None
 
 from cdd.settings import *  # noqa: E402, F401, F403
 
-DEFAULT_FILE_STORAGE = "tests.fakes.MemoryStorage"
+STORAGES["default"] = {"BACKEND": "tests.fakes.MemoryStorage"}  # noqa: F405
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 CACHES["login_limit"] = {  # noqa: F405
     "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

@@ -10,12 +10,12 @@ cloudant==2.15.0
 coreapi==2.3.3
 coreschema==0.0.4
 distlib==0.3.4
-Django==4.0.4
-django-bootstrap4==22.1
-django-environ==0.8.1
-django-storages==1.13.1
-djangorestframework==3.13.1
-drf-spectacular==0.23.1
+Django==4.2.30
+django-bootstrap4==25.1
+django-environ==0.12.0
+django-storages==1.14.6
+djangorestframework==3.16.1
+drf-spectacular==0.30.0
 factory-boy==3.2.1
 Faker==13.6.0
 filelock==3.6.0
@@ -55,7 +55,7 @@ ruamel.yaml.clib==0.2.6
 s3transfer==0.6.0
 six==1.16.0
 soupsieve==2.3.2.post1
-sqlparse==0.4.2
+sqlparse==0.5.3
 toml==0.10.2
 tomli==2.0.1
 uritemplate==4.1.1
@@ -66,5 +66,5 @@ numpy==1.25.2
 pandas==2.0.3
 tzdata==2023.3
 openpyxl==3.1.2
-django-filter==23.2
-django-cors-headers==4.3.1
+django-filter==25.1
+django-cors-headers==4.9.0

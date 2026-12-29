@@ -148,3 +148,12 @@ class RestrictedActionsTests(ProjectTestCase):
             fetch_redirect_response=False,
         )
         self.assertFalse(FormField.objects.exists())
+
+
+class LogoutTests(ProjectTestCase):
+    def test_logout_button(self):
+        self.login(admin=True)
+        page = self.client.get("/fr/phases/")
+        self.assertContains(page, '<form method="post" action="/fr/logout/">')
+        self.client.post("/fr/logout/")
+        self.assertNotIn("_auth_user_id", self.client.session)

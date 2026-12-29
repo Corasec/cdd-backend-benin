@@ -4,6 +4,8 @@ List of features add to the project
 
 ## Non publié
 
+- Django 4.2 et bibliothèques liées ; la déconnexion se fait par un bouton (requête POST).
+- Fichiers statiques régénérés au démarrage du conteneur.
 - Synchronisation des tâches : chaque fichier reste sous l'intitulé de sa pièce jointe, même si l'ordre du modèle change.
 - Une pièce retirée du modèle est conservée chez l'agent si elle contient un fichier.
 - Pièces jointes numérotées sans trou, et doublons vides créés par l'application mobile 1.0.0 supprimés.

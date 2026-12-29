@@ -60,10 +60,12 @@
 {#            </div>#}
 {#        </li>#}
         <li class="nav-item white-shaded-nav-item">
-            <a class="nav-link" href="{% url 'dashboard:authentication:logout' %}" title="{% translate 'Logout' %}"
-               role="button">
-                <i class="fa fa-sign-out align-bottom"></i>
-            </a>
+            <form method="post" action="{% url 'dashboard:authentication:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-link btn btn-link" title="{% translate 'Logout' %}">
+                    <i class="fa fa-sign-out align-bottom"></i>
+                </button>
+            </form>
         </li>
     </ul>
 </nav>

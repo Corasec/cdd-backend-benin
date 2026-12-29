@@ -27,6 +27,8 @@ case "$1" in
     ;;
 
     serve )
+        # nginx reads the static files in a volume, kept from one version to the next
+        python ./manage.py collectstatic --noinput -v 0
         gunicorn cdd.wsgi:application \
         --bind 0.0.0.0:9000 \
         --workers 4 \

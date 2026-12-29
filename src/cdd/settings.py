@@ -155,8 +155,6 @@ USE_I18N = True
 
 USE_TZ = True
 
-USE_L10N = True
-
 # Translation
 LOCALE_PATHS = [os.path.join(BASE_DIR, "locale")]
 
@@ -240,7 +238,12 @@ REST_FRAMEWORK = {
 
 
 # S3
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+STORAGES = {
+    "default": {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
 
 AWS_STORAGE_BUCKET_NAME = env("S3_BUCKET")
 
