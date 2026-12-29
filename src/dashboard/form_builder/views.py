@@ -4,9 +4,10 @@ from django.shortcuts import render
 from django.http import Http404
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import generic
+from django.views.decorators.http import require_POST
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy
-from django.shortcuts import redirect, get_list_or_404
+from django.shortcuts import redirect, get_list_or_404, get_object_or_404
 from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
 from no_sql_client import NoSQLClient
 from process_manager.models import FormType, FormField
@@ -22,6 +23,7 @@ from authentication.permissions import (
     CDDSpecialistPermissionRequiredMixin,
     SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
+    admin_required,
 )
 
 
@@ -343,18 +345,12 @@ class UpdateFormTypeView_OLD(
 #             raise Http404
 
 
+@admin_required
+@require_POST
 def delete_formfield(request, pk):
     """This functions is for custom added delete button functionality. If you don't want to use custom delete buttons than don't add this"""
-    try:
-        form_field = FormField.objects.get(id=pk)
-    except FormField.DoesNotExist:
-        messages.success(request, gettext_lazy("Object does not exist"))
-        return redirect(
-            "dashboard:form_builder:update_form_type", pk=form_field.form_type.id
-        )
-
+    form_field = get_object_or_404(FormField, id=pk)
+    form_id = form_field.form_id
     form_field.delete()
     messages.success(request, gettext_lazy("Form deleted successfully"))
-    return redirect(
-        "dashboard:form_builder:update_form_type", pk=form_field.form_type.id
-    )
+    return redirect("dashboard:form_builder:update_form", pk=form_id)

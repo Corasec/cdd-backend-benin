@@ -72,19 +72,17 @@
                                     <span class="_mobile"><i class="fa fa-edit"></i></span>
                                 </a>
                                 {% if activity.order > 1 %}
-                                <a href="{% url 'dashboard:activities:MoveUp' activity.pk %}"
-                                    class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
+                                <form action="{% url 'dashboard:activities:MoveUp' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
                                     <span class="_web">Monter</span>
                                     <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
-                                </a>               
+                                </button></form>               
                                 {% endif %}
                                 
                                 {% if activity.order != nbr_activities %}
-                                <a href="{% url 'dashboard:activities:MoveDown' activity.pk %}"
-                                    class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
+                                <form action="{% url 'dashboard:activities:MoveDown' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
                                     <span class="_web">Descendre</span>
                                     <span class="_mobile"><i class="fa fa-arrow-down"></i></span>
-                                </a>
+                                </button></form>
                                 {% endif %}
                                 
                                 <a href="{% url 'dashboard:activities:delete' activity.pk %}"

@@ -30,19 +30,17 @@
                         </a>
 
                         {% if phase.order > 1 %}
-                        <a href="{% url 'dashboard:phases:MoveUp' phase.pk %}"
-                            class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
+                        <form action="{% url 'dashboard:phases:MoveUp' phase.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
                             <span class="_web">Monter</span>
                             <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
-                        </a>
+                        </button></form>
 
                         {% endif %}
                         {% if phase.order != maxOrder %}                     
-                        <a href="{% url 'dashboard:phases:MoveDown' phase.pk %}"
-                            class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
+                        <form action="{% url 'dashboard:phases:MoveDown' phase.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
                             <span class="_web">Descendre</span>
                             <span class="_mobile"><i class="fa fa-arrow-down"></i></span>
-                        </a>
+                        </button></form>
                         {% endif %}
                         
                         <a href="{% url 'dashboard:phases:delete' phase.pk %}"

@@ -941,20 +941,17 @@ def reset_tasks():
         task.save()
 
 
-def create_training_facilitators(start=1, amount=1):
+def create_training_facilitators(start=1, amount=1, *, password):
     count = start
     while count <= amount:
         facilitator = Facilitator(
             username="training" + str(count),
-            password="123learn",
+            # hashed here: save() only hashes a password changed after __init__
+            password=make_password(password),
             active=True,
             training_mode=True,
         )
         facilitator.save(replicate_design=False)
-        password = make_password(facilitator.password, salt=None, hasher="default")
-        query_facilitator = Facilitator.objects.filter(id=facilitator.id).update(
-            password=password
-        )
         doc = {
             "name": "Training Acccount",
             "email": "training@test.com",

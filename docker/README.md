@@ -39,4 +39,7 @@ docker compose up -d
 docker compose logs --tail=100 dango-app
 ```
 
+`app/data/nginx/nginx.conf` est un modèle : remplacer `<DATABASE_SERVER_IP>` par l'adresse du serveur
+qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un serveur en service.
+
 Retour arrière : remettre le tag précédent et relancer les mêmes commandes.

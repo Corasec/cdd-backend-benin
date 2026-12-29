@@ -14,7 +14,6 @@ class AuthMixinSerializer(serializers.Serializer):
     def validate(self, attrs):
         username = attrs.get("no_sql_user")
         password = attrs.get("no_sql_pass")
-        print(username, password)
         facilitator = Facilitator.objects.filter(
             no_sql_user=username, no_sql_pass=password
         )

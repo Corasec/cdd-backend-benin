@@ -1,0 +1,85 @@
+from unittest import mock
+
+from botocore.exceptions import EndpointConnectionError
+from django.test import SimpleTestCase
+from django.urls import reverse
+
+from attachments.utils import get_proof_of_work_key
+from tests.base import ProjectTestCase
+from tests.fakes import MemoryStorage
+
+
+class ProofOfWorkKeyTests(SimpleTestCase):
+    def test_key(self):
+        for url, key in [
+            ("https://s.example/bucket/proof_of_work/a.jpg", "proof_of_work/a.jpg"),
+            (
+                "http://1.2.3.4:9000/b/proof_of_work/a.jpg?X-Amz=1",
+                "proof_of_work/a.jpg",
+            ),
+            (
+                "https://s.example/b/proof_of_work/PV%20r%C3%A9union.pdf",
+                "proof_of_work/PV réunion.pdf",
+            ),
+            ("https://s.example/bucket/other/a.jpg", None),
+            ("https://s.example/bucket/proof_of_work/", None),
+            ("https://s.example/proof_of_work/../secret.txt", None),
+            ("https://s.example/proof_of_work/%2e%2e/secret.txt", None),
+            ("http://127.0.0.1:5984/_all_dbs", None),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(get_proof_of_work_key(url), key)
+
+
+class ServeProofOfWorkTests(ProjectTestCase):
+    def get(self, file_url):
+        return self.client.get(
+            reverse(
+                "dashboard:facilitators:serve_minio_file",
+                kwargs={"file_path": file_url},
+            )
+        )
+
+    def setUp(self):
+        super().setUp()
+        self.login()
+
+    def test_serves_images_and_pdf_inline(self):
+        for name, content_type in [
+            ("photo.jpg", "image/jpeg"),
+            ("PV réunion.pdf", "application/pdf"),
+            ("photo.webp", "image/webp"),
+        ]:
+            with self.subTest(name=name):
+                MemoryStorage.files[f"proof_of_work/{name}"] = b"contenu"
+                response = self.get(f"https://s.example/bucket/proof_of_work/{name}")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(b"".join(response.streaming_content), b"contenu")
+                self.assertEqual(response["Content-Type"], content_type)
+                self.assertTrue(response["Content-Disposition"].startswith("inline"))
+
+    def test_other_files_are_downloaded(self):
+        for name in ("page.html", "image.svg"):
+            with self.subTest(name=name):
+                MemoryStorage.files[f"proof_of_work/{name}"] = b"<script></script>"
+                response = self.get(f"https://s.example/bucket/proof_of_work/{name}")
+                self.assertEqual(response["Content-Type"], "application/octet-stream")
+                self.assertTrue(
+                    response["Content-Disposition"].startswith("attachment")
+                )
+
+    def test_never_contacts_the_host_of_the_url(self):
+        with mock.patch("socket.socket.connect", side_effect=AssertionError):
+            for url in (
+                "http://127.0.0.1:5984/_all_dbs",
+                "http://127.0.0.1/proof_of_work/absent.jpg",
+            ):
+                with self.subTest(url=url):
+                    self.assertEqual(self.get(url).status_code, 404)
+
+    def test_storage_failure(self):
+        error = EndpointConnectionError(endpoint_url="http://storage.invalid")
+        with mock.patch.object(MemoryStorage, "_open", side_effect=error):
+            with self.assertLogs("dashboard.facilitators.views", "ERROR"):
+                response = self.get("https://s.example/b/proof_of_work/a.jpg")
+        self.assertEqual(response.status_code, 502)

@@ -1,0 +1,150 @@
+import re
+
+from django.test import Client
+from django.urls import get_resolver, reverse
+from django.urls.resolvers import URLResolver
+
+from process_manager.models import Activity, FormField, Phase, Project, Task
+from tests.base import ProjectTestCase
+
+PUBLIC = {"login", "logout"}
+AJAX = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+
+
+def dashboard_routes(resolver=None, namespaces=()):
+    """Every (name, kwargs) of the dashboard, so that new pages are checked too."""
+    for pattern in (resolver or get_resolver()).url_patterns:
+        if isinstance(pattern, URLResolver):
+            names = namespaces + ((pattern.namespace,) if pattern.namespace else ())
+            yield from dashboard_routes(pattern, names)
+        elif namespaces[:1] == ("dashboard",):
+            kwargs = {
+                name: 1 if type(converter).__name__ == "IntConverter" else "x"
+                for name, converter in pattern.pattern.converters.items()
+            }
+            yield ":".join(namespaces + (pattern.name,)), kwargs
+
+
+class AnonymousAccessTests(ProjectTestCase):
+    def test_every_page_requires_a_login(self):
+        self.create_process()
+        routes = [r for r in dashboard_routes() if r[0].split(":")[-1] not in PUBLIC]
+        self.assertGreater(len(routes), 35)
+        for name, kwargs in routes:
+            for method in ("get", "post"):
+                with self.subTest(name=name, method=method):
+                    url = reverse(name, kwargs=kwargs)
+                    response = getattr(self.client, method)(url, **AJAX)
+                    self.assertEqual(response.status_code, 302)
+                    self.assertTrue(response["Location"].startswith("/?next="))
+        self.assertEqual(Project.objects.count(), 1)
+        self.assertEqual(Task.objects.count(), 2)
+        self.assertEqual(FormField.objects.count(), 1)
+
+
+class RestrictedActionsTests(ProjectTestCase):
+    def setUp(self):
+        super().setUp()
+        self.create_process()
+        self.deletions = [
+            ("dashboard:tasks:delete", self.tasks[0]),
+            ("dashboard:activities:delete", self.activities[0]),
+            ("dashboard:phases:delete", self.phase),
+            ("dashboard:projects:delete", self.project),
+        ]
+        self.moves = [
+            ("dashboard:phases:MoveDown", self.phase, Phase),
+            ("dashboard:activities:MoveDown", self.activities[0], Activity),
+            ("dashboard:tasks:MoveDown", self.tasks[0], Task),
+        ]
+
+    def test_non_admin_cannot_change_anything(self):
+        self.login()
+        targets = [(name, obj) for name, obj, *_ in self.deletions + self.moves]
+        for name, obj in targets:
+            with self.subTest(name=name):
+                url = reverse(name, args=[obj.pk])
+                self.assertEqual(self.client.post(url).status_code, 404)
+                obj.refresh_from_db()
+        self.assertEqual(self.phase.order, 1)
+
+    def test_non_admin_can_read_details(self):
+        self.login()
+        for name, obj in [
+            ("dashboard:phases:phase_Detail", self.phase),
+            ("dashboard:activities:activity_Detail", self.activities[0]),
+            ("dashboard:tasks:task_detail", self.tasks[0]),
+        ]:
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name, args=[obj.pk]))
+                self.assertEqual(response.status_code, 200)
+
+    def test_admin_deletes_after_confirmation(self):
+        self.login(admin=True)
+        design = self.couch["process_design"]
+        for name, obj in self.deletions:
+            with self.subTest(name=name):
+                url = reverse(name, args=[obj.pk])
+                self.assertContains(self.client.get(url), "csrfmiddlewaretoken")
+                self.assertTrue(type(obj).objects.filter(pk=obj.pk).exists())
+                self.client.post(url)
+                self.assertFalse(type(obj).objects.filter(pk=obj.pk).exists())
+                self.assertNotIn(obj.couch_id, design)
+
+    def test_admin_moves_with_post_only(self):
+        self.login(admin=True)
+        for name, obj, model in self.moves:
+            with self.subTest(name=name):
+                url = reverse(name, args=[obj.pk])
+                self.assertEqual(self.client.get(url).status_code, 405)
+                self.assertEqual(model.objects.get(pk=obj.pk).order, 1)
+                response = self.client.post(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(model.objects.get(pk=obj.pk).order, 2)
+                doc = self.couch["process_design"][obj.couch_id]
+                self.assertEqual(doc["order"], 2)
+
+    def test_move_buttons_send_a_valid_form(self):
+        user = self.login(admin=True)
+        browser = Client(enforce_csrf_checks=True)
+        browser.force_login(user)
+        for page, move in [
+            (reverse("dashboard:phases:phases_list"), "dashboard:phases:MoveDown"),
+            (
+                reverse("dashboard:phases:phase_Detail", args=[self.phase.pk]),
+                "dashboard:activities:MoveDown",
+            ),
+            (
+                reverse(
+                    "dashboard:activities:activity_Detail",
+                    args=[self.activities[0].pk],
+                ),
+                "dashboard:tasks:MoveDown",
+            ),
+        ]:
+            with self.subTest(move=move):
+                html = browser.get(page).content.decode()
+                url_pattern = re.escape(reverse(move, args=[0])[:-1])
+                action, token = re.search(
+                    rf'<form action="({url_pattern}\d+)" method="post".*?'
+                    r'csrfmiddlewaretoken" value="([^"]+)"',
+                    html,
+                    re.S,
+                ).groups()
+                self.assertEqual(browser.post(action).status_code, 403)
+                response = browser.post(action, {"csrfmiddlewaretoken": token})
+                self.assertEqual(response.status_code, 302)
+
+    def test_admin_deletes_a_form_field(self):
+        self.login(admin=True)
+        url = reverse(
+            "dashboard:form_builder:delete_form_field", args=[self.form_field.pk]
+        )
+        self.assertEqual(self.client.get(url).status_code, 405)
+        response = self.client.post(url)
+        self.assertRedirects(
+            response,
+            reverse("dashboard:form_builder:update_form", args=[self.form_type.pk]),
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(FormField.objects.exists())
