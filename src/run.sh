@@ -34,7 +34,7 @@ case "$1" in
     ;;
 
     test )
-      pytest --cov=app --cov-report=xml
+      python ./manage.py test --settings=cdd.test_settings
     ;;
 
     * )

@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
+from django.views.decorators.http import require_POST
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from datetime import datetime
 from django.template import loader
@@ -20,6 +21,7 @@ from authentication.permissions import (
     CDDSpecialistPermissionRequiredMixin,
     SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
+    admin_required,
 )
 
 
@@ -207,6 +209,7 @@ class ProjectDetailView(
         return self.doc
 
 
+@admin_required
 def update(request, id):
     project = Project.objects.get(id=id)
     template = loader.get_template("projects/update.html")
@@ -216,6 +219,8 @@ def update(request, id):
     return HttpResponse(template.render(context, request))
 
 
+@admin_required
+@require_POST
 def updaterecord(request, id):
     name = request.POST["name"]
     description = request.POST["description"]
@@ -245,6 +250,7 @@ def updaterecord(request, id):
     return redirect("dashboard:projects:list")
 
 
+@admin_required
 def delete(request, id):
     project = Project.objects.get(id=id)
 

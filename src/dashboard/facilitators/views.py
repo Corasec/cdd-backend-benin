@@ -1,4 +1,5 @@
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import redirect
@@ -32,9 +33,15 @@ from authentication.permissions import (
 )
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_TASKS_COMPLETION_TIMEOUT
 from django.core.cache import cache
-import requests
-from django.http import HttpResponse
-import urllib.parse
+from django.core.files.storage import default_storage
+from django.http import FileResponse, HttpResponse
+from botocore.exceptions import BotoCoreError, ClientError
+from attachments.utils import get_proof_of_work_key
+import logging
+import mimetypes
+import posixpath
+
+logger = logging.getLogger(__name__)
 
 
 class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -71,6 +78,8 @@ class FacilitatorMixin:
     facilitator_db_name = None
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         nsc = NoSQLClient()
         try:
             self.facilitator_db_name = kwargs["id"]
@@ -650,6 +659,8 @@ class UpdateFacilitatorView(
     facilitator_db_name = None
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         nsc = NoSQLClient()
         try:
             self.facilitator = self.get_object()
@@ -718,22 +729,34 @@ class UpdateFacilitatorView(
         return redirect("dashboard:facilitators:list")
 
 
+@login_required
 def serve_minio_file(request, file_path):
-    # minio_base_url = "https://s29.q4cdn.com/175625835/files/doc_downloads/"  # Replace with your Minio base URL
-    # minio_url = minio_base_url + file_path
-    minio_url = file_path
-    try:
-        # Fetch the file from Minio
-        response = requests.get(minio_url)
-        content_type = response.headers.get("Content-Type", "application/octet-stream")
+    """Serve a proof of work from our own storage.
 
-        if response.status_code == 200:
-            # Serve the Minio file content as the response
-            response = HttpResponse(response.content, content_type=content_type)
-            # response['Content-Disposition'] = f'inline; filename="{file_path.split("/")[-1]}"'
-            # print("response['Content-Disposition']", response['Content-Disposition'])
-            return response
-        else:
-            return HttpResponse("File not found", status=404)
-    except requests.exceptions.RequestException as e:
-        return HttpResponse(f"Error: {str(e)}", status=500)
+    `file_path` is the url saved in the task document. Only the object key is used:
+    the file is read from our bucket and the host of the url is never contacted.
+    """
+    key = get_proof_of_work_key(file_path)
+    if not key:
+        raise Http404
+    try:
+        stored_file = default_storage.open(key, "rb")
+    except FileNotFoundError:
+        raise Http404
+    except (BotoCoreError, ClientError):
+        logger.exception("Storage error while reading a proof of work")
+        return HttpResponse(status=502)
+
+    content_type = (
+        mimetypes.guess_type(key, strict=False)[0] or "application/octet-stream"
+    )
+    # anything else (html, svg...) could run scripts on our domain: download only
+    inline = content_type == "application/pdf" or (
+        content_type.startswith("image/") and content_type != "image/svg+xml"
+    )
+    return FileResponse(
+        stored_file,
+        as_attachment=not inline,
+        filename=posixpath.basename(key),
+        content_type=content_type if inline else "application/octet-stream",
+    )

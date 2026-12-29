@@ -1,4 +1,5 @@
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -6,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
+from django.views.decorators.http import require_POST
 from datetime import datetime
 
 from process_manager.models import Phase, Project, Activity, Task
@@ -17,6 +19,7 @@ from authentication.permissions import (
     CDDSpecialistPermissionRequiredMixin,
     SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
+    admin_required,
 )
 
 
@@ -83,6 +86,7 @@ class CreatePhaseFormView(
         return super().form_valid(form)
 
 
+@admin_required
 def delete(request, id):
     phase = Phase.objects.get(id=id)
     all_activity = Activity.objects.filter(phase_id=phase.id).all()
@@ -108,6 +112,8 @@ def delete(request, id):
     return render(request, "phases/phase_confirm_delete.html", {"phase": phase})
 
 
+@admin_required
+@require_POST
 def changeOrderUp(request, id):
     phase = Phase.objects.get(id=id)
     if phase:
@@ -153,6 +159,8 @@ def changeOrderUp(request, id):
     return redirect("dashboard:phases:list")
 
 
+@admin_required
+@require_POST
 def changeOrderDown(request, id):
     phase = Phase.objects.get(id=id)
     phase_count = Phase.objects.all().count()
@@ -288,6 +296,7 @@ class PhaseDetailView(
         return self.phase
 
 
+@login_required
 def phase_detail_view(request, id):
     try:
         phase = Phase.objects.get(id=id)

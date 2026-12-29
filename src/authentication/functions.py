@@ -34,7 +34,7 @@ def excel_file_to_dict(excel_file):
 
 
 # TO DO : refactor save functions DRY
-def save_agents_sc_csv_datas_to_db(agent_file, sheet="SC") -> str:
+def save_agents_sc_csv_datas_to_db(agent_file, sheet="SC", *, password) -> str:
     """Function to save agents (here SC role) from csv/excel file to the database"""
     # load file
     role = "SC"
@@ -66,9 +66,7 @@ def save_agents_sc_csv_datas_to_db(agent_file, sheet="SC") -> str:
         facilitator, created = Facilitator.objects.get_or_create(
             username=username,
             defaults={
-                "password": make_password(
-                    "passwordexample", salt=None, hasher="default"
-                ),
+                "password": make_password(password, salt=None, hasher="default"),
                 "active": True,
                 "role": role,
             },
@@ -147,7 +145,9 @@ def save_agents_sc_csv_datas_to_db(agent_file, sheet="SC") -> str:
     return message
 
 
-def save_agents_fc_csv_datas_to_db(agent_file, sheet="FC") -> str:
+def save_agents_fc_csv_datas_to_db(
+    agent_file, sheet="FC", *, password, usernames=None
+) -> str:
     """Function to save agents (here FC role) from csv/excel file to the database"""
     # load file
     role = "FC"
@@ -175,16 +175,13 @@ def save_agents_fc_csv_datas_to_db(agent_file, sheet="FC") -> str:
             username = f"{nom_words[0]}_{nom_words[1]}"
         else:
             username = f"{nom_words[0]}"
-        # two special edge case
-        if row["NOM"].strip() == "MAMA SAMBO Binta":
-            username = "MAMA_SAMBO_Bin"
-        if row["NOM"].strip() == "MAMA SAMBO Barikissou":
-            username = "MAMA_SAMBO_Bar"
+        # agents whose generated usernames would be identical: {"NOM": "username"}
+        username = (usernames or {}).get(row["NOM"].strip(), username)
 
         facilitator, created = Facilitator.objects.get_or_create(
             username=username,
             defaults={
-                "password": make_password("password", salt=None, hasher="default"),
+                "password": make_password(password, salt=None, hasher="default"),
                 "active": True,
                 "role": role,
             },
@@ -276,7 +273,9 @@ def save_agents_fc_csv_datas_to_db(agent_file, sheet="FC") -> str:
     return message
 
 
-def save_agents_not_yet_fc_csv_datas_to_db(agent_file, sheet="Nouveaux") -> str:
+def save_agents_not_yet_fc_csv_datas_to_db(
+    agent_file, sheet="Nouveaux", *, password
+) -> str:
     """Function to save proxy agents not yet recruted
     but job filled by an agent with higher role
     from csv/excel file to the database
@@ -311,9 +310,7 @@ def save_agents_not_yet_fc_csv_datas_to_db(agent_file, sheet="Nouveaux") -> str:
         facilitator, created = Facilitator.objects.get_or_create(
             username=username,
             defaults={
-                "password": make_password(
-                    "passwordexample", salt=None, hasher="default"
-                ),
+                "password": make_password(password, salt=None, hasher="default"),
                 "active": True,
                 "role": role,
             },
@@ -400,13 +397,13 @@ def save_agents_not_yet_fc_csv_datas_to_db(agent_file, sheet="Nouveaux") -> str:
     return message
 
 
-def change_facilitator_default_password(develop_mode=False, training_mode=False):
+def change_facilitator_default_password(
+    develop_mode=False, training_mode=False, *, password
+):
     facilitators = Facilitator.objects.filter(
         develop_mode=develop_mode, training_mode=training_mode
     )
     for facilitator in facilitators:
-        facilitator.password = make_password(
-            "passwordexample", salt=None, hasher="default"
-        )
+        facilitator.password = make_password(password, salt=None, hasher="default")
         facilitator.simple_save()
     print("passwords changed succesfully")

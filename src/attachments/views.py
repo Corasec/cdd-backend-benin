@@ -1,12 +1,12 @@
-import os
 from django.conf import settings
+from django.core.files.storage import default_storage
 
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import generics, parsers
 from rest_framework.response import Response
-from storages.backends.s3boto3 import S3Boto3Storage
 
 from attachments.serializers import TaskFileSerializer
+from attachments.utils import get_available_key
 from rest_framework import serializers
 
 
@@ -32,33 +32,11 @@ class UploadIssueAttachmentAPIView(generics.GenericAPIView):
 
         data = serializer.validated_data
 
-        file_directory_within_bucket = "proof_of_work/"
-        file_path_within_bucket = os.path.join(
-            file_directory_within_bucket, data["file"].name
+        # The mobile app 1.0.0 stores `fileUrl` without checking the status: a file
+        # sent again (e.g. after a network failure) must get a valid url too.
+        key = get_available_key(default_storage, data["file"].name)
+        saved_key = default_storage.save(key, data["file"])
+        return Response(
+            {"message": "OK", "fileUrl": default_storage.url(saved_key)},
+            status=201,
         )
-
-        media_storage = S3Boto3Storage()
-
-        if not media_storage.exists(
-            file_path_within_bucket
-        ):  # avoid overwriting existing file
-            media_storage.save(file_path_within_bucket, data["file"])
-            file_url = media_storage.url(file_path_within_bucket)
-            return Response(
-                {
-                    "message": "OK",
-                    "fileUrl": file_url,
-                },
-                status=201,
-            )
-        else:
-            return Response(
-                {
-                    "message": "Error: file {filename} already exists at {file_directory} in bucket {bucket_name}".format(
-                        filename=data["file"].name,
-                        file_directory=file_directory_within_bucket,
-                        bucket_name=media_storage.bucket_name,
-                    ),
-                },
-                status=400,
-            )

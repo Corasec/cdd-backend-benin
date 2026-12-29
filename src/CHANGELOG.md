@@ -4,6 +4,13 @@ List of features add to the project
 
 ## unreleased
 
+- every dashboard page now requires a login; deleting and reordering require an administrator and a POST request
+- proofs of work are read from the project storage only
+- a file sent again by the mobile app is saved under another name instead of being refused
+- CouchDB credentials are no longer written to the logs
+- agent import functions receive the initial password as a parameter
+- new test suite (`python3 manage.py test --settings=cdd.test_settings`)
+
 - updated `sync_tasks()` method to reflet previous change
 - added `manager_role` to `task` model. Need to match `role` field of model `facilitator` to be assign to the agent (changed `task` and `facilitaor` related form views and template accordingly )
 - changed administrative level allocation to agent

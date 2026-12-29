@@ -1,4 +1,5 @@
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import redirect, render
@@ -6,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
+from django.views.decorators.http import require_POST
 from datetime import datetime
 
 from process_manager.models import Phase, Activity, Project, Task
@@ -17,6 +19,7 @@ from authentication.permissions import (
     CDDSpecialistPermissionRequiredMixin,
     SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
+    admin_required,
 )
 
 
@@ -128,6 +131,7 @@ class CreateActivityForm(
         )
 
 
+@admin_required
 def delete(request, id):
     activity = Activity.objects.get(id=id)
     all_task = Task.objects.filter(activity_id=activity.id).all()
@@ -251,6 +255,7 @@ class UpdateActivityView(
         # return redirect('dashboard:phases:phase_detail', activity.phase.id)
 
 
+@login_required
 def activity_detail_view(request, id):
     try:
         activity = Activity.objects.get(id=id)
@@ -270,6 +275,8 @@ def activity_detail_view(request, id):
     )
 
 
+@admin_required
+@require_POST
 def changeOrderUp(request, id):
     activity = Activity.objects.get(id=id)
     if activity:
@@ -317,15 +324,11 @@ def changeOrderUp(request, id):
                     docu = activity_db[query_result[0]["_id"]]
                     nsc.update_doc(activity_db, docu["_id"], doc)
 
-    phase = Phase.objects.get(id=activity.phase.id)
-    activities = list(Activity.objects.filter(phase_id=phase.id).order_by("order"))
-    return render(
-        request,
-        "phases/phase_detail.html",
-        context={"phase": phase, "activities": activities},
-    )
+    return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)
 
 
+@admin_required
+@require_POST
 def changeOrderDown(request, id):
     activity = Activity.objects.get(id=id)
     activity_count = Activity.objects.filter(phase_id=activity.phase_id).all().count()
@@ -368,11 +371,4 @@ def changeOrderDown(request, id):
                 docu = activity_db[query_result[0]["_id"]]
                 nsc.update_doc(activity_db, docu["_id"], doc)
 
-    phase = Phase.objects.get(id=activity.phase.id)
-    activities = list(Activity.objects.filter(phase_id=phase.id).order_by("order"))
-
-    return render(
-        request,
-        "phases/phase_detail.html",
-        context={"phase": phase, "activities": activities},
-    )
+    return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)

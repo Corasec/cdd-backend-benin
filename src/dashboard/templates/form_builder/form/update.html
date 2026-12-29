@@ -127,7 +127,7 @@
                                                 </button>
                                             </div>
                                             <div class="modal-footer">
-                                                <a href="{% url 'dashboard:form_builder:delete_form_field' formss.instance.pk %}" type="button" class="btn btn-primary">{% translate 'Yes, Delete' %}</a>
+                                                <button type="submit" formaction="{% url 'dashboard:form_builder:delete_form_field' formss.instance.pk %}" formmethod="post" formnovalidate class="btn btn-primary">{% translate 'Yes, Delete' %}</button>
                                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">{% translate 'Close' %}</button>
                                             </div>
                                         </div>
