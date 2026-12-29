@@ -1,10 +1,15 @@
-version: '3'
+# Journaux limités à 5 fichiers de 10 Mo par conteneur
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   dango-app:
     image: cosobenin/cdd-app:v1.2.1
     restart: always
-    ports:
-      - '9000:9000'
+    logging: *logging
     network_mode: "host"
     environment: # these variables are mapped from the .env file
       SECRET_KEY: '${SECRET_KEY}'
@@ -28,12 +33,10 @@ services:
       - static-content:/usr/appserver/static
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.31.11-alpine
     restart: always
+    logging: *logging
     command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
-    ports:
-      - '80:80'
-      - '443:443'
     network_mode: "host"
     volumes:
       - ./data/nginx:/etc/nginx/conf.d
