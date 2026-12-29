@@ -25,3 +25,6 @@ __pycache__/
 
 # dotenv
 .env
+
+# Chemin secret d'administration de CouchDB
+docker/app/data/nginx/*.inc
