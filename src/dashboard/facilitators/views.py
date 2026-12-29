@@ -38,10 +38,21 @@ from django.http import FileResponse, HttpResponse
 from botocore.exceptions import BotoCoreError, ClientError
 from attachments.utils import get_proof_of_work_key
 import logging
-import mimetypes
 import posixpath
 
 logger = logging.getLogger(__name__)
+
+# proofs of work displayed in the browser (not `mimetypes`: it depends on the system)
+INLINE_CONTENT_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".heic": "image/heic",
+    ".bmp": "image/bmp",
+    ".pdf": "application/pdf",
+}
 
 
 class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -747,16 +758,12 @@ def serve_minio_file(request, file_path):
         logger.exception("Storage error while reading a proof of work")
         return HttpResponse(status=502)
 
-    content_type = (
-        mimetypes.guess_type(key, strict=False)[0] or "application/octet-stream"
-    )
-    # anything else (html, svg...) could run scripts on our domain: download only
-    inline = content_type == "application/pdf" or (
-        content_type.startswith("image/") and content_type != "image/svg+xml"
-    )
+    extension = posixpath.splitext(key)[1].lower()
+    # any other type (html, svg...) could run scripts on our domain: download only
+    content_type = INLINE_CONTENT_TYPES.get(extension)
     return FileResponse(
         stored_file,
-        as_attachment=not inline,
+        as_attachment=content_type is None,
         filename=posixpath.basename(key),
-        content_type=content_type if inline else "application/octet-stream",
+        content_type=content_type or "application/octet-stream",
     )
