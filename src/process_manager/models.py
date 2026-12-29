@@ -317,9 +317,6 @@ class BaseModel(models.Model):
 
     def to_dict(self):
         """Return Dict representation of the model"""
-        import pdb
-
-        pdb.set_trace()
         # from process_manager.serializers import FormFieldSerializer
         # return FormFieldSerializer(self).data
         # from process_manager.serializers import BaseModelSerializer
@@ -362,9 +359,6 @@ class FormType(BaseModel):
         dct = []
         delete_keys = ["created_by", "updated_by"]
         for fld in fields:
-            import pdb
-
-            pdb.set_trace()
             dct.append(model_to_dict(fld, exclude=delete_keys))
         return str(dct)
 
@@ -400,9 +394,6 @@ class FormField(BaseModel):
 
     def to_dict2(self):
         """Return Dict representation of the model"""
-        import pdb
-
-        pdb.set_trace()
         # from process_manager.serializers import FormFieldSerializer
         # return FormFieldSerializer(self).data
         from process_manager.serializers import BaseModelSerializer
