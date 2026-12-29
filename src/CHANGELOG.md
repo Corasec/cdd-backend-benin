@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## Non publié
+## v1.3.0 - 2026-12-29
 
 - Django 5.2 (support long) et bibliothèques liées ; la déconnexion se fait par un bouton (requête POST).
 - Python 3.12, bibliothèques à jour et outils de développement retirés : image trois fois plus légère.

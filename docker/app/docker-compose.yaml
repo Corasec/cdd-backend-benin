@@ -7,7 +7,7 @@ x-logging: &logging
 
 services:
   dango-app:
-    image: cosobenin/cdd-app:v1.2.1
+    image: cosobenin/cdd-app:v1.3.0
     restart: always
     logging: *logging
     network_mode: "host"
