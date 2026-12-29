@@ -42,4 +42,13 @@ docker compose logs --tail=100 dango-app
 `app/data/nginx/nginx.conf` est un modèle : remplacer `<DATABASE_SERVER_IP>` par l'adresse du serveur
 qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un serveur en service.
 
+### Accès à CouchDB
+
+`/couchdb/` ne laisse passer que ce qu'utilise l'application mobile 1.0.0 : la connexion et les bases
+`facilitator_<n>`. Pour l'administration (Fauxton, réplication), copier `couchdb-admin.inc.example` vers
+`couchdb-admin.inc` dans le même dossier, et remplacer `<SECRET>` par le résultat de `openssl rand -hex 24` et
+`<DATABASE_SERVER_IP>` par l'adresse du serveur. Ce fichier ne doit jamais être commité.
+
+Après toute modification : `docker compose exec nginx nginx -t`, puis `docker compose exec nginx nginx -s reload`.
+
 Retour arrière : remettre le tag précédent et relancer les mêmes commandes.
