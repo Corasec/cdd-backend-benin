@@ -2,6 +2,14 @@
 
 List of features add to the project
 
+## Non publié
+
+- Synchronisation des tâches : chaque fichier reste sous l'intitulé de sa pièce jointe, même si l'ordre du modèle change.
+- Une pièce retirée du modèle est conservée chez l'agent si elle contient un fichier.
+- Pièces jointes numérotées sans trou, et doublons vides créés par l'application mobile 1.0.0 supprimés.
+- Retrait d'une ancienne correction qui vidait certaines réponses de formulaire.
+- Les documents inchangés ne sont plus réécrits.
+
 ## v1.2.1 - 2026-12-29
 
 - every dashboard page now requires a login; deleting and reordering require an administrator and a POST request
