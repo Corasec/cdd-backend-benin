@@ -101,6 +101,7 @@ class FacilitatorMixin:
             self.doc = self.facilitator_db[query_result[0]["_id"]]
             self.obj = get_object_or_404(Facilitator, no_sql_db_name=kwargs["id"])
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -682,6 +683,7 @@ class UpdateFacilitatorView(
             )[:]
             self.doc = self.facilitator_db[query_result[0]["_id"]]
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -730,7 +732,7 @@ class UpdateFacilitatorView(
         doc = {
             "phone": data["phone"],
             "email": data["email"],
-            "name": data["name"],
+            "name": data["name"] or None,  # an agent always keeps a name
             "sex": data["sex"],
             # "role": data["role"],
             "administrative_levels": _administrative_levels,

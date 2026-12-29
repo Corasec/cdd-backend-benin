@@ -12,6 +12,11 @@ List of features add to the project
 - Seules les adresses connues du site sont acceptées (variable facultative `ALLOWED_HOSTS` pour en ajouter).
 - Cookies de connexion envoyés uniquement en HTTPS (`SECURE_COOKIES=False` pour un serveur sans HTTPS).
 - Connexion web et mobile : après 10 échecs en 15 minutes, le compte est refusé jusqu'à la fin de cette période.
+- Écriture CouchDB en échec : détail dans les journaux et message d'avertissement sur le tableau de bord.
+- Erreurs du serveur visibles dans les journaux du conteneur.
+- Un téléphone ou un courriel d'agent effacé sur le tableau de bord l'est aussi dans CouchDB.
+- Suppression d'une tâche : le nombre de tâches de l'étape est exact dans CouchDB.
+- Commande `compare_couchdb` : liste les différences entre MySQL et CouchDB, sans rien modifier.
 
 ## v1.2.1 - 2026-12-29
 
