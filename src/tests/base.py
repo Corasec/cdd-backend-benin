@@ -2,6 +2,7 @@ from unittest import mock
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group, User
+from django.core.cache import caches
 from django.test import TestCase
 from django.utils import translation
 
@@ -21,6 +22,7 @@ class ProjectTestCase(TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         MemoryStorage.files.clear()
+        caches["login_limit"].clear()
         translation.activate("fr")
         self.addCleanup(translation.deactivate)
 

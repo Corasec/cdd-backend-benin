@@ -1,8 +1,11 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 from django.contrib.auth.models import User
+
+from authentication import login_limit
 
 
 class EmailAuthenticationForm(AuthenticationForm):
@@ -18,6 +21,8 @@ class EmailAuthenticationForm(AuthenticationForm):
 
         if not user:
             raise self.get_invalid_login_error()
+        if login_limit.is_blocked("user", user.pk):
+            raise ValidationError(login_limit.BLOCKED_MESSAGE, code="blocked")
         if email and password:
             self.user_cache = authenticate(
                 self.request, username=user.username, password=password

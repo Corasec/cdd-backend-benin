@@ -16,4 +16,5 @@ INTERNAL_IPS = [
     "localhost",
 ]
 
-ALLOWED_HOSTS = ["*"]
+# other addresses of the development server, for example the one used by a phone
+ALLOWED_HOSTS = []

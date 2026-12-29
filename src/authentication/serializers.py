@@ -2,6 +2,7 @@ from django.contrib.auth.hashers import check_password
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from authentication import login_limit
 from authentication.models import Facilitator
 
 
@@ -31,13 +32,20 @@ class UserAuthSerializer(serializers.Serializer):
             facilitator = Facilitator.objects.filter(
                 username=username, active=True
             ).first()
+            if facilitator and login_limit.is_blocked("facilitator", facilitator.pk):
+                raise serializers.ValidationError(
+                    login_limit.BLOCKED_MESSAGE, code="authorization"
+                )
             if not facilitator or not check_password(password, facilitator.password):
+                if facilitator:
+                    login_limit.add_failure("facilitator", facilitator.pk)
                 msg = self.default_error_messages["credentials"]
                 raise serializers.ValidationError(msg, code="authorization")
         else:
             msg = _('Must include "username" and "password".')
             raise serializers.ValidationError(msg, code="authorization")
 
+        login_limit.reset("facilitator", facilitator.pk)
         attrs["no_sql_user"] = facilitator.no_sql_user
         attrs["no_sql_pass"] = facilitator.no_sql_pass
         attrs["no_sql_db_name"] = facilitator.no_sql_db_name

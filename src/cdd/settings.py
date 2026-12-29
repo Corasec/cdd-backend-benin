@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 
 from pathlib import Path
 import os
+import tempfile
 import environ
 from django.utils.translation import gettext_lazy as _
 
@@ -40,7 +41,14 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG", False)
 print(DEBUG)
 
-ALLOWED_HOSTS += ["127.0.0.1", "cdd.coso.gouv.bj"]
+# ALLOWED_HOSTS (optional variable): other addresses, separated by commas
+ALLOWED_HOSTS += ["127.0.0.1", "localhost", "cdd.coso.gouv.bj"]
+ALLOWED_HOSTS += env.list("ALLOWED_HOSTS", default=[])
+
+CSRF_TRUSTED_ORIGINS = ["https://cdd.coso.gouv.bj"]
+
+# The login cookies are only sent over HTTPS (except on a development machine)
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = env.bool("SECURE_COOKIES", not DEBUG)
 
 # Application definition
 
@@ -198,6 +206,16 @@ MAX_UPLOAD_SIZE = 100 * 1024 * 1024  # 100MB
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+AUTHENTICATION_BACKENDS = [
+    "authentication.login_limit.LoginLimitBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Failed logins accepted for an account during the period (in seconds)
+LOGIN_LIMIT_FAILURES = 10
+
+LOGIN_LIMIT_PERIOD = 15 * 60
+
 LOGIN_URL = "/"
 
 LOGIN_REDIRECT_URL = "dashboard:facilitators:list"
@@ -256,5 +274,11 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         "LOCATION": "unique-cache-key",
-    }
+    },
+    # in files: shared by all the gunicorn workers, unlike the memory of a process
+    "login_limit": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.path.join(tempfile.gettempdir(), "cdd-login-limit"),
+        "OPTIONS": {"MAX_ENTRIES": 10000},
+    },
 }

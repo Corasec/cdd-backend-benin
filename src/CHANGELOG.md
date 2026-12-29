@@ -9,6 +9,9 @@ List of features add to the project
 - Pièces jointes numérotées sans trou, et doublons vides créés par l'application mobile 1.0.0 supprimés.
 - Retrait d'une ancienne correction qui vidait certaines réponses de formulaire.
 - Les documents inchangés ne sont plus réécrits.
+- Seules les adresses connues du site sont acceptées (variable facultative `ALLOWED_HOSTS` pour en ajouter).
+- Cookies de connexion envoyés uniquement en HTTPS (`SECURE_COOKIES=False` pour un serveur sans HTTPS).
+- Connexion web et mobile : après 10 échecs en 15 minutes, le compte est refusé jusqu'à la fin de cette période.
 
 ## v1.2.1 - 2026-12-29
 
