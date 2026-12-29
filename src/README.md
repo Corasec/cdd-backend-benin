@@ -5,8 +5,8 @@ Run the App
 
 ## Setup
 
-Set Python environment (use python 3)
-`python3 -m venv venv`
+Set Python environment (Python 3.12)
+`python3.12 -m venv venv`
 
 Activate Python Environment
 `source venv/bin/activate`
