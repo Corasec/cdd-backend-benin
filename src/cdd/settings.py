@@ -87,6 +87,7 @@ MIDDLEWARE = LOCAL_MIDDLEWARE + [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "cdd.middleware.CouchDBFailureMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "corsheaders.middleware.CorsMiddleware",
 ]
@@ -264,6 +265,23 @@ DIAGNOSTIC_MAP_WS_BOUND = env("DIAGNOSTIC_MAP_WS_BOUND")
 DIAGNOSTIC_MAP_EN_BOUND = env("DIAGNOSTIC_MAP_EN_BOUND")
 
 DIAGNOSTIC_MAP_ISO_CODE = env("DIAGNOSTIC_MAP_ISO_CODE")
+
+
+# Errors in the container logs: by default Django only sends them by email
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "default": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "default"}
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "WARNING", "propagate": False}
+    },
+}
 
 
 # Global variables

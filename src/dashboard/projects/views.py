@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
@@ -6,7 +8,6 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
-from django.views.decorators.http import require_POST
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from datetime import datetime
 from django.template import loader
@@ -24,6 +25,8 @@ from authentication.permissions import (
     admin_required,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class ProjectMixin:
     doc = None
@@ -40,6 +43,7 @@ class ProjectMixin:
             self.doc = self.project_db[query_result[0]["_id"]]
             self.obj = get_object_or_404(Project, no_sql_db_name=kwargs["id"])
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -130,6 +134,7 @@ class UpdateProjectView(
             query_result = self.project_db.get_query_result({"type": "project"})[:]
             self.doc = self.project_db[query_result[0]["_id"]]
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -217,37 +222,6 @@ def update(request, id):
         "project": project,
     }
     return HttpResponse(template.render(context, request))
-
-
-@admin_required
-@require_POST
-def updaterecord(request, id):
-    name = request.POST["name"]
-    description = request.POST["description"]
-    couch_id = request.POST["couch_id"]
-
-    project = Project.objects.get(id=id)
-    project.name = name
-    project.description = description
-    project.couch_id = couch_id
-    project.save()
-    doc = None
-    _id = couch_id
-    doc = {
-        "name": project.name,
-        "type": "project",
-        "description": request.POST["description"],
-        "sql_id": project.id,
-    }
-    try:
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        query_result = nsc_database.get_query_result({"type": "project"})[:]
-        doc = nsc_database[query_result[0]["_id"]]
-        nsc.update_doc(nsc_database, doc["_id"], doc)
-    except Exception:
-        raise Http404
-    return redirect("dashboard:projects:list")
 
 
 @admin_required

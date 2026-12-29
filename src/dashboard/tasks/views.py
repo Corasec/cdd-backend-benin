@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -21,6 +23,8 @@ from authentication.permissions import (
     AdminPermissionRequiredMixin,
     admin_required,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class TaskListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -100,7 +104,11 @@ def delete(request, id):
         new_document = nsc_database.get_query_result({"_id": task.couch_id})[0]
         if new_document:
             activity = Activity.objects.get(id=task.activity_id)
-            docu = {"total_tasks": activity.total_tasks}
+            docu = {
+                "total_tasks": Task.objects.filter(activity_id=activity.id)
+                .exclude(id=task.id)
+                .count()
+            }
             query_result = nsc_database.get_query_result(
                 {"_id": task.activity.couch_id}
             )[:]
@@ -150,6 +158,7 @@ class UpdateTaskView(
             query_result = self.task_db.get_query_result({"type": "task"})[:]
             self.doc = self.task_db[query_result[0]["_id"]]
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 

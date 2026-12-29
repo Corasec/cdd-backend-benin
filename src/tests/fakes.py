@@ -86,5 +86,8 @@ class FakeCouchDB(dict):
         self[name] = FakeDatabase()
         return self[name]
 
+    def all_dbs(self):
+        return list(self)
+
     def create_database(self, name, **kwargs):
         return self[name]

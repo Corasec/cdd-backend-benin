@@ -1,4 +1,24 @@
+import logging
+import threading
+
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+_failures = threading.local()
+
+
+def _add_failure(message, *args):
+    """Log the current exception and remember it for the user (see cdd.middleware)."""
+    logger.exception(message, *args)
+    _failures.count = getattr(_failures, "count", 0) + 1
+
+
+def pop_failures():
+    """Number of failed writes since the last call."""
+    count = getattr(_failures, "count", 0)
+    _failures.count = 0
+    return count
 
 
 class NoSQLClient:
@@ -32,23 +52,23 @@ class NoSQLClient:
     def delete_db(self, db_name):
         try:
             self.client.delete_database(db_name)
-        except Exception as e:
-            print(e)
+        except Exception:
+            _add_failure("CouchDB: database %s not deleted", db_name)
 
     def create_document(self, db, data, **kwargs):
         new_document = db.create_document(data, **kwargs)
         return new_document
 
     def update_doc(self, db, id, doc_new: dict):
+        """Change some fields of a document. None means unknown: the field is kept."""
         try:
-            doc = db.get(id)
+            doc = db[id]
             for k, v in doc_new.items():
-                if v:
+                if v is not None:
                     doc[k] = v
-            db[id] = doc
-            db[id].save()
-        except Exception as exc:
-            print(exc)
+            doc.save()
+        except Exception:
+            _add_failure("CouchDB: document %s not updated", id)
             return {}
         return doc
 
@@ -63,8 +83,8 @@ class NoSQLClient:
                 _p.field_set(_p, k, v)
 
             _p.save()
-        except Exception as exc:
-            print(exc)
+        except Exception:
+            _add_failure("CouchDB: document %s not updated", doc_id)
             return {}
         return _p
 
@@ -83,8 +103,10 @@ class NoSQLClient:
     def delete_document(self, db, document_id):
         try:
             db[document_id].delete()
-        except Exception as e:
-            print(e)
+        except KeyError:
+            logger.warning("CouchDB: document %s already deleted", document_id)
+        except Exception:
+            _add_failure("CouchDB: document %s not deleted", document_id)
 
     def delete_user(self, username, no_sql_db=None):
         db = self.get_db("_users")

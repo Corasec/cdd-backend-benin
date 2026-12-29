@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -21,6 +23,8 @@ from authentication.permissions import (
     AdminPermissionRequiredMixin,
     admin_required,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class PhaseListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -231,6 +235,7 @@ class UpdatePhaseView(
             query_result = self.phase_db.get_query_result({"type": "phase"})[:]
             self.doc = self.phase_db[query_result[0]["_id"]]
         except Exception:
+            logger.warning("Page unavailable", exc_info=True)
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
