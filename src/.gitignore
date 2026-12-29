@@ -12,3 +12,14 @@
 .DS_Store
 .idea
 *.xlsx
+
+# Données : imports, exports, sauvegardes
+*.xls
+*.xlsm
+*.sql
+*.sql.gz
+*.dump
+
+# Environnement et configuration locale
+local_settings.py
+venv*/

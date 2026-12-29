@@ -1,49 +1,47 @@
+# Les motifs sans "**/" ne s'appliquent qu'à la racine du contexte.
+
+# Git, IDE, Docker, documentation
 .git
-.gitignore
+**/.gitignore
+**/.idea
+**/.vscode
 Dockerfile*
 docker-compose*
-README.md
+**/*.md
 LICENSE
-.vscode
-venv*/
-.env
-local_settings.py
 
-.git
-.idea
-# virtual environments
-venv*/
+# Configuration locale et secrets
+**/.env
+**/.env.*
+**/*.env
+!cdd/example.env
+**/local_settings.py
+**/*.pem
+**/*.key
 
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
-*__init__
+# Données : imports, exports, sauvegardes
+**/*.xls
+**/*.xlsx
+**/*.xlsm
+**/*.csv
+**/*.sql
+**/*.sql.gz
+**/*.dump
+**/*.rdb
+**/*.sqlite3
+media/
 
-# C 
-*.so
+# Environnements virtuels
+**/.venv
+**/venv*/
+**/ENV/
 
-*.manifest
-*.spec
-
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-*.log
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pyenv
-.python-version
-
-# dotenv
-.env
-
-# virtualenv
-.venv
-venv/
-ENV/
-
-db.sqlite3
+# Fichiers générés
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.coverage
+**/coverage.xml
+**/.ipynb_checkpoints
+**/.python-version
+**/*.log
