@@ -34,3 +34,7 @@ from cdd.settings import *  # noqa: E402, F401, F403
 
 DEFAULT_FILE_STORAGE = "tests.fakes.MemoryStorage"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+CACHES["login_limit"] = {  # noqa: F405
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "login-limit",
+}
