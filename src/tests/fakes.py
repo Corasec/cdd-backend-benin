@@ -58,6 +58,10 @@ class FakeQueryResult:
 
 
 class FakeDatabase(dict):
+    def __init__(self):
+        super().__init__()
+        self.writes = []  # documents changed by update_cloudant_document
+
     def create_document(self, data, **kwargs):
         doc = FakeDocument(
             self, {"_id": uuid.uuid4().hex, "_rev": "1-a", **copy.deepcopy(data)}
@@ -91,3 +95,19 @@ class FakeCouchDB(dict):
 
     def create_database(self, name, **kwargs):
         return self[name]
+
+
+class FakeCloudantDocument(dict):
+    """The part of cloudant.document.Document used by NoSQLClient."""
+
+    def __init__(self, database, doc_id):
+        super().__init__(_id=doc_id)
+        self.database = database
+
+    @staticmethod
+    def field_set(doc, key, value):
+        doc[key] = value
+
+    def save(self):
+        self.database.writes.append(self["_id"])
+        self.database[self["_id"]].update(copy.deepcopy(dict(self)))
