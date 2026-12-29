@@ -47,6 +47,7 @@ class ServeProofOfWorkTests(ProjectTestCase):
     def test_serves_images_and_pdf_inline(self):
         for name, content_type in [
             ("photo.jpg", "image/jpeg"),
+            ("PHOTO2.JPG", "image/jpeg"),
             ("PV réunion.pdf", "application/pdf"),
             ("photo.webp", "image/webp"),
         ]:
