@@ -76,7 +76,7 @@ class FilterTaskForm(forms.Form):
                     elif facilitator.role == AGENT_ROLE.ACSDCC:
                         if (
                             adm_lvl["administrative_level"]
-                            == ADMINISTRATIVE_LEVEL_TYPE.ÉPARTEMENT
+                            == ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT
                         ):
                             keep_element = True
 

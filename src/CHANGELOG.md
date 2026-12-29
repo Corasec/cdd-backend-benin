@@ -16,6 +16,7 @@ List of features add to the project
 - Erreurs du serveur visibles dans les journaux du conteneur.
 - Un téléphone ou un courriel d'agent effacé sur le tableau de bord l'est aussi dans CouchDB.
 - Suppression d'une tâche : le nombre de tâches de l'étape est exact dans CouchDB.
+- La fiche d'un agent AC-SDCC s'affiche de nouveau.
 - Commande `compare_couchdb` : liste les différences entre MySQL et CouchDB, sans rien modifier.
 
 ## v1.2.1 - 2026-12-29

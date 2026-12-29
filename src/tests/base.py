@@ -8,7 +8,7 @@ from django.utils import translation
 
 from authentication.models import Facilitator
 from process_manager.models import Activity, FormField, FormType, Phase, Project, Task
-from tests.fakes import FakeCouchDB, MemoryStorage
+from tests.fakes import FakeCloudantDocument, FakeCouchDB, MemoryStorage
 
 
 class ProjectTestCase(TestCase):
@@ -21,6 +21,9 @@ class ProjectTestCase(TestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
+        document = mock.patch("cloudant.document.Document", FakeCloudantDocument)
+        document.start()
+        self.addCleanup(document.stop)
         MemoryStorage.files.clear()
         caches["login_limit"].clear()
         translation.activate("fr")

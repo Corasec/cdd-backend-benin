@@ -95,28 +95,9 @@ class SyncTasksTest(ProjectTestCase):
         ]
         self.model["attachments"] = [item("A", 0), item("B", 1), item("C", 3)]
 
-        self.writes = []
-        test = self
-
-        class Document(dict):
-            def __init__(self, database, doc_id):
-                super().__init__(_id=doc_id)
-                self.database = database
-
-            @staticmethod
-            def field_set(doc, key, value):
-                doc[key] = value
-
-            def save(self):
-                test.writes.append(self["_id"])
-                self.database[self["_id"]].update(copy.deepcopy(dict(self)))
-
-        for target in (
-            mock.patch("cloudant.document.Document", Document),
-            mock.patch("builtins.print"),
-        ):
-            target.start()
-            self.addCleanup(target.stop)
+        output = mock.patch("builtins.print")
+        output.start()
+        self.addCleanup(output.stop)
 
     def agent_task(self):
         return next(
@@ -132,9 +113,9 @@ class SyncTasksTest(ProjectTestCase):
     def test_second_run_writes_nothing(self):
         sync_tasks()
         sync_tasks()
-        self.writes.clear()
+        self.db.writes.clear()
         sync_tasks()
-        self.assertEqual(self.writes, [])
+        self.assertEqual(self.db.writes, [])
 
     def test_work_of_the_agent_is_kept(self):
         sync_tasks()
