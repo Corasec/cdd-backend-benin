@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## unreleased
+## v1.2.1 - 2026-12-29
 
 - every dashboard page now requires a login; deleting and reordering require an administrator and a POST request
 - proofs of work are read from the project storage only

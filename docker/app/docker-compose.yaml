@@ -1,7 +1,7 @@
 version: '3'
 services:
   dango-app:
-    image: cosobenin/cdd-app:v1.1.7
+    image: cosobenin/cdd-app:v1.2.1
     restart: always
     ports:
       - '9000:9000'
