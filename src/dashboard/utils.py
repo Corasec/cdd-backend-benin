@@ -6,6 +6,7 @@ from django.template.defaultfilters import date as _date
 from django.contrib.auth.hashers import make_password
 from authentication.models import Facilitator
 from no_sql_client import NoSQLClient
+from process_manager.attachments import merge_attachments
 from process_manager.models import Task, Phase, Activity, Project
 from cloudant.document import Document
 
@@ -487,9 +488,10 @@ def create_task_all_facilitators(
                 _fc_phase["order"] = task_model.phase.order
                 _fc_phase["sql_id"] = task_model.phase.id  # update doc by adding sql_id
 
-                nsc.update_cloudant_document(
-                    facilitator_database, _fc_phase["_id"], _fc_phase
-                )  # Update phase for the facilitator
+                if _fc_phase != fc_phase[0]:
+                    nsc.update_cloudant_document(
+                        facilitator_database, _fc_phase["_id"], _fc_phase
+                    )  # Update phase for the facilitator
 
             # Get or create  activity
             new_activity = activity[0].copy()
@@ -541,9 +543,10 @@ def create_task_all_facilitators(
                     task_model.activity.id
                 )  # update doc by adding sql_id
 
-                nsc.update_cloudant_document(
-                    facilitator_database, _fc_activity["_id"], _fc_activity
-                )  # Update activity for the facilitator
+                if _fc_activity != fc_activity[0]:
+                    nsc.update_cloudant_document(
+                        facilitator_database, _fc_activity["_id"], _fc_activity
+                    )  # Update activity for the facilitator
 
             # Get or create  task
             new_task = task[0].copy()
@@ -587,6 +590,9 @@ def create_task_all_facilitators(
                 # create the task
                 new_task["completed_date"] = None  # Add completed_date
                 new_task["last_updated"] = None  # Add last_updated
+                new_task["attachments"] = merge_attachments(
+                    new_task.get("attachments"), []
+                )
                 nsc.create_document(facilitator_database, new_task)
                 # Get activity
                 fc_task = facilitator_database.get_query_result(new_task)[0]
@@ -606,7 +612,9 @@ def create_task_all_facilitators(
                     # TO DO: del and move the logic elsewhere
                 elif new_task.get("form"):
                     _fc_task["form"] = new_task.get("form")
-                _fc_task["attachments"] = new_task.get("attachments")
+                _fc_task["attachments"] = merge_attachments(
+                    new_task.get("attachments"), fc_task[0].get("attachments")
+                )
                 _fc_task["order"] = task_model.order
                 _fc_task["sql_id"] = task_model.id  # update doc by adding sql_id
                 _fc_task["support_attachments"] = new_task.get("support_attachments")
@@ -637,21 +645,13 @@ def create_task_all_facilitators(
                         )
 
                 # End management of the dates of the last update and completed
-                if (
-                    _fc_task["form_response"]
-                    and "profilVillageRenseigne" in _fc_task["form_response"][0].keys()
-                ):
-                    _fc_task["form_response"] = []
-                    print("-----------------in form_response")
 
-                nsc.update_cloudant_document(
-                    facilitator_database,
-                    _fc_task["_id"],
-                    _fc_task,
-                    {"attachments": ["name"]},
-                    fc_task[0]["attachments"],
-                )  # Update task for the facilitator
-                print(_fc_task["form_response"])
+                # an unchanged document is not written: it would be sent again to the
+                # phone and could conflict with the work done offline
+                if _fc_task != fc_task[0]:
+                    nsc.update_cloudant_document(
+                        facilitator_database, _fc_task["_id"], _fc_task
+                    )  # Update task for the facilitator
             print(administrative_level)
 
 

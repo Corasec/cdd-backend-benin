@@ -59,7 +59,9 @@ class FakeQueryResult:
 
 class FakeDatabase(dict):
     def create_document(self, data, **kwargs):
-        doc = FakeDocument(self, {"_id": uuid.uuid4().hex, **copy.deepcopy(data)})
+        doc = FakeDocument(
+            self, {"_id": uuid.uuid4().hex, "_rev": "1-a", **copy.deepcopy(data)}
+        )
         doc.save()
         return doc
 
