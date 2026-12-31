@@ -39,11 +39,10 @@ docker compose up -d
 docker compose logs --tail=100 dango-app
 ```
 
-Les migrations ne sont pas lancées au démarrage. Quand les notes de version en annoncent :
-
-```bash
-docker compose exec dango-app python manage.py migrate
-```
+Le démarrage applique les migrations, renouvelle les fichiers statiques et remplit les positions
+manquantes des localités. Sauvegarder la base MySQL avant `up` quand les notes de version annoncent des
+migrations. Si l'une d'elles échoue, le serveur démarre quand même et le journal affiche `ATTENTION` ;
+le démarrage suivant essaie de nouveau.
 
 `app/data/nginx/nginx.conf` est un modèle : remplacer `<DATABASE_SERVER_IP>` par l'adresse du serveur
 qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un serveur en service.
@@ -63,6 +62,11 @@ Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, u
 `docker compose exec dango-app python manage.py collectstatic --noinput --clear`.
 
 ## Notes de version
+
+### v1.4.1 (depuis la v1.4.0)
+
+- Migrations et positions des localités appliquées au démarrage, sans commande à lancer.
+- Depuis la v1.3.0, passer directement à cette version : les notes de la v1.4.0 s'appliquent aussi.
 
 ### v1.4.0 (depuis la v1.3.0)
 

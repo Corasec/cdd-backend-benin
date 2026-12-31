@@ -2,6 +2,10 @@
 
 List of features add to the project
 
+## v1.4.1 - 2026-12-31
+
+- Démarrage : les migrations sont appliquées et les positions manquantes des localités sont remplies.
+
 ## v1.4.0 - 2026-12-31
 
 - Diagnostics et liste des agents : chaque base CouchDB est lue une seule fois, puis gardée 5 minutes.
