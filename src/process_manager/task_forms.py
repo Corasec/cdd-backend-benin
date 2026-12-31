@@ -7,6 +7,8 @@ as a whole: a text which is missing is displayed as "undefined".
 
 from copy import deepcopy
 
+from django.utils.translation import gettext, gettext_lazy
+
 FIELD_TEXTS = {"required": "*", "optional": ""}
 # the default texts of the app are in English, with nothing after a required field
 DEFAULT_TEXTS = {"required": "", "optional": " (facultatif)"}
@@ -20,7 +22,7 @@ def repair_form(form):
     for page in form:
         schema, options = page.get("page"), page.get("options")
         if isinstance(schema, dict) and isinstance(options, dict):
-            _repair(schema, options, "formulaire", fixes, remarks)
+            _repair(schema, options, gettext("formulaire"), fixes, remarks)
             _translate(schema, options, fixes)
     return form, fixes, remarks
 
@@ -40,7 +42,11 @@ def _translate(schema, options, fixes):
             current = {**current, "i18n": {**texts, **DEFAULT_TEXTS}}
             options.setdefault("fields", {})[key] = current
             name = current.get("label") or key
-            fixes.append(f"{name} : « (optional) » remplacé par « (facultatif) »")
+            fixes.append(
+                gettext("{name} : « (optional) » remplacé par « (facultatif) »").format(
+                    name=name
+                )
+            )
         else:
             _translate(field, current, fixes)
 
@@ -55,7 +61,11 @@ def _repair(schema, options, name, fixes, remarks):
         missing = [key for key in expected if texts.get(key) is None]
         if missing:
             texts.update({key: expected[key] for key in missing})
-            fixes.append(f"{name} : texte manquant ({', '.join(missing)})")
+            fixes.append(
+                gettext("{name} : texte manquant ({names})").format(
+                    name=name, names=", ".join(missing)
+                )
+            )
 
     if is_list:
         item = options.get("item")
@@ -70,12 +80,24 @@ def _repair(schema, options, name, fixes, remarks):
             continue
         if real in properties and real not in fields:
             fields[real] = fields.pop(key)
-            fixes.append(f"{name} : libellé de « {real} » relié à son champ")
+            fixes.append(
+                gettext("{name} : libellé de « {real} » relié à son champ").format(
+                    name=name, real=real
+                )
+            )
         else:
-            remarks.append(f"{name} : libellé de « {real} », un champ qui n'existe pas")
+            remarks.append(
+                gettext(
+                    "{name} : libellé de « {real} », un champ qui n'existe pas"
+                ).format(name=name, real=real)
+            )
     for key in schema.get("required") or []:
         if key not in properties:
-            remarks.append(f"{name} : « {key} » est obligatoire mais n'existe pas")
+            remarks.append(
+                gettext("{name} : « {key} » est obligatoire mais n'existe pas").format(
+                    name=name, key=key
+                )
+            )
     for key, value in fields.items():
         if key in properties and isinstance(value, dict):
             _repair(properties[key], value, value.get("label") or key, fixes, remarks)
@@ -86,22 +108,30 @@ def _move_labels(schema, options, name, fixes, remarks):
     texts, properties = options["i18n"], schema.get("properties") or {}
     for key in [key for key, value in texts.items() if isinstance(value, dict)]:
         if key not in properties:
-            remarks.append(f"{name} : libellé de « {key} », un champ qui n'existe pas")
+            remarks.append(
+                gettext(
+                    "{name} : libellé de « {key} », un champ qui n'existe pas"
+                ).format(name=name, key=key)
+            )
             continue
         fields = options.setdefault("item", {}).setdefault("fields", {})
         # what is already at the right place is kept
         fields[key] = {**texts.pop(key), **fields.get(key, {})}
         label = fields[key].get("label") or key
-        fixes.append(f"{name} : libellé « {label} » remis sur son champ")
+        fixes.append(
+            gettext("{name} : libellé « {label} » remis sur son champ").format(
+                name=name, label=label
+            )
+        )
 
 
 TYPES = {
-    "string": "Texte",
-    "number": "Nombre",
-    "integer": "Nombre entier",
-    "boolean": "Oui ou non",
-    "array": "Liste à remplir",
-    "object": "Groupe",
+    "string": gettext_lazy("Texte"),
+    "number": gettext_lazy("Nombre"),
+    "integer": gettext_lazy("Nombre entier"),
+    "boolean": gettext_lazy("Oui ou non"),
+    "array": gettext_lazy("Liste à remplir"),
+    "object": gettext_lazy("Groupe"),
 }
 
 
@@ -119,9 +149,11 @@ def _describe(schema, options, depth):
         display = (options.get("fields") or {}).get(key) or {}
         kind = TYPES.get(field.get("type"), field.get("type"))
         if field.get("enum"):
-            kind = f"Choix : {', '.join(choices(field['enum']))}"
+            kind = gettext("Choix : {names}").format(
+                names=", ".join(choices(field["enum"]))
+            )
         elif field.get("format") == "date":
-            kind = "Date"
+            kind = gettext("Date")
         yield {
             "label": display.get("label") or key,
             "help": display.get("help"),

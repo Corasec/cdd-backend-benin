@@ -11,6 +11,7 @@ import secrets
 from collections import defaultdict
 
 from django.core import signing
+from django.utils.translation import gettext
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 
@@ -95,18 +96,24 @@ def read_rows(file, role):
     try:
         workbook = load_workbook(file, read_only=True, data_only=True)
     except Exception as error:
-        raise FileError("Ce fichier n'est pas un fichier Excel (.xlsx).") from error
+        raise FileError(
+            gettext("Ce fichier n'est pas un fichier Excel (.xlsx).")
+        ) from error
     sheet = workbook[role] if role in workbook.sheetnames else workbook.worksheets[0]
     lines = sheet.iter_rows(values_only=True)
     header = [normalize(cell) for cell in next(lines, [])]
     needed = [normalize(level) for level in level_columns(role)] + ["NOM"]
     missing = [name for name in needed if name not in header]
     if missing:
-        raise FileError("Colonnes manquantes : " + ", ".join(missing) + ".")
+        raise FileError(gettext("Colonnes manquantes : ") + ", ".join(missing) + ".")
     rows = []
     for number, line in enumerate(lines, start=2):
         if number > MAX_ROWS:
-            raise FileError(f"Le fichier dépasse {MAX_ROWS} lignes.")
+            raise FileError(
+                gettext("Le fichier dépasse {MAX_ROWS} lignes.").format(
+                    MAX_ROWS=MAX_ROWS
+                )
+            )
         row = {}
         for name, value in zip(header, line):
             if name:
@@ -114,7 +121,7 @@ def read_rows(file, role):
         if any(row.get(name) for name in needed):
             rows.append({**row, "line": number})
     if not rows:
-        raise FileError("Le fichier ne contient aucune ligne.")
+        raise FileError(gettext("Le fichier ne contient aucune ligne."))
     return rows
 
 
@@ -128,16 +135,24 @@ def find_level(levels, row, role):
     for type_ in level_columns(role):
         asked = row.get(normalize(type_))
         if not asked:
-            raise AgentError(f"ligne {row['line']} : {type_} non renseigné")
+            raise AgentError(
+                gettext("ligne {line} : {type_} non renseigné").format(
+                    line=row["line"], type_=gettext(type_)
+                )
+            )
         by_name = {normalize(level.name): level for level in candidates}
         previous, found = found, by_name.get(normalize(asked))
         if found is None:
-            text = f"ligne {row['line']} : {type_} « {asked} » introuvable"
+            text = gettext("ligne {line} : {type_} « {asked} » introuvable").format(
+                line=row["line"], type_=gettext(type_), asked=asked
+            )
             if previous:
-                text += f" dans {previous.name}"
+                text += gettext(" dans {previous}").format(previous=previous.name)
             close = difflib.get_close_matches(normalize(asked), by_name, 1, 0.75)
             if close:
-                text += f" (peut-être {by_name[close[0]].name})"
+                text += gettext(" (peut-être {name})").format(
+                    name=by_name[close[0]].name
+                )
             raise AgentError(text)
         candidates = levels.children(found.id)
     return found
@@ -173,14 +188,19 @@ class ExistingAgents:
         agents = self.by_name.get(normalize(name), [])
         if not agents:
             return None
-        advice = "remplir la colonne IDENTIFIANT"
+        advice = gettext("remplir la colonne IDENTIFIANT")
         if len(agents) > 1:
-            raise AgentError(f"plusieurs agents existants portent ce nom : {advice}")
+            raise AgentError(
+                gettext("plusieurs agents existants portent ce nom : {advice}").format(
+                    advice=advice
+                )
+            )
         known = phone_numbers(get_document(agents[0]).get("phone"))
         if phones and known and not phones & known:
             raise AgentError(
-                f"{agents[0].username} porte le même nom avec un autre téléphone : "
-                f"{advice} (« {agents[0].username} » si c'est la même personne)"
+                gettext(
+                    "{username} porte le même nom avec un autre téléphone : {advice} (« {username} » si c'est la même personne)"
+                ).format(username=agents[0].username, advice=advice)
             )
         return agents[0]
 
@@ -223,7 +243,7 @@ def read_plan(rows, role):
         plan.append(entry)
         errors, warnings = entry["errors"], entry["warnings"]
         if not normalize(name):
-            errors.append("nom non renseigné")
+            errors.append(gettext("nom non renseigné"))
             continue
 
         found = {}
@@ -239,8 +259,10 @@ def read_plan(rows, role):
         numbers = [phone_numbers(contact) for contact in contacts]
         if numbers and not set.intersection(*numbers) and len(set(contacts)) > 1:
             errors.append(
-                "plusieurs téléphones pour ce nom : s'il s'agit de deux personnes, "
-                "remplir la colonne IDENTIFIANT"
+                gettext(
+                    "plusieurs téléphones pour ce nom : s'il s'agit de deux personnes, "
+                    "remplir la colonne IDENTIFIANT"
+                )
             )
         phones = set().union(*numbers)
         try:
@@ -258,7 +280,9 @@ def read_plan(rows, role):
             in_file[id].add(name)
             if others:
                 warnings.append(
-                    f"{level.name} : déjà confié à {', '.join(sorted(others))}"
+                    gettext("{level} : déjà confié à {names}").format(
+                        level=level.name, names=", ".join(sorted(others))
+                    )
                 )
 
         payload = {"role": role, "level_ids": list(found)}
@@ -266,7 +290,11 @@ def read_plan(rows, role):
             entry["status"] = EXISTING
             entry["username"] = agent.username
             if agent.role != role:
-                errors.append(f"cet agent existe avec le rôle {agent.role}")
+                errors.append(
+                    gettext("cet agent existe avec le rôle {role}").format(
+                        role=agent.role
+                    )
+                )
             payload["agent"] = agent.pk
             assigned = statistics.assigned_level_ids(get_document(agent))
             entry["levels"] = [
@@ -279,11 +307,15 @@ def read_plan(rows, role):
             sexes = {line["SEXE"] for line in lines if line.get("SEXE")}
             sex = {SEXES.get(normalize(value)) for value in sexes}
             if len(sex) != 1 or None in sex:
-                errors.append("SEXE : indiquer Masculin ou Féminin")
+                errors.append(gettext("SEXE : indiquer Masculin ou Féminin"))
             wanted = make_username(name, set())
             entry["username"] = entry["username"] or make_username(name, taken)
             if not username and entry["username"] != wanted:
-                warnings.append(f"identifiant {wanted} déjà pris par un autre agent")
+                warnings.append(
+                    gettext("identifiant {wanted} déjà pris par un autre agent").format(
+                        wanted=wanted
+                    )
+                )
             taken.add(username_key(entry["username"]))
             payload.update(
                 name=name,
@@ -318,13 +350,13 @@ def save(token, password=""):
         data = signing.loads(token, salt=SALT, max_age=PREVIEW_VALIDITY)
     except signing.BadSignature as error:
         raise AgentError(
-            "L'aperçu a expiré : envoyer le fichier de nouveau."
+            gettext("L'aperçu a expiré : envoyer le fichier de nouveau.")
         ) from error
     if "agent" in data:
         agent = Facilitator.objects.filter(pk=data["agent"], role=data["role"]).first()
         doc = get_document(agent) if agent else {}
         if not doc:
-            raise AgentError("Cet agent n'existe plus.")
+            raise AgentError(gettext("Cet agent n'existe plus."))
         assigned = doc.get("administrative_levels") or []
         before = {str(level["id"]) for level in assigned}
         added = [lv for lv in with_parents(data["level_ids"]) if lv["id"] not in before]
@@ -342,7 +374,11 @@ def save(token, password=""):
         return {"username": agent.username, "tasks": created}
 
     if Facilitator.objects.filter(username=data["username"]).exists():
-        raise AgentError(f"L'identifiant {data['username']} est déjà utilisé.")
+        raise AgentError(
+            gettext("L'identifiant {username} est déjà utilisé.").format(
+                username=data["username"]
+            )
+        )
     password = password or make_password()
     create_agent(
         {

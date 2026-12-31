@@ -3,6 +3,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.urls import reverse_lazy
+from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
 from authentication.permissions import AdminPermissionRequiredMixin, role_name
@@ -18,7 +19,7 @@ class AccountMixin(PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin):
 
 class AccountListView(AccountMixin, generic.ListView):
     template_name = "accounts/list.html"
-    title = "Comptes du tableau de bord"
+    title = gettext_lazy("Comptes du tableau de bord")
     breadcrumb = [{"url": "", "title": title}]
     queryset = User.objects.prefetch_related("groups").order_by("last_name", "email")
 
@@ -47,22 +48,25 @@ class AccountFormMixin(AccountMixin):
         if self.object == self.request.user:
             # changing one's own password does not end the session
             update_session_auth_hash(self.request, self.object)
-        messages.success(self.request, f"Compte {self.object.email} enregistré.")
+        messages.success(
+            self.request,
+            gettext("Compte {email} enregistré.").format(email=self.object.email),
+        )
         return response
 
 
 class CreateAccountView(AccountFormMixin, generic.CreateView):
-    title = "Créer un compte"
+    title = gettext_lazy("Créer un compte")
     breadcrumb = [
-        {"url": LIST_URL, "title": "Comptes"},
+        {"url": LIST_URL, "title": gettext_lazy("Comptes")},
         {"url": "", "title": title},
     ]
 
 
 class UpdateAccountView(AccountFormMixin, generic.UpdateView):
-    title = "Modifier le compte"
+    title = gettext_lazy("Modifier le compte")
     breadcrumb = [
-        {"url": LIST_URL, "title": "Comptes"},
+        {"url": LIST_URL, "title": gettext_lazy("Comptes")},
         {"url": "", "title": title},
     ]
 

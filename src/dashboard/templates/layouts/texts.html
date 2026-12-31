@@ -1,0 +1,14 @@
+{% load i18n %}
+{# texts displayed by the scripts of static/js #}
+<script>
+    const TEXTS = {
+        loadError: "{% translate "Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page." %}",
+        remove: "{% translate 'Retirer' %}",
+        levels: {
+            "département": "{% translate 'département' %}",
+            "commune": "{% translate 'commune' %}",
+            "arrondissement": "{% translate 'arrondissement' %}",
+            "village": "{% translate 'village' %}"
+        }
+    };
+</script>

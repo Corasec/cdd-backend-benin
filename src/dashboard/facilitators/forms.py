@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext, gettext_lazy
 from authentication.models import Facilitator
 from dashboard.filters import (
     PROCESS_LABELS,
@@ -18,19 +19,19 @@ from dashboard.agents import (
 )
 
 TASK_STATUS = [
-    ("", "Tous les statuts"),
-    ("completed", "Terminées"),
-    ("remaining", "À faire"),
-    ("not_sent", "Pièce non envoyée"),
+    ("", gettext_lazy("Tous les statuts")),
+    ("completed", gettext_lazy("Terminées")),
+    ("remaining", gettext_lazy("À faire")),
+    ("not_sent", gettext_lazy("Pièce non envoyée")),
 ]
 
 
 class FilterTaskForm(forms.Form):
-    administrative_level = forms.ChoiceField(label="Localité")
+    administrative_level = forms.ChoiceField(label=gettext_lazy("Localité"))
     phase = cascade_field("phase")
     activity = cascade_field("activity")
     task = cascade_field("task")
-    status = forms.ChoiceField(label="Statut", choices=TASK_STATUS)
+    status = forms.ChoiceField(label=gettext_lazy("Statut"), choices=TASK_STATUS)
 
     def __init__(self, *args, agent, docs, **kwargs):
         """`docs`: the documents of the agent; its tasks are filtered by name."""
@@ -83,7 +84,7 @@ class FilterTaskForm(forms.Form):
             and levels[str(level["id"])].type == LEVEL_OF_ROLE.get(agent.role)
         }
         self.fields["administrative_level"].choices = [
-            ("", "Toutes les localités")
+            ("", gettext("Toutes les localités"))
         ] + sorted(assigned.items(), key=lambda item: item[1])
 
 
@@ -91,7 +92,7 @@ def set_first_level(form):
     """The departments, first of the lists used to choose a locality."""
     level_type = ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT
     field = form.fields["administrative_level"]
-    field.label = level_type.upper()
+    field.label = gettext(level_type).upper()
     field.choices = get_levels().choices(level_type)
     field.widget.attrs["class"] = "region"
     form.fields["administrative_levels"].widget.attrs["class"] = "hidden"
@@ -100,19 +101,23 @@ def set_first_level(form):
 class AgentForm(forms.Form):
     """Fields common to the creation and to the edit pages."""
 
-    name = forms.CharField(label="Nom et prénoms")
-    email = forms.EmailField(required=False, label="E-mail")
-    phone = forms.CharField(required=False, label="Téléphone")
-    sex = forms.ChoiceField(label="Genre", choices=(("M.", "M."), ("Mme", "Mme")))
-    role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE, initial=AGENT_ROLE.FC)
+    name = forms.CharField(label=gettext_lazy("Nom et prénoms"))
+    email = forms.EmailField(required=False, label=gettext_lazy("E-mail"))
+    phone = forms.CharField(required=False, label=gettext_lazy("Téléphone"))
+    sex = forms.ChoiceField(
+        label=gettext_lazy("Genre"), choices=(("M.", "M."), ("Mme", "Mme"))
+    )
+    role = forms.ChoiceField(
+        label=gettext_lazy("Rôle"), choices=AGENT_ROLE, initial=AGENT_ROLE.FC
+    )
     password1 = forms.CharField(
-        label="Mot de passe",
+        label=gettext_lazy("Mot de passe"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         help_text=password_validation.password_validators_help_text_html(),
     )
     password2 = forms.CharField(
-        label="Confirmation du mot de passe",
+        label=gettext_lazy("Confirmation du mot de passe"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
@@ -127,11 +132,13 @@ class AgentForm(forms.Form):
         """Only the ids are used: the names come from the list of localities."""
         value = self.cleaned_data["administrative_levels"]
         if not isinstance(value, list) or not value:
-            raise ValidationError("Choisissez au moins une localité.")
+            raise ValidationError(gettext("Choisissez au moins une localité."))
         try:
             ids = list(dict.fromkeys(str(level["id"]) for level in value))
         except (KeyError, TypeError) as error:
-            raise ValidationError("La liste des localités est illisible.") from error
+            raise ValidationError(
+                gettext("La liste des localités est illisible.")
+            ) from error
         return self.get_assigned(ids)
 
     def get_assigned(self, ids):
@@ -142,15 +149,18 @@ class AgentForm(forms.Form):
         if role and assigned and not working_level_ids(role, assigned):
             self.add_error(
                 "administrative_level",
-                f"Un agent {role} doit avoir au moins un niveau « "
-                f"{LEVEL_OF_ROLE[role]} ».",
+                gettext(
+                    "Un agent {role} doit avoir au moins un niveau « {value} »."
+                ).format(role=role, value=gettext(LEVEL_OF_ROLE[role])),
             )
 
     def clean(self):
         data = super().clean()
         password = data.get("password1")
         if password != data.get("password2"):
-            self.add_error("password2", "Les deux mots de passe sont différents.")
+            self.add_error(
+                "password2", gettext("Les deux mots de passe sont différents.")
+            )
         elif password:
             try:
                 password_validation.validate_password(password)
@@ -161,18 +171,18 @@ class AgentForm(forms.Form):
 
 
 class FacilitatorForm(AgentForm):
-    username = forms.CharField(label="Nom d'utilisateur", max_length=150)
+    username = forms.CharField(label=gettext_lazy("Nom d'utilisateur"), max_length=150)
 
     def clean_username(self):
         username = self.cleaned_data["username"]
         if Facilitator.objects.filter(username=username).exists():
-            raise ValidationError("Ce nom d'utilisateur est déjà utilisé.")
+            raise ValidationError(gettext("Ce nom d'utilisateur est déjà utilisé."))
         return username
 
     def get_assigned(self, ids):
         levels = get_levels()
         if any(id not in levels for id in ids):
-            raise ValidationError("Une localité n'existe plus.")
+            raise ValidationError(gettext("Une localité n'existe plus."))
         return with_parents(ids)
 
     def clean(self):
@@ -184,9 +194,11 @@ class FacilitatorForm(AgentForm):
 class UpdateFacilitatorForm(AgentForm):
     active = forms.BooleanField(
         required=False,
-        label="Compte actif",
-        help_text="Un compte désactivé ne peut plus se connecter. Un téléphone déjà "
-        "connecté continue d'envoyer son travail.",
+        label=gettext_lazy("Compte actif"),
+        help_text=gettext_lazy(
+            "Un compte désactivé ne peut plus se connecter. Un téléphone déjà "
+            "connecté continue d'envoyer son travail."
+        ),
     )
 
     def __init__(self, *args, agent, agent_doc, **kwargs):
@@ -201,9 +213,9 @@ class UpdateFacilitatorForm(AgentForm):
         super().__init__(*args, **kwargs)
         for name in ("password1", "password2"):
             self.fields[name].required = False
-        self.fields["password1"].label = "Nouveau mot de passe"
-        self.fields["password1"].help_text = "Laisser vide pour le garder."
-        self.fields["role"].help_text = (
+        self.fields["password1"].label = gettext("Nouveau mot de passe")
+        self.fields["password1"].help_text = gettext("Laisser vide pour le garder.")
+        self.fields["role"].help_text = gettext(
             "Le rôle ne peut changer que si l'agent n'a commencé aucune tâche."
         )
 
@@ -215,7 +227,7 @@ class UpdateFacilitatorForm(AgentForm):
             for level in self.agent_doc.get("administrative_levels") or []
         }
         if any(id not in levels and id not in assigned for id in ids):
-            raise ValidationError("Une localité n'existe plus.")
+            raise ValidationError(gettext("Une localité n'existe plus."))
         return [assigned.get(id) or {"name": levels[id].name, "id": id} for id in ids]
 
     def clean(self):
@@ -226,26 +238,30 @@ class UpdateFacilitatorForm(AgentForm):
             if has_started(self.agent):
                 self.add_error(
                     "role",
-                    "Cet agent a déjà travaillé : son rôle ne peut plus changer.",
+                    gettext(
+                        "Cet agent a déjà travaillé : son rôle ne peut plus changer."
+                    ),
                 )
         return data
 
 
 class ImportAgentsForm(forms.Form):
-    role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE, initial=AGENT_ROLE.FC)
-    file = forms.FileField(label="Fichier Excel (.xlsx)")
+    role = forms.ChoiceField(
+        label=gettext_lazy("Rôle"), choices=AGENT_ROLE, initial=AGENT_ROLE.FC
+    )
+    file = forms.FileField(label=gettext_lazy("Fichier Excel (.xlsx)"))
 
     def clean_file(self):
         file = self.cleaned_data["file"]
         if file.size > 2 * 1024 * 1024:
-            raise ValidationError("Ce fichier dépasse 2 Mo.")
+            raise ValidationError(gettext("Ce fichier dépasse 2 Mo."))
         return file
 
 
 class FilterFacilitatorForm(LevelFilterForm):
     role = forms.ChoiceField(
         required=False,
-        label="Rôle",
-        choices=[("", "Tous les rôles")]
+        label=gettext_lazy("Rôle"),
+        choices=[("", gettext_lazy("Tous les rôles"))]
         + [(role, role) for role, _ in AGENT_ROLE_CH[1:]],
     )

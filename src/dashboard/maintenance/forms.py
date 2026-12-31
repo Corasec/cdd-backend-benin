@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext, gettext_lazy
 
 from authentication.models import Facilitator
 from process_manager.models import Task
@@ -31,10 +32,12 @@ def all_tasks():
 
 class AgentsForm(forms.Form):
     agents = AgentsField(
-        label="Agents",
+        label=gettext_lazy("Agents"),
         queryset=None,
         required=False,
-        help_text="Vide : tous les agents, sauf les comptes de test et de formation.",
+        help_text=gettext_lazy(
+            "Vide : tous les agents, sauf les comptes de test et de formation."
+        ),
     )
     tasks = forms.ModelMultipleChoiceField(queryset=None, required=False)
 
@@ -47,26 +50,34 @@ class AgentsForm(forms.Form):
 class CompleteTasksForm(AgentsForm):
     update = forms.BooleanField(
         required=False,
-        label="Mettre aussi à jour les tâches existantes (noms, formulaires, pièces)",
+        label=gettext_lazy(
+            "Mettre aussi à jour les tâches existantes (noms, formulaires, pièces)"
+        ),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["tasks"].label = "Seulement ces tâches"
-        self.fields["tasks"].help_text = "Vide : toutes les tâches du rôle de l'agent."
+        self.fields["tasks"].label = gettext("Seulement ces tâches")
+        self.fields["tasks"].help_text = gettext(
+            "Vide : toutes les tâches du rôle de l'agent."
+        )
 
 
 class ReopenTasksForm(AgentsForm):
     absent = forms.BooleanField(
         required=False,
-        label="Rouvrir aussi les tâches dont une pièce n'a jamais été jointe",
-        help_text="Beaucoup de tâches : certaines pièces sont peut-être facultatives.",
+        label=gettext_lazy(
+            "Rouvrir aussi les tâches dont une pièce n'a jamais été jointe"
+        ),
+        help_text=gettext_lazy(
+            "Beaucoup de tâches : certaines pièces sont peut-être facultatives."
+        ),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["tasks"].label = "Sauf ces tâches"
-        self.fields["tasks"].help_text = (
+        self.fields["tasks"].label = gettext("Sauf ces tâches")
+        self.fields["tasks"].help_text = gettext(
             "Par exemple celles où une pièce est facultative."
         )
 
@@ -75,34 +86,45 @@ class RepairFormsForm(forms.Form):
     TEST, ALL = "test", "all"
 
     scope = forms.ChoiceField(
-        label="Pour qui",
+        label=gettext_lazy("Pour qui"),
         choices=[
-            (TEST, "Comptes de test et de formation seulement, pour vérifier"),
-            (ALL, "Modèles des tâches et tous les agents"),
+            (
+                TEST,
+                gettext_lazy(
+                    "Comptes de test et de formation seulement, pour vérifier"
+                ),
+            ),
+            (ALL, gettext_lazy("Modèles des tâches et tous les agents")),
         ],
-        help_text="Commencez par les comptes de test et regardez le résultat sur un "
-        "téléphone.",
+        help_text=gettext_lazy(
+            "Commencez par les comptes de test et regardez le résultat sur un "
+            "téléphone."
+        ),
     )
     completed = forms.BooleanField(
         required=False,
-        label="Corriger aussi les tâches déjà terminées",
-        help_text="Sans cette option, seules les tâches à faire sont renvoyées aux "
-        "téléphones.",
+        label=gettext_lazy("Corriger aussi les tâches déjà terminées"),
+        help_text=gettext_lazy(
+            "Sans cette option, seules les tâches à faire sont renvoyées aux "
+            "téléphones."
+        ),
     )
 
 
 class TrainingAccountsForm(forms.Form):
     model = AgentField(
-        label="Même rôle et mêmes localités que", queryset=None, empty_label=""
+        label=gettext_lazy("Même rôle et mêmes localités que"),
+        queryset=None,
+        empty_label="",
     )
     number = forms.IntegerField(
-        label="Nombre de comptes", min_value=1, max_value=50, initial=1
+        label=gettext_lazy("Nombre de comptes"), min_value=1, max_value=50, initial=1
     )
     password = forms.CharField(
-        label="Mot de passe de ces comptes",
+        label=gettext_lazy("Mot de passe de ces comptes"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-        help_text="Au moins 8 caractères, pas uniquement des chiffres.",
+        help_text=gettext_lazy("Au moins 8 caractères, pas uniquement des chiffres."),
     )
 
     def __init__(self, *args, **kwargs):
@@ -116,7 +138,7 @@ class TrainingAccountsForm(forms.Form):
 
 
 class DeleteTrainingAccountsForm(forms.Form):
-    agents = AgentsField(label="Comptes de formation", queryset=None)
+    agents = AgentsField(label=gettext_lazy("Comptes de formation"), queryset=None)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

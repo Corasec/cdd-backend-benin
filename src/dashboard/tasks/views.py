@@ -1,6 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy
 from django.views import generic
 
 from dashboard import process
@@ -18,7 +19,7 @@ class TaskFilterForm(ProcessFilterForm):
 
 class TaskListView(PageMixin, LoginRequiredMixin, generic.TemplateView):
     template_name = "tasks/list.html"
-    title = "Tâches"
+    title = gettext_lazy("Tâches")
     active_level1 = "activities"
     breadcrumb = [{"url": "", "title": title}]
 
@@ -47,12 +48,12 @@ class TaskResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.ListView):
 class Section:
     model = Task
     section = "tasks"
-    section_title = "Tâches"
+    section_title = gettext_lazy("Tâches")
     menu = "activities"
 
 
 class CreateTaskView(Section, process.ElementCreateView):
-    title = "Créer une tâche"
+    title = gettext_lazy("Créer une tâche")
     form_class = TaskForm
 
     def prepare(self, obj):
@@ -64,17 +65,17 @@ class CreateTaskView(Section, process.ElementCreateView):
 
 
 class UpdateTaskView(Section, process.ElementUpdateView):
-    title = "Modifier la tâche"
+    title = gettext_lazy("Modifier la tâche")
     form_class = TaskForm
 
 
 class DeleteTaskView(Section, process.ElementDeleteView):
-    title = "Supprimer la tâche"
+    title = gettext_lazy("Supprimer la tâche")
 
 
 class TaskDetailView(Section, process.ElementDetailView):
     template_name = "tasks/task_detail.html"
-    title = "Détail de la tâche"
+    title = gettext_lazy("Détail de la tâche")
     queryset = Task.objects.select_related("activity__phase__project")
 
     def get_context_data(self, **kwargs):

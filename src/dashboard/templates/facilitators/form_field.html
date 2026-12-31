@@ -1,4 +1,4 @@
-{% load custom_tags %}
+{% load custom_tags i18n %}
 {% if field.value|checkType:"dict" %}
     <fieldset>
         <legend>{{ field.name }}</legend>
@@ -19,5 +19,5 @@
         {% endfor %}
     </fieldset>
 {% else %}
-    <dl><dt>{{ field.name }}</dt><dd>{% if field.value is True %}Oui{% elif field.value is False %}Non{% else %}{{ field.value|default:"-" }}{% endif %}</dd></dl>
+    <dl><dt>{{ field.name }}</dt><dd>{% if field.value is True %}{% translate 'Oui' %}{% elif field.value is False %}{% translate 'Non' %}{% else %}{{ field.value|default:"-" }}{% endif %}</dd></dl>
 {% endif %}

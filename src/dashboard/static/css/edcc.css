@@ -106,7 +106,7 @@ body { color: var(--ink); }
 .figures > * { flex: 1 1 180px; padding: 16px 20px; background: #fff; color: var(--soft); }
 .figures a:hover { background: #f1f6f3; color: var(--soft); }
 .figures b { display: block; color: var(--ink); font: 30px/1.2 poppinssemibold, sans-serif; }
-.figures a::after { content: "Voir les agents"; display: block; color: var(--green); font-size: 13px; text-decoration: underline; }
+.figures a::after { content: attr(data-more); display: block; color: var(--green); font-size: 13px; text-decoration: underline; }
 
 /* columns by month */
 .months { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }

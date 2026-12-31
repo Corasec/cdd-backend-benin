@@ -1,5 +1,7 @@
 """The list of the agents: progress, activity and what has to be checked."""
 
+from django.utils.translation import gettext_lazy
+
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
@@ -16,28 +18,28 @@ LOW_PROGRESS = 30
 # the test accounts are in their own list only: the other ones are the same as the
 # figures of the diagnostics
 STATES = {
-    "": ("Tous", lambda a: not a.is_test),
+    "": (gettext_lazy("Tous"), lambda a: not a.is_test),
     "inactive3": (
-        "Sans activité depuis 3 mois",
+        gettext_lazy("Sans activité depuis 3 mois"),
         lambda a: not a.is_test and a.inactive_months >= 3,
     ),
     "inactive6": (
-        "Depuis 6 mois",
+        gettext_lazy("Depuis 6 mois"),
         lambda a: not a.is_test and a.inactive_months >= 6,
     ),
     "low": (
-        f"{LOW_PROGRESS} % ou moins",
+        gettext_lazy("30 % ou moins"),
         lambda a: not a.is_test and a.progress and is_low(a.progress),
     ),
     "not_sent": (
-        "Pièces restées sur le téléphone",
+        gettext_lazy("Pièces restées sur le téléphone"),
         lambda a: not a.is_test and a.not_sent,
     ),
     "done": (
-        "Terminé",
+        gettext_lazy("Terminé"),
         lambda a: not a.is_test and a.progress and a.progress.is_done,
     ),
-    "test": ("Comptes de test", lambda a: a.is_test),
+    "test": (gettext_lazy("Comptes de test"), lambda a: a.is_test),
 }
 
 
@@ -60,13 +62,13 @@ SORTS = {
     "activity": lambda agent: agent.last_day,
 }
 COLUMNS = [
-    ("name", "Agent"),
-    ("", "Rôle"),
-    ("", "Zone"),
-    ("levels", "Localités"),
-    ("progress", "Progression"),
-    ("activity", "Dernière activité"),
-    ("", "État"),
+    ("name", gettext_lazy("Agent")),
+    ("", gettext_lazy("Rôle")),
+    ("", gettext_lazy("Zone")),
+    ("levels", gettext_lazy("Localités")),
+    ("progress", gettext_lazy("Progression")),
+    ("activity", gettext_lazy("Dernière activité")),
+    ("", gettext_lazy("État")),
 ]
 DEFAULT_SORT = "-activity"
 

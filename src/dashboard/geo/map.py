@@ -3,6 +3,8 @@
 import math
 from collections import defaultdict
 
+from django.utils.translation import gettext_lazy
+
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
 from dashboard.geo.places import get_commune
@@ -33,23 +35,41 @@ class Measure:
 
 MEASURES = {
     "progress": Measure(
-        "Progression",
+        gettext_lazy("Progression"),
         "green",
         [50, 80, 90, 99.99],
-        ["50 % ou moins", "50 à 80 %", "80 à 90 %", "Plus de 90 %", "100 %"],
+        [
+            gettext_lazy("50 % ou moins"),
+            gettext_lazy("50 à 80 %"),
+            gettext_lazy("80 à 90 %"),
+            gettext_lazy("Plus de 90 %"),
+            "100 %",
+        ],
         " %",
     ),
     "inactive": Measure(
-        "Agents inactifs depuis 3 mois",
+        gettext_lazy("Agents inactifs depuis 3 mois"),
         "red",
         [0, 1, 2, 4],
-        ["Aucun", "1", "2", "3 ou 4", "5 et plus"],
+        [
+            gettext_lazy("Aucun"),
+            "1",
+            "2",
+            gettext_lazy("3 ou 4"),
+            gettext_lazy("5 et plus"),
+        ],
     ),
     "not_sent": Measure(
-        "Pièces non envoyées",
+        gettext_lazy("Pièces non envoyées"),
         "red",
         [0, 50, 100, 200],
-        ["Aucune", "1 à 50", "51 à 100", "101 à 200", "Plus de 200"],
+        [
+            gettext_lazy("Aucune"),
+            gettext_lazy("1 à 50"),
+            gettext_lazy("51 à 100"),
+            gettext_lazy("101 à 200"),
+            gettext_lazy("Plus de 200"),
+        ],
     ),
 }
 

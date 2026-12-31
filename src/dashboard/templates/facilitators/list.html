@@ -1,11 +1,11 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
     {% if can_write %}
         <div class="text-right mb-3">
-            <a href="{% url 'dashboard:facilitators:import' %}" class="btn btn-outline-primary">Importer un fichier Excel</a>
-            <a href="{% url 'dashboard:facilitators:create' %}" class="btn btn-primary">Créer un agent</a>
+            <a href="{% url 'dashboard:facilitators:import' %}" class="btn btn-outline-primary">{% translate 'Importer un fichier Excel' %}</a>
+            <a href="{% url 'dashboard:facilitators:create' %}" class="btn btn-primary">{% translate 'Créer un agent' %}</a>
         </div>
     {% endif %}
 
@@ -18,7 +18,7 @@
         <input type="hidden" name="sort" value="{{ request.GET.sort }}">
         <input type="hidden" name="page" value="{{ request.GET.page }}">
         <div class="wide">
-            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Nom, identifiant ou localité" aria-label="Rechercher un agent">
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nom, identifiant ou localité' %}" aria-label="{% translate 'Rechercher un agent' %}">
         </div>
         {% include "common/filter_fields.html" %}
     </form>

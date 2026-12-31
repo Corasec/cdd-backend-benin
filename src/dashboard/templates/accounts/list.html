@@ -1,21 +1,21 @@
 {% extends 'layouts/base.html' %}
-{% load tz %}
+{% load tz i18n %}
 
 {% block content %}
     <div class="text-right mb-3">
-        <a href="{% url 'dashboard:accounts:create' %}" class="btn btn-primary">Créer un compte</a>
+        <a href="{% url 'dashboard:accounts:create' %}" class="btn btn-primary">{% translate 'Créer un compte' %}</a>
     </div>
     <div class="panel">
         <div class="table-responsive">
             <table class="list stack">
-                <thead><tr><th>Nom</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead>
+                <thead><tr><th>{% translate 'Nom' %}</th><th>{% translate 'Rôle' %}</th><th>{% translate 'Dernière connexion' %}</th><th></th></tr></thead>
                 <tbody>
                     {% for account in object_list %}
                         <tr>
                             <td>{{ account.get_full_name|default:account.username }}{% if account.email %}<small>{{ account.email }}</small>{% endif %}</td>
-                            <td><span class="label">{{ account.role }}</span>{% if not account.is_active %} <span class="label bad">Désactivé</span>{% endif %}</td>
-                            <td>{{ account.last_login|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i"|default:"Jamais connecté" }}</td>
-                            <td class="edit">{% if account.editable %}<div class="actions"><a href="{% url 'dashboard:accounts:update' account.pk %}" title="Éditer" aria-label="Éditer {{ account.username }}"><i class="fa fa-edit"></i></a></div>{% endif %}</td>
+                            <td><span class="label">{{ account.role }}</span>{% if not account.is_active %} <span class="label bad">{% translate 'Désactivé' %}</span>{% endif %}</td>
+                            <td>{{ account.last_login|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i"|default:_("Jamais connecté") }}</td>
+                            <td class="edit">{% if account.editable %}<div class="actions"><a href="{% url 'dashboard:accounts:update' account.pk %}" title="{% translate 'Éditer' %}" aria-label="{% translate 'Éditer' %} {{ account.username }}"><i class="fa fa-edit"></i></a></div>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

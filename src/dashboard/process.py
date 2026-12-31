@@ -9,6 +9,7 @@ from django.db.models import Max
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext
 from django.views import generic
 from django.views.decorators.http import require_POST
 
@@ -145,9 +146,9 @@ class ElementDeleteView(AdminSectionMixin, generic.DetailView):
         context["contents"] = [
             (label, len(elements))
             for label, elements in (
-                ("phase(s)", phases),
-                ("étape(s)", activities),
-                ("tâche(s)", tasks),
+                (gettext("phase(s)"), phases),
+                (gettext("étape(s)"), activities),
+                (gettext("tâche(s)"), tasks),
             )
             if elements
         ]

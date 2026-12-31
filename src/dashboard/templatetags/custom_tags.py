@@ -1,6 +1,7 @@
 import json
 
 from django import template
+from django.utils.translation import gettext
 
 from authentication.activity import local_today
 from authentication.permissions import role_name
@@ -281,17 +282,17 @@ def selected_levels(value):
 def ago(day):
     """Time since a day, in words."""
     if not day:
-        return "jamais"
+        return gettext("jamais")
     days = (local_today() - day).days
     if days <= 0:
-        return "aujourd'hui"
+        return gettext("aujourd'hui")
     if days == 1:
-        return "hier"
+        return gettext("hier")
     if days < 60:
-        return f"il y a {days} jours"
+        return gettext("il y a {days} jours").format(days=days)
     if days < 730:
-        return f"il y a {days // 30} mois"
-    return f"il y a {days // 365} ans"
+        return gettext("il y a {value} mois").format(value=days // 30)
+    return gettext("il y a {value} ans").format(value=days // 365)
 
 
 @register.filter

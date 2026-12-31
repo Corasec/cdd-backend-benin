@@ -9,6 +9,7 @@ from functools import wraps
 
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.auth.views import redirect_to_login
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.defaults import page_not_found
 
@@ -33,12 +34,12 @@ def can_read(user):
 
 def role_name(user):
     if user.is_superuser:
-        return "Administrateur principal"
+        return gettext("Administrateur principal")
     if can_write(user):
-        return "Administrateur"
+        return gettext("Administrateur")
     if can_read(user):
-        return "Consultation"
-    return "Aucun accès"
+        return gettext("Consultation")
+    return gettext("Aucun accès")
 
 
 class AdminPermissionRequiredMixin(UserPassesTestMixin):

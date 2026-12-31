@@ -1,4 +1,5 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 <!-- jQuery -->
 <script src="{% static 'AdminLTE/plugins/jquery/jquery.min.js' %}"></script>
@@ -26,6 +27,8 @@
 <script src="{% static 'AdminLTE/dist/js/adminlte.js' %}"></script>
 <!-- Select2 -->
 <script src="{% static 'AdminLTE/plugins/select2/js/select2.full.min.js' %}"></script>
+<script src="{% static 'AdminLTE/plugins/select2/js/i18n/' %}{{ LANGUAGE_CODE }}.js"></script>
+{% include 'layouts/texts.html' %}
 <!-- Django Translation -->
 <script src="{% static 'js/setLanguajeDjangoTranslation.js' %}"></script>
 <!-- InputMask -->

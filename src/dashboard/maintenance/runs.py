@@ -10,6 +10,7 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from dashboard.agents import AgentError
 from dashboard.maintenance.commands import COMMANDS, MAX_LINES
@@ -46,17 +47,19 @@ def start_trial(command, user, options, summary=""):
 def refusal(trial, user):
     """Why this trial cannot be executed, or None."""
     if COMMANDS[trial.command].read_only or not trial.is_trial:
-        return "Cette vérification ne modifie rien."
+        return gettext("Cette vérification ne modifie rien.")
     if trial.status != MaintenanceRun.DONE:
-        return "L'essai n'est pas terminé."
+        return gettext("L'essai n'est pas terminé.")
     if trial.user_id != user.pk:
-        return "L'essai a été fait par un autre compte : refaites-le avec le vôtre."
+        return gettext(
+            "L'essai a été fait par un autre compte : refaites-le avec le vôtre."
+        )
     if MaintenanceRun.objects.filter(trial=trial).exists():
-        return "Cet essai a déjà été exécuté."
+        return gettext("Cet essai a déjà été exécuté.")
     if trial.updated_at < timezone.now() - TRIAL_VALIDITY:
-        return "Cet essai date de plus d'une heure : refaites-le."
+        return gettext("Cet essai date de plus d'une heure : refaites-le.")
     if not trial.changes:
-        return "Il n'y a rien à faire."
+        return gettext("Il n'y a rien à faire.")
     return None
 
 
@@ -82,7 +85,9 @@ def execute(trial, user):
             )
     except IntegrityError as error:
         raise RunError(
-            "Une autre commande est en cours. Réessayez quand elle sera terminée."
+            gettext(
+                "Une autre commande est en cours. Réessayez quand elle sera terminée."
+            )
         ) from error
 
 
@@ -107,7 +112,9 @@ def step(run_id):
             result["error"] = str(error)
         except Exception:
             logger.exception("Maintenance %s: %s not treated", run.command, target)
-            result["error"] = "Erreur du serveur, rien n'est confirmé pour cette ligne."
+            result["error"] = gettext(
+                "Erreur du serveur, rien n'est confirmé pour cette ligne."
+            )
         run.results.append(result)
     if not run.waiting:
         run.status = MaintenanceRun.DONE

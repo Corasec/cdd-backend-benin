@@ -10,6 +10,7 @@ import uuid
 from typing import NamedTuple
 
 from django.contrib.auth.hashers import make_password
+from django.utils.translation import gettext
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
@@ -75,7 +76,7 @@ def _write(db, docs):
     errors = [row for row in db.bulk_docs(docs) if row.get("error")] if docs else []
     if errors:
         logger.error("CouchDB: %s documents not written, %s", len(errors), errors[0])
-        raise AgentError("Certaines tâches n'ont pas pu être enregistrées.")
+        raise AgentError(gettext("Certaines tâches n'ont pas pu être enregistrées."))
 
 
 class TaskPlan(NamedTuple):
@@ -219,7 +220,9 @@ def plan_tasks(agent, assigned, tasks=None, update=False):
                 )
     except KeyError as error:
         logger.error("CouchDB: %s missing in process_design", error)
-        raise AgentError("Le modèle des tâches est incomplet dans CouchDB.") from error
+        raise AgentError(
+            gettext("Le modèle des tâches est incomplet dans CouchDB.")
+        ) from error
     return TaskPlan(db, new, changed)
 
 
@@ -233,7 +236,7 @@ def create_tasks(agent, assigned):
 def get_agent_doc(agent):
     docs = find_documents(NoSQLClient().get_db(agent.no_sql_db_name), ["facilitator"])
     if not docs:
-        raise AgentError("La fiche de cet agent est absente de CouchDB.")
+        raise AgentError(gettext("La fiche de cet agent est absente de CouchDB."))
     return docs[0]
 
 
@@ -297,7 +300,9 @@ def _remove_untouched_tasks(agent):
     db = NoSQLClient().get_db(agent.no_sql_db_name)
     docs = find_documents(db, ["phase", "activity", "task"])
     if any(is_started(doc) for doc in docs if doc["type"] == "task"):
-        raise AgentError("Cet agent a déjà travaillé : son rôle ne peut plus changer.")
+        raise AgentError(
+            gettext("Cet agent a déjà travaillé : son rôle ne peut plus changer.")
+        )
     _write(
         db,
         [{"_id": doc["_id"], "_rev": doc["_rev"], "_deleted": True} for doc in docs],

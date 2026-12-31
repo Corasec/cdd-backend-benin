@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy
 
 from dashboard import process
 from dashboard.process_forms import ActivityForm
@@ -7,7 +8,7 @@ from process_manager.models import Activity, Phase
 
 class ActivityListView(process.ElementListView):
     template_name = "activities/list.html"
-    title = "Étapes"
+    title = gettext_lazy("Étapes")
     active_level1 = "activities"
     breadcrumb = [{"url": "", "title": title}]
     queryset = Activity.objects.select_related("phase").order_by(
@@ -18,11 +19,11 @@ class ActivityListView(process.ElementListView):
 class Section:
     model = Activity
     section = "activities"
-    section_title = "Étapes"
+    section_title = gettext_lazy("Étapes")
 
 
 class CreateActivityView(Section, process.ElementCreateView):
-    title = "Créer une étape"
+    title = gettext_lazy("Créer une étape")
     form_class = ActivityForm
 
     def prepare(self, obj):
@@ -33,17 +34,17 @@ class CreateActivityView(Section, process.ElementCreateView):
 
 
 class UpdateActivityView(Section, process.ElementUpdateView):
-    title = "Modifier l'étape"
+    title = gettext_lazy("Modifier l'étape")
     form_class = ActivityForm
 
 
 class DeleteActivityView(Section, process.ElementDeleteView):
-    title = "Supprimer l'étape"
+    title = gettext_lazy("Supprimer l'étape")
 
 
 class ActivityDetailView(Section, process.ElementDetailView):
     template_name = "activities/activity_detail.html"
-    title = "Détail de l'étape"
+    title = gettext_lazy("Détail de l'étape")
     queryset = Activity.objects.select_related("phase__project")
 
     def get_context_data(self, **kwargs):
