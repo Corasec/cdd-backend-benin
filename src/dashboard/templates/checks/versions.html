@@ -3,7 +3,7 @@
 
 {% block content %}
 {% timezone "Africa/Porto-Novo" %}
-<section class="panel blue">
+<section class="panel blue" data-photos="{{ task.task.name }}, {{ task.level_name }}">
     <h2>{{ task.task.name }}</h2>
     <p>{{ task.level_name }}, <a href="{% url 'dashboard:facilitators:detail' task.agent.no_sql_db_name %}">{{ task.agent.fullname|default:task.agent.username }}</a></p>
     {% if questions %}

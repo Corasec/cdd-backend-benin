@@ -2,6 +2,12 @@
 
 List of features add to the project
 
+## Prochaine version
+
+- Photos : un clic les affiche en grand sur la page, avec la photo précédente et la suivante de la même tâche. Un clic
+  sur la photo l'agrandit encore. Les PDF s'ouvrent toujours dans un onglet.
+- Modèle nginx : envois acceptés jusqu'à 100 Mo, comme Django. L'application 1.0.0 envoie ses photos en taille réelle.
+
 ## v1.5.0 - 2026-12-31
 
 - Nouvelle présentation de tout le site : couleurs plus douces, nom de chaque filtre affiché au-dessus, onglets,

@@ -430,6 +430,8 @@ class AgentPagesTests(StatisticsTestCase):
         # in the list, then with the other files of the task
         self.assertContains(response, "/a.JPG/?small=1", count=2)
         self.assertContains(response, "<img", count=2)
+        # a photo opens over the page, any other file in a tab
+        self.assertContains(response, " data-photo>", count=2)
         self.assertContains(response, "Ouvrir le PDF", count=1)
         self.assertContains(response, "Ouvrir le fichier", count=1)
 
@@ -455,6 +457,7 @@ class AgentPagesTests(StatisticsTestCase):
         self.assertEqual(response.context["last_photo"]["uri"], "proof_of_work/2.jpg")
         self.assertContains(response, "proof_of_work/2.jpg/?small=1", count=1)
         self.assertNotContains(response, "signature")
+        self.assertContains(response, 'id="photo-viewer"', count=1)
 
     def test_task_shows_its_form_and_its_files(self):
         self.add_file(self.fc, "https://storage/a/photo.jpg?signature=1")

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:40+0000\n"
+"POT-Creation-Date: 2026-12-31 21:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1683,6 +1683,24 @@ msgstr "Précédent"
 
 msgid "Suivant"
 msgstr "Suivant"
+
+msgid "Fermer"
+msgstr "Fermer"
+
+msgid "Cliquer pour agrandir ou réduire"
+msgstr "Cliquer pour agrandir ou réduire"
+
+msgid "Photo précédente"
+msgstr "Photo précédente"
+
+msgid "Photo suivante"
+msgstr "Photo suivante"
+
+msgid "La photo n'a pas pu être chargée."
+msgstr "La photo n'a pas pu être chargée."
+
+msgid "Ouvrir dans un onglet"
+msgstr "Ouvrir dans un onglet"
 
 msgid "Carte par commune"
 msgstr "Carte par commune"

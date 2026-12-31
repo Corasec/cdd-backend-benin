@@ -77,6 +77,8 @@
 </div>
 <!-- ./wrapper -->
 
+{% if user.is_authenticated %}{% include "common/photo_viewer.html" %}{% endif %}
+
 {% block javascript %}
     {% include 'layouts/foot.html' %}
     {% block select2 %}
