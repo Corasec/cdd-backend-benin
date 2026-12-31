@@ -37,6 +37,8 @@ class ZoneProgressTests(StatisticsTestCase):
             self.rows(response), {"BORGOU": borgou, "DONGA": ((0, 3), (0, 0))}
         )
         self.assertEqual(response.context["summary"]["total"], (7, 13))
+        self.assertTrue(response.context["split"])
+        self.assertFalse(self.get("12").context["split"])  # villages
         self.assertEqual(self.rows(self.get("10")), {"NIKKI": borgou})
         self.assertEqual(self.rows(self.get("11")), {"OUENOU": borgou})
         self.assertEqual(

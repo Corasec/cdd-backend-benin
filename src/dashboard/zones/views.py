@@ -162,6 +162,8 @@ class ZoneResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
             warnings=count_warnings(zone, levels, in_charge),
             unavailable=sum(1 for d in data.values() if not d.available),
             rows=rows,
+            # the villages only have the tasks of the FC: one column is enough
+            split=all(any(row[role].total for row in rows) for role in ("fc", "sc")),
             # who is in charge is shown for these localities only
             show_agents=any(child.type in ROLE_IN_CHARGE for child in children),
             agents=in_charge.get(level.id, []) if level else [],

@@ -219,6 +219,16 @@ body { color: var(--ink); }
 .result:last-child { border-bottom: 0; }
 .result ul { margin: 8px 0; padding-left: 22px; }
 
+/* forms */
+.form-text, .form-text.text-muted { color: var(--soft) !important; font-size: 13px; }
+.form-control { color: var(--ink); }
+.form-control::placeholder { color: transparent; } /* repeats the label */
+.select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--ink); }
+.btn-link { color: var(--green); }
+.text-danger { color: var(--alert) !important; }
+.btn-danger { border-color: var(--alert); background-color: var(--alert); }
+.btn-danger:hover, .btn-danger:focus { border-color: #8c1d17; background-color: #8c1d17; }
+
 /* login */
 .login { display: grid; min-height: 100vh; padding: 20px; background: var(--deep); place-items: center; }
 .login main { width: 100%; max-width: 400px; padding: 32px; border-radius: 14px; background: #fff; }

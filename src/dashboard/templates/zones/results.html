@@ -44,7 +44,7 @@
                 <tr>
                     <th>Localité</th>
                     {% if show_agents %}<th>Agent</th>{% endif %}
-                    {% if summary.fc.total and summary.sc.total %}<th>FC (villages)</th><th>SC (arrondissements)</th>{% endif %}
+                    {% if split %}<th>FC (villages)</th><th>SC (arrondissements)</th>{% endif %}
                     <th>Total</th>
                     <th>Dernière activité</th>
                     <th>À vérifier</th>
@@ -55,7 +55,7 @@
                     <tr>
                         <td><a href="{{ row.url }}">{{ row.level.name }}</a></td>
                         {% if show_agents %}<td>{% include "zones/agents.html" with agents=row.agents %}</td>{% endif %}
-                        {% if summary.fc.total and summary.sc.total %}
+                        {% if split %}
                             <td>{% include "common/progress_cell.html" with progress=row.fc counts=True %}</td>
                             <td>{% include "common/progress_cell.html" with progress=row.sc counts=True %}</td>
                         {% endif %}
