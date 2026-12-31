@@ -192,7 +192,7 @@ class EveryPageTests(ProjectTestCase):
                     "parent_id": parent,
                 }
             )
-        self.login(admin=True)
+        self.admin = self.login(admin=True)
         objects = {
             "projects": self.project,
             "phases": self.phase,
@@ -200,6 +200,7 @@ class EveryPageTests(ProjectTestCase):
             "tasks": self.tasks[0],
             "form_builder": self.form_type,
             "facilitators": Facilitator.objects.get(),
+            "accounts": self.admin,
         }
         parents = {"create_activity": self.phase, "create_task": self.activities[0]}
         text = {"zones": "2", "facilitators": objects["facilitators"].no_sql_db_name}

@@ -1,0 +1,18 @@
+from django.db import migrations
+
+
+def create_groups(apps, schema_editor):
+    Group = apps.get_model("auth", "Group")
+    for name in ("Admin", "Staff"):
+        Group.objects.get_or_create(name=name)
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ("authentication", "0009_agentactivity"),
+        ("auth", "0012_alter_user_first_name_max_length"),
+    ]
+
+    # the groups stay when the migration is reversed: accounts may use them
+    operations = [migrations.RunPython(create_groups, migrations.RunPython.noop)]

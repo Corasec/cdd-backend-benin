@@ -14,11 +14,6 @@ urlpatterns = [
         "delete-form/<int:pk>", views.UpdateFormTypeView.as_view(), name="delete_form"
     ),
     path(
-        "form-fields/<int:id>",
-        views.CreateFormTypeView.as_view(),
-        name="list_form_fields",
-    ),
-    path(
         "delete-form-field/<int:pk>", views.delete_formfield, name="delete_form_field"
     ),
 ]

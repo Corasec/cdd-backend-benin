@@ -35,7 +35,7 @@
                             <span class="_web">{% translate 'See profile' %}</span>
                             <span class="_mobile"><i class="fa fa-user"></i></span>
                         </a>
-                        {% if is_admin %}
+                        {% if can_write %}
                         <a href="{% url 'dashboard:facilitators:update' facilitator.pk %}"
                             class="btn btn-primary btn-xs" title="{% translate 'See profile' %}">
                             <span class="_web">{% translate 'Edit profile' %}</span>

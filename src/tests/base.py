@@ -85,9 +85,10 @@ class ProjectTestCase(TestCase):
         )
         return facilitator
 
-    def login(self, admin=False):
+    def login(self, admin=False, group="Staff"):
+        """Log in as an administrator, or as an account which can only read."""
         user = User.objects.create_user("admin" if admin else "lecteur")
-        if admin:
-            user.groups.add(Group.objects.create(name="Admin"))
+        if admin or group:
+            user.groups.add(Group.objects.get(name="Admin" if admin else group))
         self.client.force_login(user)
         return user

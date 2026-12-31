@@ -22,7 +22,7 @@
 
                     </div>
                 </div>
-                {% if user.is_superuser or user|has_group:"Admin" %}
+                {% if can_write %}
             <div class="float-right mb-3">
                 <a href="{% url 'dashboard:tasks:create_task' activity.pk%}"
                 class="btn btn-primary btn-sm rounded-xl">
@@ -70,7 +70,7 @@
                                     <span class="_web">Détails</span>
                                     <span class="_mobile"><i class="fa fa-eye"></i></span>
                                 </a>
-                                {% if user.is_superuser or user|has_group:"Admin" %}
+                                {% if can_write %}
                                     
                                     <a href="{% url 'dashboard:tasks:update' task.pk %}"
                                         class="btn btn-primary btn-xs" title="{% translate 'Edit' %}">
