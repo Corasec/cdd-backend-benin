@@ -94,7 +94,13 @@ $(function () {
 
     document.querySelectorAll("form[data-results]").forEach(function (form) {
         const results = document.querySelector(form.dataset.results);
+        const waiting = document.createElement("div");
         let request = null;
+        let patience = null;
+        waiting.className = "loading";
+        waiting.setAttribute("role", "status");
+        waiting.append(document.createElement("i"), document.createElement("span"));
+        results.before(waiting);
         const cascade = new Cascade(form);
         $(form).find("select").select2({width: "100%"});
 
@@ -104,11 +110,20 @@ $(function () {
             return filters;
         }
 
+        function showWaiting(isWaiting) {
+            clearTimeout(patience);
+            waiting.classList.toggle("on", isWaiting);
+            waiting.lastChild.textContent = isWaiting ? TEXTS.loading : "";
+            if (!isWaiting) return results.removeAttribute("aria-busy");
+            results.setAttribute("aria-busy", "true");
+            patience = setTimeout(() => waiting.lastChild.textContent = TEXTS.stillLoading, 4000);
+        }
+
         async function load() {
             if (request) request.abort();
             const current = request = new AbortController();
             const filters = getFilters();
-            results.setAttribute("aria-busy", "true");
+            showWaiting(true);
             try {
                 const response = await fetch(`${form.dataset.url}?${filters}`, {
                     headers: {"X-Requested-With": "XMLHttpRequest"},
@@ -121,7 +136,7 @@ $(function () {
                 if (error.name === "AbortError") return;
                 results.innerHTML = `<div class="alert alert-danger">${TEXTS.loadError} (${error.message})</div>`;
             }
-            if (current === request) results.removeAttribute("aria-busy");
+            if (current === request) showWaiting(false);
             if (form.hasAttribute("data-address")) {
                 form.querySelectorAll("[data-private]").forEach(input => filters.delete(input.name));
                 const query = String(filters);

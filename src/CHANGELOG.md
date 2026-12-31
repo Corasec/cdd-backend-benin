@@ -5,6 +5,13 @@ List of features add to the project
 ## Prochaine version
 
 - Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».
+- Comptes : plusieurs comptes peuvent être cochés pour leur donner le même rôle, retirer leur accès ou les supprimer,
+  après une page de confirmation. Son propre compte est exclu, et les administrateurs principaux sont protégés.
+- Tâches d'un agent : nombre de photos et de documents reçus affiché sur chaque tâche, filtres « Avec photos » et
+  « Avec pièces jointes ». Une pièce qui n'est ni une photo ni un PDF a son propre lien.
+- Chargement : une roue et un message pendant la lecture des données, une barre en haut de l'écran pendant un
+  changement de page ou la préparation d'un fichier Excel.
+- Fiche d'un agent sur téléphone : les pourcentages et les noms des mois ne se chevauchent plus.
 
 ## v1.4.1 - 2026-12-31
 

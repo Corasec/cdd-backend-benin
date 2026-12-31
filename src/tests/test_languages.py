@@ -7,6 +7,7 @@ from html import unescape
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
 from django.urls import reverse
 from django.utils import translation
@@ -129,6 +130,18 @@ class EnglishPagesTests(StatisticsTestCase):
                 response = self.client.get(url, query, headers=AJAX)
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(self.get_french_texts(response.content.decode()), [])
+
+    def test_change_of_several_accounts(self):
+        self.login(admin=True)
+        account = User.objects.create_user("a", "a@exemple.bj", "x")
+        with translation.override("en"):
+            url = reverse("dashboard:accounts:bulk")
+        for action in ("staff", "admin", "none", "delete"):
+            for confirmed in ({}, {"confirmed": "1"}):
+                with self.subTest(action=action, confirmed=confirmed):
+                    data = {"accounts": [account.pk], "action": action, **confirmed}
+                    page = self.client.post(url, data, follow=True)
+                    self.assertEqual(self.get_french_texts(page.content.decode()), [])
 
     def test_no_text_in_the_stylesheet(self):
         css = Path(finders.find("css/edcc.css")).read_text()

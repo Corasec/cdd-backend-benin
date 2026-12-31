@@ -71,6 +71,32 @@ body { color: var(--ink); }
 .filters .clear { justify-self: start; border: 0; background: none; color: var(--green); text-decoration: underline; }
 [aria-busy=true] { opacity: .5; transition: opacity .2s .15s; }
 [data-results-box] { min-height: 200px; }
+
+/* waiting: shown after a short time only, see loading.js and filters.js */
+@keyframes loading-turn { to { transform: rotate(360deg); } }
+@keyframes loading-slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+@keyframes loading-show { to { visibility: visible; } }
+.loading { display: none; position: sticky; z-index: 5; top: 70px; height: 0; justify-content: center; }
+.loading.on { display: flex; visibility: hidden; animation: loading-show 0s .2s forwards; }
+.loading i { flex: none; width: 22px; height: 22px; border: 3px solid var(--track); border-top-color: var(--green); border-radius: 50%; animation: loading-turn .8s linear infinite; }
+.loading.on { align-items: flex-start; gap: 10px; }
+.loading.on::before { content: ""; position: absolute; z-index: -1; top: 28px; width: min(420px, 100%); height: 58px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(20, 33, 27, .1); }
+.loading i, .loading span { margin-top: 46px; }
+.loading span { line-height: 22px; }
+.loading-bar { position: fixed; z-index: 2000; top: 0; right: 0; left: 0; overflow: hidden; height: 4px; background: var(--track); }
+.loading-bar[hidden] { display: none; }
+.loading-bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--green); animation: loading-slide 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+    .loading i { animation-duration: 3s; }
+    .loading-bar::before { width: 100%; animation: none; }
+}
+
+/* several accounts at once */
+.bulk { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.bulk > span { flex: 1 1 200px; color: var(--soft); }
+.bulk .select2-container { flex: 0 1 280px; }
+.accounts input[type=checkbox] { width: 18px; height: 18px; }
+.accounts td:first-child, .accounts th:first-child { width: 40px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .chips button { padding: 6px 14px; border: 1px solid #b8c4bd; border-radius: 99px; background: #fff; color: var(--ink); }
 .chips button[aria-pressed=true] { border-color: var(--deep); background: var(--deep); color: #fff; }
@@ -140,6 +166,8 @@ body { color: var(--ink); }
 .task { border-bottom: 1px solid var(--line); }
 .task > summary { display: grid; grid-template-columns: 4em minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 0; list-style: none; }
 .task > summary::-webkit-details-marker { display: none; }
+.task .marks { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: flex-end; }
+.label.file { background: #fdf3cd; color: #5c4700; }
 .task > summary:hover { background: #f1f6f3; }
 .task .detail { padding: 4px 0 18px 4em; }
 .task dl { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 4px 16px; margin: 0; }
@@ -156,6 +184,9 @@ body { color: var(--ink); }
     .stack td { padding: 3px 0; border: 0; }
     .stack td:nth-child(2), .stack .edit { text-align: right; }
     .stack .check { order: 1; }
+    .accounts tr { grid-template-columns: 34px minmax(0, 1fr) auto; }
+    .accounts td:nth-child(2) { text-align: left; }
+    .accounts td:nth-child(4) { grid-column: 2; color: var(--soft); }
     .stack .check:empty { display: none; }
     .stack .full, .stack .check { grid-column: 1 / -1; }
     .stack .large-only { display: none; }
@@ -163,6 +194,8 @@ body { color: var(--ink); }
     .task > summary { grid-template-columns: 3em minmax(0, 1fr); }
     .task > summary > :last-child { grid-column: 2; }
     .task .detail { padding-left: 0; }
+    .progress-rows li { grid-template-columns: minmax(0, 1fr) 124px 4.5em; }
+    .months li:nth-child(even) .month { visibility: hidden; }
     .banner { padding: 18px; }
 }
 

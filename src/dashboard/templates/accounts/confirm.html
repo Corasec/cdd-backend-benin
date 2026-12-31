@@ -1,0 +1,23 @@
+{% extends 'layouts/base.html' %}
+{% load custom_tags i18n %}
+
+{% block content %}
+    <form method="post" class="panel narrow">
+        {% csrf_token %}
+        <h2>{{ question }}</h2>
+        <ul>
+            {% for account in accounts %}
+                <li>{{ account.get_full_name|default:account.username }}{% if account.email %} ({{ account.email }}){% endif %} : {{ account|role_name }}<input type="hidden" name="accounts" value="{{ account.pk }}"></li>
+            {% endfor %}
+        </ul>
+        <input type="hidden" name="action" value="{{ action }}">
+        <input type="hidden" name="confirmed" value="1">
+        {% if is_deletion %}
+            <p class="text-danger">{% translate "La suppression est définitive. L'historique garde ce que ces personnes ont fait." %}</p>
+            <button type="submit" class="btn btn-danger">{% translate 'Supprimer' %}</button>
+        {% else %}
+            <button type="submit" class="btn btn-primary">{% translate 'Valider' %}</button>
+        {% endif %}
+        <a href="{% url 'dashboard:accounts:list' %}" class="btn btn-link">{% translate 'Annuler' %}</a>
+    </form>
+{% endblock content %}

@@ -41,7 +41,8 @@ from django.core.files.storage import default_storage
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from botocore.exceptions import BotoCoreError, ClientError
-from attachments.utils import get_proof_of_work_key
+from attachments.utils import get_proof_of_work_key, is_photo
+from dashboard.templatetags.custom_tags import file_uri
 import logging
 import posixpath
 from collections import Counter, defaultdict
@@ -78,9 +79,24 @@ def has_file_not_sent(task):
     return any(map(statistics.is_not_sent, task.get("attachments") or []))
 
 
+def count_files(task):
+    """(photos, other files) that can be opened: received, and not empty."""
+    uris = [
+        uri
+        for attachment in task.get("attachments") or []
+        if isinstance(attachment, dict) and not statistics.is_not_sent(attachment)
+        for uri in [file_uri(attachment)]
+        if uri
+    ]
+    photos = sum(map(is_photo, uris))
+    return photos, len(uris) - photos
+
+
 TASK_STATUS_TESTS = {
     "completed": lambda task: task.get("completed"),
     "remaining": lambda task: not task.get("completed"),
+    "with_photos": lambda task: count_files(task)[0],
+    "with_files": lambda task: any(count_files(task)),
     "not_sent": has_file_not_sent,
 }
 
@@ -291,6 +307,7 @@ class FacilitatorTaskListView(
                 ),
                 "completed_date": statistics.parse_date(task.get("completed_date")),
                 "not_sent": has_file_not_sent(task),
+                "files": count_files(task),
             }
             for task in self.get_tasks()
         ]

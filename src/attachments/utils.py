@@ -13,6 +13,9 @@ OPTIONAL_FILES = {
 }
 
 
+PHOTOS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"}
+
+
 def get_proof_of_work_key(url):
     """Return the storage key of a proof of work from its saved url, or None."""
     path = unquote(urlsplit(url).path)
@@ -21,6 +24,11 @@ def get_proof_of_work_key(url):
     if not separator or not name or ".." in name.split("/"):
         return None
     return PROOF_OF_WORK_DIRECTORY + name
+
+
+def is_photo(url):
+    """Whether the browsers can show the file as an image."""
+    return posixpath.splitext(urlsplit(str(url or "")).path)[1].lower() in PHOTOS
 
 
 def is_optional(name):

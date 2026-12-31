@@ -12,7 +12,7 @@
 <section class="panel">
     <div class="panel-head">
         <h2>{{ title }}</h2>
-        <a class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter les quatre listes (Excel)' %}</a>
+        <a data-download class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter les quatre listes (Excel)' %}</a>
     </div>
     <p>{{ help_text }}</p>
     <div class="table-responsive">

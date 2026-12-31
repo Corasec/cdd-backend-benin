@@ -5,13 +5,22 @@
     <div class="text-right mb-3">
         <a href="{% url 'dashboard:accounts:create' %}" class="btn btn-primary">{% translate 'Créer un compte' %}</a>
     </div>
-    <div class="panel">
+    <form id="bulk" method="post" action="{% url 'dashboard:accounts:bulk' %}" class="panel">
+        {% csrf_token %}
+        <div class="bulk">
+            <span id="count" aria-live="polite">{% translate 'Cochez les comptes à modifier ensemble.' %}</span>
+            <button type="button" id="no-access" class="btn btn-link">{% translate 'Cocher les comptes sans accès' %}</button>
+            <label class="sr-only" for="id_action">{% translate 'Action' %}</label>
+            {{ form.action }}
+            <button type="submit" class="btn btn-outline-primary" disabled>{% translate 'Continuer' %}</button>
+        </div>
         <div class="table-responsive">
-            <table class="list stack">
-                <thead><tr><th>{% translate 'Nom' %}</th><th>{% translate 'Rôle' %}</th><th>{% translate 'Dernière connexion' %}</th><th></th></tr></thead>
+            <table class="list stack accounts">
+                <thead><tr><th><input type="checkbox" id="all" aria-label="{% translate 'Tout cocher' %}"></th><th>{% translate 'Nom' %}</th><th>{% translate 'Rôle' %}</th><th>{% translate 'Dernière connexion' %}</th><th></th></tr></thead>
                 <tbody>
                     {% for account in object_list %}
                         <tr>
+                            <td>{% if account.selectable %}<input type="checkbox" name="accounts" value="{{ account.pk }}" aria-label="{% translate 'Cocher' %} {{ account.get_full_name|default:account.username }}"{% if not account.has_access %} data-no-access{% endif %}>{% endif %}</td>
                             <td>{{ account.get_full_name|default:account.username }}{% if account.email %}<small>{{ account.email }}</small>{% endif %}</td>
                             <td><span class="label">{{ account.role }}</span>{% if not account.is_active %} <span class="label bad">{% translate 'Désactivé' %}</span>{% endif %}</td>
                             <td>{{ account.last_login|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i"|default:_("Jamais connecté") }}</td>
@@ -21,5 +30,37 @@
                 </tbody>
             </table>
         </div>
-    </div>
+    </form>
 {% endblock content %}
+
+{% block javascript %}
+    {{ block.super }}
+    <script>
+        (function () {
+            const form = document.getElementById("bulk");
+            const boxes = Array.from(form.querySelectorAll("[name=accounts]"));
+            const all = document.getElementById("all");
+            const help = document.getElementById("count").textContent;
+
+            function show() {
+                const count = boxes.filter(box => box.checked).length;
+                all.checked = count > 0 && count === boxes.length;
+                all.indeterminate = count > 0 && count < boxes.length;
+                document.getElementById("count").textContent = count ? `{% translate 'Comptes cochés :' %} ${count}` : help;
+                form.querySelector("[type=submit]").disabled = !count || !form.elements.action.value;
+            }
+
+            all.addEventListener("change", function () {
+                boxes.forEach(box => box.checked = all.checked);
+                show();
+            });
+            document.getElementById("no-access").addEventListener("click", function () {
+                boxes.forEach(box => box.checked = "noAccess" in box.dataset);
+                show();
+            });
+            $(form).on("change", "[name=accounts], [name=action]", show);
+            // the browser can keep the boxes checked when it comes back to the page
+            window.addEventListener("pageshow", show);
+        })();
+    </script>
+{% endblock javascript %}

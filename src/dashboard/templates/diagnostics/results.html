@@ -4,7 +4,7 @@
         {% blocktranslate with n=unavailable %}Les données de {{ n }} agent(s) n'ont pas pu être lues : les chiffres sont incomplets.{% endblocktranslate %}
     </div>
 {% endif %}
-<div class="text-right mb-3"><a class="btn btn-outline-primary" href="{% url 'dashboard:diagnostics:export' %}?{{ query }}">{% translate 'Exporter en Excel' %}</a></div>
+<div class="text-right mb-3"><a data-download class="btn btn-outline-primary" href="{% url 'dashboard:diagnostics:export' %}?{{ query }}">{% translate 'Exporter en Excel' %}</a></div>
 <section class="banner">
     <div>
         <h1>{% blocktranslate with value=summary.total.percentage|floatformat:"-1" %}{{ value }} % des tâches sont terminées{% endblocktranslate %}</h1>

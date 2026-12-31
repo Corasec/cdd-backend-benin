@@ -14,6 +14,13 @@ ROLES = [
 ]
 
 
+def set_role(user, role):
+    """`role`: a group, or an empty text. The other groups of an old account are kept."""
+    user.groups.remove(*Group.objects.filter(name__in=[ADMIN, STAFF]))
+    if role:
+        user.groups.add(Group.objects.get(name=role))
+
+
 class AccountForm(forms.ModelForm):
     """An account of the dashboard. The email is the login."""
 
@@ -86,8 +93,51 @@ class AccountForm(forms.ModelForm):
             user.username = user.email
         user.save()
         if "role" in self.fields:
-            # the other groups of an old account are kept
-            user.groups.remove(*Group.objects.filter(name__in=[ADMIN, STAFF]))
-            if self.cleaned_data["role"]:
-                user.groups.add(Group.objects.get(name=self.cleaned_data["role"]))
+            set_role(user, self.cleaned_data["role"])
         return user
+
+
+class BulkForm(forms.Form):
+    """The same change for several accounts."""
+
+    DELETE = "delete"
+    ROLES = {"staff": STAFF, "admin": ADMIN, "none": ""}
+
+    accounts = forms.ModelMultipleChoiceField(
+        queryset=None,
+        error_messages={
+            "required": gettext_lazy("Cochez au moins un compte."),
+            "invalid_choice": gettext_lazy("Un des comptes ne peut pas être modifié."),
+        },
+    )
+    action = forms.ChoiceField(
+        choices=[
+            ("", gettext_lazy("Choisir une action")),
+            ("staff", gettext_lazy("Donner le rôle Consultation")),
+            ("admin", gettext_lazy("Donner le rôle Administrateur")),
+            ("none", gettext_lazy("Retirer l'accès")),
+            (DELETE, gettext_lazy("Supprimer les comptes")),
+        ],
+        error_messages={"required": gettext_lazy("Choisissez une action.")},
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["accounts"].queryset = get_selectable(user)
+
+    def clean(self):
+        data = super().clean()
+        accounts = data.get("accounts") or []
+        if data.get("action") in self.ROLES and any(a.is_superuser for a in accounts):
+            raise ValidationError(
+                gettext("Le rôle d'un administrateur principal ne change pas ici.")
+            )
+        return data
+
+
+def get_selectable(user):
+    """Nobody changes their own access, or the account of a superuser without being one."""
+    accounts = User.objects.exclude(pk=user.pk)
+    if not user.is_superuser:
+        accounts = accounts.filter(is_superuser=False)
+    return accounts.order_by("last_name", "email")

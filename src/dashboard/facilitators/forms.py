@@ -24,6 +24,8 @@ TASK_STATUS = [
     ("", gettext_lazy("Tous les statuts")),
     ("completed", gettext_lazy("Terminées")),
     ("remaining", gettext_lazy("À faire")),
+    ("with_photos", gettext_lazy("Avec photos")),
+    ("with_files", gettext_lazy("Avec pièces jointes")),
     ("not_sent", gettext_lazy("Pièce non envoyée")),
 ]
 

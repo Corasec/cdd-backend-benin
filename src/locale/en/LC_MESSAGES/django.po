@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:24+0000\n"
+"POT-Creation-Date: 2026-12-31 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -180,17 +180,77 @@ msgstr "Leave empty to keep the current one."
 msgid "Un compte utilise déjà cet e-mail."
 msgstr "An account already uses this e-mail."
 
+msgid "Cochez au moins un compte."
+msgstr "Tick at least one account."
+
+msgid "Un des comptes ne peut pas être modifié."
+msgstr "One of the accounts cannot be changed."
+
+msgid "Choisir une action"
+msgstr "Choose an action"
+
+msgid "Donner le rôle Consultation"
+msgstr "Give the Read only role"
+
+msgid "Donner le rôle Administrateur"
+msgstr "Give the Administrator role"
+
+msgid "Retirer l'accès"
+msgstr "Remove access"
+
+msgid "Supprimer les comptes"
+msgstr "Delete the accounts"
+
+msgid "Choisissez une action."
+msgstr "Choose an action."
+
+msgid "Le rôle d'un administrateur principal ne change pas ici."
+msgstr "The role of a main administrator cannot be changed here."
+
 msgid "Comptes du tableau de bord"
 msgstr "Dashboard accounts"
+
+msgid "Modifier plusieurs comptes"
+msgstr "Edit several accounts"
+
+msgid "Comptes"
+msgstr "Accounts"
+
+msgid "Donner le rôle Consultation à {n} compte ?"
+msgid_plural "Donner le rôle Consultation à {n} comptes ?"
+msgstr[0] "Give the Read only role to {n} account?"
+msgstr[1] "Give the Read only role to {n} accounts?"
+
+msgid "Donner le rôle Administrateur à {n} compte ?"
+msgid_plural "Donner le rôle Administrateur à {n} comptes ?"
+msgstr[0] "Give the Administrator role to {n} account?"
+msgstr[1] "Give the Administrator role to {n} accounts?"
+
+msgid "Retirer l'accès de {n} compte ?"
+msgid_plural "Retirer l'accès de {n} comptes ?"
+msgstr[0] "Remove the access of {n} account?"
+msgstr[1] "Remove the access of {n} accounts?"
+
+msgid "Supprimer définitivement {n} compte ?"
+msgid_plural "Supprimer définitivement {n} comptes ?"
+msgstr[0] "Permanently delete {n} account?"
+msgstr[1] "Permanently delete {n} accounts?"
+
+msgid "{n} compte supprimé."
+msgid_plural "{n} comptes supprimés."
+msgstr[0] "{n} account deleted."
+msgstr[1] "{n} accounts deleted."
+
+msgid "{n} compte modifié."
+msgid_plural "{n} comptes modifiés."
+msgstr[0] "{n} account changed."
+msgstr[1] "{n} accounts changed."
 
 msgid "Compte {email} enregistré."
 msgstr "Account {email} saved."
 
 msgid "Créer un compte"
 msgstr "Create an account"
-
-msgid "Comptes"
-msgstr "Accounts"
 
 msgid "Modifier le compte"
 msgstr "Edit the account"
@@ -430,14 +490,20 @@ msgstr "Completed"
 msgid "À faire"
 msgstr "To do"
 
+msgid "Avec photos"
+msgstr "With photos"
+
+msgid "Avec pièces jointes"
+msgstr "With attachments"
+
 msgid "Pièce non envoyée"
 msgstr "File not sent"
 
-msgid "Statut"
-msgstr "Status"
-
 msgid "Toutes les localités"
 msgstr "All localities"
+
+msgid "Statut"
+msgstr "Status"
 
 msgid "Nom et prénoms"
 msgstr "Full name"
@@ -1304,8 +1370,38 @@ msgstr "Delete the task"
 msgid "Détail de la tâche"
 msgstr "Task details"
 
+msgid "La suppression est définitive. L'historique garde ce que ces personnes ont fait."
+msgstr "The deletion is permanent. The history keeps what these people have done."
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Valider"
+msgstr "Confirm"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Cochez les comptes à modifier ensemble."
+msgstr "Tick the accounts to change together."
+
+msgid "Cocher les comptes sans accès"
+msgstr "Tick the accounts without access"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Tout cocher"
+msgstr "Tick all"
+
 msgid "Dernière connexion"
 msgstr "Last login"
+
+msgid "Cocher"
+msgstr "Tick"
 
 msgid "Désactivé"
 msgstr "Disabled"
@@ -1315,6 +1411,9 @@ msgstr "Never logged in"
 
 msgid "Éditer"
 msgstr "Edit"
+
+msgid "Comptes cochés :"
+msgstr "Accounts ticked:"
 
 msgid "Numéro"
 msgstr "Number"
@@ -1576,9 +1675,6 @@ msgstr "Add"
 msgid "Enregistrer"
 msgstr "Save"
 
-msgid "Annuler"
-msgstr "Cancel"
-
 msgid "Click to select location"
 msgstr "Click to select location"
 
@@ -1704,6 +1800,24 @@ msgid_plural "%(n)s pièces jointes encore sur le téléphone, jamais envoyées.
 msgstr[0] "%(n)s attached file still on the phone, never sent."
 msgstr[1] "%(n)s attached files still on the phone, never sent."
 
+#, python-format
+msgid "%(n)s photo"
+msgid_plural "%(n)s photos"
+msgstr[0] "%(n)s photo"
+msgstr[1] "%(n)s photos"
+
+msgid "photo(s)"
+msgstr "photo(s)"
+
+#, python-format
+msgid "%(n)s document"
+msgid_plural "%(n)s documents"
+msgstr[0] "%(n)s document"
+msgstr[1] "%(n)s documents"
+
+msgid "document(s)"
+msgstr "document(s)"
+
 msgid "✓ Terminée"
 msgstr "✓ Completed"
 
@@ -1718,6 +1832,9 @@ msgstr "File missing"
 
 msgid "Ouvrir le PDF"
 msgstr "Open the PDF"
+
+msgid "Ouvrir le fichier"
+msgstr "Open the file"
 
 msgid "Aucune pièce jointe"
 msgstr "No attached file"
@@ -1757,9 +1874,6 @@ msgstr "Form Name"
 
 msgid "Couch Id"
 msgstr "Couch Id"
-
-msgid "Action"
-msgstr "Action"
 
 msgid "Edit"
 msgstr "Edit"
@@ -1830,6 +1944,12 @@ msgstr "Administration"
 msgid ""
 "Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
 msgstr "The data could not be loaded. Check the connection, then reload the page."
+
+msgid "Chargement des données…"
+msgstr "Loading the data…"
+
+msgid "Toujours en cours, encore quelques secondes…"
+msgstr "Still working, a few more seconds…"
 
 msgid "Retirer"
 msgstr "Remove"
@@ -1923,9 +2043,6 @@ msgstr "Move up"
 
 msgid "Descendre"
 msgstr "Move down"
-
-msgid "Supprimer"
-msgstr "Delete"
 
 #, python-format
 msgid "Supprimer définitivement « %(name)s » ?"
