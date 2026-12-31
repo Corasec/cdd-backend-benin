@@ -3,6 +3,7 @@ from unittest import mock
 from django.urls import reverse
 
 from dashboard import statistics
+from dashboard.utils import strip_accents
 from tests.test_statistics import StatisticsTestCase
 
 
@@ -12,12 +13,14 @@ class ZoneProgressTests(StatisticsTestCase):
         self.login()
 
     def get(self, level_id=None, status=200, **params):
-        url = (
-            reverse("dashboard:zones:detail", args=[level_id])
-            if level_id
-            else reverse("dashboard:zones:list")
+        if level_id:
+            level_type = statistics.get_levels()[level_id].type
+            params[strip_accents(level_type)] = level_id
+        response = self.client.get(
+            reverse("dashboard:zones:results"),
+            params,
+            headers={"X-Requested-With": "XMLHttpRequest"},
         )
-        response = self.client.get(url, params)
         self.assertEqual(response.status_code, status)
         return response
 
@@ -34,6 +37,8 @@ class ZoneProgressTests(StatisticsTestCase):
             self.rows(response), {"BORGOU": borgou, "DONGA": ((0, 3), (0, 0))}
         )
         self.assertEqual(response.context["summary"]["total"], (7, 13))
+        self.assertTrue(response.context["split"])
+        self.assertFalse(self.get("12").context["split"])  # villages
         self.assertEqual(self.rows(self.get("10")), {"NIKKI": borgou})
         self.assertEqual(self.rows(self.get("11")), {"OUENOU": borgou})
         self.assertEqual(
@@ -96,19 +101,37 @@ class ZoneProgressTests(StatisticsTestCase):
         self.assertEqual(
             self.get(phase=self.phase2.pk).context["summary"]["total"], (0, 0)
         )
+        by_task = [
+            self.get(task=task.pk).context["summary"]["total"].completed
+            for task in self.tasks
+        ]
+        self.assertEqual(sum(by_task), 7)
+        self.assertEqual(by_task[2], 1)
+        url = reverse("dashboard:zones:results") + "?village=14&status="
         for status, names in [("completed", ["T1"]), ("remaining", ["T2", "T3"])]:
-            tasks = self.client.get(
-                reverse("dashboard:zones:detail", args=["14"]), {"status": status}
-            ).context["tasks"]
+            response = self.client.get(
+                url + status, headers={"X-Requested-With": "XMLHttpRequest"}
+            )
+            tasks = response.context["tasks"]
             self.assertEqual([t["model"].name for t in tasks], names)
+            self.assertContains(response, "Toutes (3)")
         # the filters follow the user from one level to the next
         row = self.get("10", activity=activity).context["rows"][0]
-        self.assertTrue(row["url"].endswith(f"/zones/11/?activity={activity}"))
-        self.assertEqual(self.get(phase="x", activity="999").context["filters"], {})
+        self.assertTrue(row["url"].endswith(f"/zones/?commune=11&activity={activity}"))
+        self.get(phase="x", status=404)
 
-    def test_unknown_locality(self):
-        self.get("99", status=404)
-        self.get("1", status=404)  # the country is the first page
+    def test_page_and_former_address(self):
+        response = self.client.get(reverse("dashboard:zones:list"), {"village": "14"})
+        self.assertEqual(response.context["form"].initial, {"village": "14"})
+        response = self.client.get(
+            reverse("dashboard:zones:detail", args=["14"]), {"phase": "1"}
+        )
+        self.assertRedirects(
+            response, reverse("dashboard:zones:list") + "?phase=1&village=14"
+        )
+        for level_id in ("99", "1"):  # unknown, and the country
+            url = reverse("dashboard:zones:detail", args=[level_id])
+            self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_task_missing_from_the_process(self):
         self.tasks[0].id = 987

@@ -1,5 +1,4 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+from django.db.models import Count
 
 from dashboard import process
 from dashboard.process_forms import PhaseForm
@@ -11,12 +10,9 @@ class PhaseListView(process.ElementListView):
     title = "Phases"
     active_level1 = "phases"
     breadcrumb = [{"url": "", "title": title}]
-
-
-class PhaseListTableView(process.ElementTableView):
-    template_name = "phases/phase_list.html"
-    context_object_name = "phases"
-    queryset = Phase.objects.order_by("order")
+    queryset = Phase.objects.annotate(
+        activities=Count("activity", distinct=True), tasks=Count("task", distinct=True)
+    ).order_by("order")
 
 
 class Section:
@@ -43,10 +39,12 @@ class DeletePhaseView(Section, process.ElementDeleteView):
     title = "Supprimer la phase"
 
 
-@login_required
-def phase_detail_view(request, id):
-    phase = get_object_or_404(Phase, id=id)
-    activities = phase.activity_set.order_by("order")
-    return render(
-        request, "phases/phase_detail.html", {"phase": phase, "activities": activities}
-    )
+class PhaseDetailView(Section, process.ElementDetailView):
+    template_name = "phases/phase_detail.html"
+    title = "Détail de la phase"
+    queryset = Phase.objects.select_related("project")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            activities=self.object.activity_set.order_by("order"), **kwargs
+        )

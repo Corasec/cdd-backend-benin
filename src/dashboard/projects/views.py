@@ -8,12 +8,7 @@ class ProjectListView(process.ElementListView):
     title = "Projets"
     active_level1 = "projects"
     breadcrumb = [{"url": "", "title": title}]
-
-
-class ProjectListTableView(process.ElementTableView):
-    template_name = "projects/project_list.html"
-    context_object_name = "projects"
-    queryset = Project.objects.all()
+    queryset = Project.objects.order_by("name")
 
 
 class Section:

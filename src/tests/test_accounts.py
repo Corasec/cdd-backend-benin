@@ -56,7 +56,7 @@ class RolesTests(StatisticsTestCase):
             if WRITING.search(name):
                 continue
             with self.subTest(name=name):
-                response = self.client.get(url, **AJAX)
+                response = self.client.get(url, follow=True, **AJAX)
                 self.assertEqual(response.status_code, 200)
                 opened += 1
                 html = response.content.decode()

@@ -1,5 +1,4 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404
 
 from dashboard import process
 from dashboard.process_forms import ActivityForm
@@ -11,12 +10,9 @@ class ActivityListView(process.ElementListView):
     title = "Étapes"
     active_level1 = "activities"
     breadcrumb = [{"url": "", "title": title}]
-
-
-class ActivityListTableView(process.ElementTableView):
-    template_name = "activities/activity_list.html"
-    context_object_name = "activities"
-    queryset = Activity.objects.select_related("phase__project")
+    queryset = Activity.objects.select_related("phase").order_by(
+        "phase__order", "order"
+    )
 
 
 class Section:
@@ -45,12 +41,12 @@ class DeleteActivityView(Section, process.ElementDeleteView):
     title = "Supprimer l'étape"
 
 
-@login_required
-def activity_detail_view(request, id):
-    activity = get_object_or_404(Activity, id=id)
-    tasks = activity.task_set.order_by("order")
-    return render(
-        request,
-        "activities/activity_detail.html",
-        {"activity": activity, "tasks": tasks},
-    )
+class ActivityDetailView(Section, process.ElementDetailView):
+    template_name = "activities/activity_detail.html"
+    title = "Détail de l'étape"
+    queryset = Activity.objects.select_related("phase__project")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            tasks=self.object.task_set.order_by("order"), **kwargs
+        )

@@ -1,103 +1,38 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
 
 {% block content %}
-<div class="row"> 
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-8">
-                        <div class="col-8 text-left">
-                            <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                                 {% translate 'Phase Detail' %}<br>
-                            </div>
-                        </div>
-                         <p style="font-size: 16px !important;"><strong>Nom:</strong> {{ phase.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Ordre:</strong> {{ phase.order }}</p>
-                         <p style="font-size: 16px !important;"><strong>Description:</strong> {{ phase.description }}</p>
-                         <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ phase.project.name }}</p>
-
-                    </div>
-                </div>
-                {% if can_write %}
-            <div class="float-right mb-3">
-                <a href="{% url 'dashboard:activities:create_activity' phase.pk%}"
-                class="btn btn-primary btn-sm rounded-xl">
-                    <i class="fa fa-plus mr-2"></i>
-                    Créer une étape
-                </a>
-            </div>
-            <a href="{% url 'dashboard:phases:phase_Detail' phase.pk %}"
-                            class="btn btn-primary btn-xs" title="{% translate 'Referesh' %}">
-                            <span class="_web">Rafraîchir</span>
-                            <span class="_mobile"><i class="fa fa-eye"></i></span>
-                        </a>
-            {% endif %}
-            </div>
-            
+    <div class="panel">
+        <div class="panel-head">
+            <h2>{{ element.name }}</h2>
+            {% if can_write %}{% include "process/actions.html" with key="phases" %}{% endif %}
         </div>
-        <div class="card">
-            <div class="card-body table-responsive">
-                <div class="col-8 text-left">
-                    <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                         {% translate 'Liste des étapes' %}<br>
-                    </div>
-                </div>
-                <table id="table" class="table">
-                    <thead>
+        <p>{{ element.description|linebreaksbr }}</p>
+        <dl class="facts">
+            <div><dt>Numéro</dt><dd>{{ element.order }}</dd></div>
+            <div><dt>Projet</dt><dd>{{ element.project.name }}</dd></div>
+        </dl>
+    </div>
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Étapes</h2>
+            {% if can_write %}<a href="{% url 'dashboard:activities:create_activity' element.pk %}" class="btn btn-primary">Créer une étape</a>{% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="list">
+                <thead><tr><th>N°</th><th>Nom</th><th>Tâches</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <tbody>
+                {% for child in activities %}
                     <tr>
-                        <th>{% translate 'Order' %}</th>
-                        <th>{% translate 'Name' %}</th>                        
-                        <th>{% translate 'Nombre de tâches' %}</th>
-                        <th width="50%">{% translate 'Action' %}</th>
+                        <td>{{ child.order }}</td>
+                        <td><a href="{% url 'dashboard:activities:activity_Detail' child.pk %}">{{ child.name }}</a></td>
+                        <td>{{ child.total_tasks }}</td>
+                        {% if can_write %}<td>{% include "process/actions.html" with element=child key="activities" movable=True first=forloop.first last=forloop.last %}</td>{% endif %}
                     </tr>
-                    </thead>
-                    <tbody>
-                    {% for activity in activities %}
-                        <tr>                            
-                            <td>{{ activity.order }}</td>
-                            <td>{{ activity.name }}</td>
-                            <td>{{ activity.total_tasks }}</td>
-                            <td>
-                                <a href="{% url 'dashboard:activities:activity_Detail' activity.pk %}"   
-                                    class="btn btn-primary btn-xs" title="{% translate 'View' %}">
-                                    <span class="_web">Détails</span>
-                                    <span class="_mobile"><i class="fa fa-eye"></i></span>
-                                </a>                     
-                                {% if can_write %}
-                                <a href="{% url 'dashboard:activities:update' activity.pk %}"
-                                    class="btn btn-primary btn-xs" title="{% translate 'Edit' %}">
-                                    <span class="_web">Éditer</span>
-                                    <span class="_mobile"><i class="fa fa-edit"></i></span>
-                                </a>
-                                {% if not forloop.first %}
-                                <form action="{% url 'dashboard:activities:MoveUp' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
-                                    <span class="_web">Monter</span>
-                                    <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
-                                </button></form>               
-                                {% endif %}
-                                
-                                {% if not forloop.last %}
-                                <form action="{% url 'dashboard:activities:MoveDown' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
-                                    <span class="_web">Descendre</span>
-                                    <span class="_mobile"><i class="fa fa-arrow-down"></i></span>
-                                </button></form>
-                                {% endif %}
-                                
-                                <a href="{% url 'dashboard:activities:delete' activity.pk %}"
-                                    class="btn btn-sm btn-danger" title="{% translate 'Delete' %}">
-                                    <span class="_web">Supprimer</span>
-                                    <span class="_mobile"><i class="fa fa-trash"></i></span>
-                                </a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                {% empty %}
+                    <tr><td colspan="4">Aucune étape.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
 {% endblock %}

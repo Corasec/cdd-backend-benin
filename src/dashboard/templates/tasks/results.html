@@ -1,0 +1,20 @@
+<div class="panel">
+    <div class="table-responsive">
+        <table class="list">
+            <thead><tr><th>N°</th><th>Nom</th><th>Responsable</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+            <tbody>
+            {% for element in tasks %}
+                <tr>
+                    <td>{{ element.phase.order }}.{{ element.activity.order }}.{{ element.order }}</td>
+                    <td><a href="{% url 'dashboard:tasks:task_detail' element.pk %}">{{ element.name }}</a><small>{{ element.phase.name }} › {{ element.activity.name }}</small></td>
+                    <td><span class="label">{{ element.manager_role }}</span></td>
+                    {% if can_write %}<td>{% include "process/actions.html" with key="tasks" %}</td>{% endif %}
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">Aucune tâche ne correspond à ces filtres.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="sub mt-3 mb-0">{{ tasks|length }} tâche{{ tasks|length|pluralize }}</p>
+</div>

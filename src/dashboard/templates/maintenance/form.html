@@ -2,16 +2,11 @@
 {% load bootstrap4 %}
 
 {% block content %}
-    <div class="card">
-        <form method="post">
-            {% csrf_token %}
-            <div class="card-body">
-                <p>{{ command.description }}</p>
-                <div class="row"><div class="col-md-8">{% bootstrap_form form %}</div></div>
-            </div>
-            <div class="card-footer">
-                <button id="submit" type="submit" class="btn btn-primary btn-sm rounded-xl">Faire un essai, sans rien écrire</button>
-            </div>
-        </form>
-    </div>
+    <form method="post" class="panel narrow">
+        {% csrf_token %}
+        <p>{{ command.description }}</p>
+        {% bootstrap_form form %}
+        <button id="submit" type="submit" class="btn btn-primary">Faire un essai, sans rien écrire</button>
+        <a href="{% url 'dashboard:maintenance:list' %}" class="btn btn-link">Annuler</a>
+    </form>
 {% endblock content %}

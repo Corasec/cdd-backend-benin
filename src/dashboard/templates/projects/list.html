@@ -1,77 +1,25 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-12">
-            
-            {% if can_write %}
-            <div class="float-right mb-3">
-                <a href="{% url 'dashboard:projects:create' %}"
-                class="btn btn-primary btn-sm rounded-xl">
-                    <i class="fa fa-plus mr-2"></i>
-                    Créer un Projet
-                </a>
-            </div>
-            {% endif %}
-
-            <div class="clearfix"></div>             
-            
-            <div class="input-group mb-3 search-bar">
-                <div class="input-group-prepend">
-                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                </div>
-                <input class="form-control" id="search" placeholder="{% translate 'Search by name' %}...">
-            </div>
-
-            <div class="card">
-                <div class="card-body table-responsive">
-                    <div id="projects-list"></div>
-                </div>
-                <div class="overlay" id="spin">
-                    <i class="fas fa-2x fa-sync-alt fa-spin"></i>
-                </div>
-            </div>
-
-
-
+    {% if can_write %}
+        <div class="text-right mb-3"><a href="{% url 'dashboard:projects:create' %}" class="btn btn-primary">Créer un projet</a></div>
+    {% endif %}
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="list">
+                <thead><tr><th>Nom</th><th>Description</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <tbody>
+                {% for element in elements %}
+                    <tr>
+                        <td>{{ element.name }}</td>
+                        <td>{{ element.description|linebreaksbr }}</td>
+                        {% if can_write %}<td>{% include "process/actions.html" with key="projects" %}</td>{% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Aucun projet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
-{% endblock %}
-
-{% block javascript %}
-    {{ block.super }}
-
-
-
-    <script type="text/javascript">
-        var type_field = "";
-        let spin = $('#spin');
-        let projects = $('#projects-list');
-        let administrative_level = $('#id_administrative_level');        
-
-        function loadProjects(type_field="") {
-            spin.show();
-            $.ajax({
-                type: "GET",
-                url: "{% url 'dashboard:projects:projects_list' %}",
-                data: {                    
-                },
-                success: function (response) {
-                    spin.hide();
-                    
-                    projects.html(response);
-                },
-                error: function (data) {
-                    spin.hide();
-                    alert(error_server_message + "Error " + data.status);
-                }
-            });
-        }
-
-        loadProjects();
-       
-    </script>
-
-
 {% endblock %}
