@@ -86,6 +86,16 @@ Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, u
 
 ## Notes de version
 
+### v1.6.0 (depuis la v1.5.1)
+
+Aucune migration. Le cron ne change pas.
+
+- API en lecture seule pour le LDP (« Accès du portail de développement local », plus haut). Variable facultative
+  `EXPORT_API_KEY`, à ajouter dans `.env` **et** dans la liste `environment` de `docker-compose.yaml`.
+- Les pages ne sont plus gardées par un serveur intermédiaire. `nginx.conf` : même règle pour CouchDB, à reporter sur les
+  serveurs qui ne l'ont pas encore.
+- Application mobile 1.0.0 : aucun changement attendu.
+
 ### v1.5.1 (depuis la v1.5.0)
 
 Aucune migration, aucune variable à ajouter. Le cron ne change pas.
