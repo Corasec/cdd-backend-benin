@@ -113,6 +113,45 @@ class RepairFormsForm(forms.Form):
     )
 
 
+def level_choices():
+    """The localities where agents work, with their commune."""
+    levels = get_levels()
+    return [("", "")] + [
+        (level.id, levels.full_name(level))
+        for level_type in dict.fromkeys(LEVEL_OF_ROLE.values())
+        for level in levels.of_type(level_type)
+    ]
+
+
+class CorrectLevelForm(forms.Form):
+    agent = AgentField(label=gettext_lazy("Agent"), queryset=None, empty_label="")
+    wrong = forms.ChoiceField(label=gettext_lazy("Localité reçue par erreur"))
+    right = forms.ChoiceField(
+        label=gettext_lazy("Localité où l'agent a réellement travaillé")
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["agent"].queryset = all_agents()
+        for name in ("wrong", "right"):
+            self.fields[name].choices = level_choices()
+
+    def clean(self):
+        data = super().clean()
+        agent, wrong, right = (data.get(k) for k in ("agent", "wrong", "right"))
+        levels = get_levels()
+        if agent and wrong and right:
+            if levels[wrong].type != LEVEL_OF_ROLE.get(agent.role):
+                self.add_error(
+                    "wrong", gettext("Cette localité n'est pas confiée à cet agent.")
+                )
+            elif wrong == right or levels[right].type != levels[wrong].type:
+                self.add_error(
+                    "right", gettext("Choisissez une autre localité du même type.")
+                )
+        return data
+
+
 class TransferLevelForm(forms.Form):
     source = AgentField(
         label=gettext_lazy("Agent actuel"), queryset=None, empty_label=""
@@ -137,12 +176,7 @@ class TransferLevelForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["source"].queryset = all_agents()
         self.fields["target"].queryset = all_agents().filter(active=True)
-        levels = get_levels()
-        self.fields["level"].choices = [("", "")] + [
-            (level.id, levels.full_name(level))
-            for level_type in dict.fromkeys(LEVEL_OF_ROLE.values())
-            for level in levels.of_type(level_type)
-        ]
+        self.fields["level"].choices = level_choices()
 
     def clean(self):
         data = super().clean()

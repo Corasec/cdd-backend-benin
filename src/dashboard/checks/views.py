@@ -115,7 +115,7 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
                         share.progress.completed,
                         share.progress.total,
                         share.last_work and share.last_work.date(),
-                        share.namesake,
+                        share.namesake_name,
                     ]
                     for p in checks.shared
                     for share in p.shares

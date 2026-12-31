@@ -3,12 +3,13 @@ from unittest import mock
 from django.urls import reverse
 
 from dashboard import statistics
-from dashboard.agents import create_tasks
+from dashboard.agents import create_tasks, get_agent_doc
 from dashboard.models import MaintenanceRun
 from tests.fakes import FakeDatabase
 from tests.test_maintenance import MaintenanceTestCase, file
 
 KEY = "transferer-localite"
+FIX = "corriger-localite"
 SENT, NOT_SENT = "https://files/a.jpg", "file:///data/a.jpg"
 
 
@@ -218,7 +219,108 @@ class NamesakeTests(MaintenanceTestCase):
         )
         (place,) = response.context["rows"]
         self.assertEqual(
-            {s.agent.username: s.namesake for s in place.shares},
-            {"ALI_A": None, "ERIC_E": "Tasso  (BASSILA)"},
+            {s.agent.username: s.namesake_name for s in place.shares},
+            {"ALI_A": "", "ERIC_E": "Tasso  (BASSILA)"},
         )
         self.assertContains(response, "Homonyme probable")
+        self.assertContains(
+            response, f"/{FIX}/?agent={self.wrong.pk}&amp;wrong=14&amp;right=24"
+        )
+
+    def correct(self, **data):
+        choice = {"agent": self.wrong.pk, "wrong": "14", "right": "24"}
+        return self.try_(FIX, **{**choice, **data})
+
+    def docs(self, level):
+        return {
+            doc["_id"]: dict(doc)
+            for doc in self.couch[self.wrong.no_sql_db_name].values()
+            if str(doc.get("administrative_level_id")) == level
+        }
+
+    def give_work(self):
+        create_tasks(self.wrong, [{"id": "14", "name": "TASSO"}])
+        tasks = [
+            d
+            for d in self.couch[self.wrong.no_sql_db_name].values()
+            if d["type"] == "task"
+        ]
+        tasks[0].update(
+            completed=True,
+            completed_date="2025-10-1 8:0:0",
+            last_updated="2025-10-1 8:0:0",
+            form_response=[{"q": "oui"}],
+            attachments=[file("PV", SENT), file("Photo", NOT_SENT)],
+        )
+
+    def test_correction_keeps_all_the_work(self):
+        self.give_work()
+        before, everything = self.docs("14"), self.snapshot()
+        others = {
+            name: docs
+            for name, docs in everything.items()
+            if name != self.wrong.no_sql_db_name
+        }
+        trial = self.correct()
+        self.assertEqual(self.snapshot(), everything)
+        self.assertEqual((trial.errors, trial.changes), (0, 4))
+        self.assertContains(self.page(trial), "1 pièce(s) encore sur le téléphone")
+        run = self.finish(self.execute(trial))
+        self.assertEqual((run.errors, run.changes), (0, 4))
+
+        self.assertEqual(self.docs("14"), {})
+        after = self.docs("24")
+        self.assertEqual(set(after), set(before))
+        changed = {"administrative_level_id", "administrative_level_name", "_rev"}
+        for id, doc in before.items():
+            for field in set(doc) - changed:
+                self.assertEqual(after[id][field], doc[field], field)
+        doc = get_agent_doc(self.wrong)
+        ids = [str(level["id"]) for level in doc["administrative_levels"]]
+        self.assertEqual(sorted(ids), ["20", "21", "22", "24"])
+        self.assertEqual(statistics.read_agent(self.wrong).progress, (1, 3))
+        now = self.snapshot()  # nobody else changes
+        self.assertEqual({name: now[name] for name in others}, others)
+
+    def test_correction_started_again_moves_what_is_left(self):
+        """A task changed on the phone at the same moment comes back unchanged."""
+        self.give_work()
+        self.finish(self.execute(self.correct()))
+        db = self.couch[self.wrong.no_sql_db_name]
+        doc = next(d for d in db.values() if d["type"] == "task")
+        doc["administrative_level_id"] = "14"
+        run = self.finish(self.execute(self.correct()))
+        self.assertEqual((run.errors, run.changes), (0, 2))
+        self.assertEqual(self.docs("14"), {})
+
+    def test_parents_are_added_and_removed(self):
+        self.give_work()
+        docs = self.couch[self.wrong.no_sql_db_name].values()
+        doc = next(doc for doc in docs if doc["type"] == "facilitator")
+        doc["administrative_levels"] = [
+            {"id": id, "name": id} for id in ("14", "10", "11", "12")
+        ]
+        self.finish(self.execute(self.correct()))
+        doc = get_agent_doc(self.wrong)
+        ids = {str(level["id"]) for level in doc["administrative_levels"]}
+        self.assertEqual(ids, {"20", "21", "22", "24"})
+
+    def test_correction_refused(self):
+        trial = self.correct()
+        self.assertIn("aucune tâche", trial.results[0]["error"])
+        self.give_work()
+        create_tasks(self.wrong, [{"id": "24", "name": "Tasso"}])
+        trial = self.correct()
+        self.assertIn("déjà des tâches", trial.results[0]["error"])
+        trial = self.correct(right="13")
+        self.assertIn("déjà confiée à ALI_A", trial.results[0]["error"])
+        trial = self.correct(wrong="15", right="24")
+        self.assertIn("plus confiée", trial.results[0]["error"])
+        url = reverse("dashboard:maintenance:start", args=[FIX])
+        for data, text in [
+            ({"right": "14"}, "autre localité du même type"),
+            ({"right": "12"}, "autre localité du même type"),
+            ({"wrong": "12"}, "pas confiée à cet agent"),
+        ]:
+            choice = {"agent": self.wrong.pk, "wrong": "14", "right": "24"}
+            self.assertContains(self.client.post(url, {**choice, **data}), text)

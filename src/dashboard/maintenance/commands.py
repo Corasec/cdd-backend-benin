@@ -28,7 +28,7 @@ from dashboard.agents import (
 from dashboard.geo import places
 from dashboard.maintenance import forms
 from dashboard.models import LevelPosition
-from dashboard.transfer import plan_transfer
+from dashboard.transfer import plan_correction, plan_transfer
 from no_sql_client import NoSQLClient, pop_failures
 from process_manager.comparison import compare_facilitators, compare_process
 from process_manager.models import Task
@@ -629,10 +629,59 @@ class TransferLevel(Command):
         return transfer.count, transfer.lines
 
 
+class CorrectLevel(Command):
+    key = "corriger-localite"
+    title = gettext_lazy("Corriger une localité mal attribuée")
+    description = gettext_lazy(
+        "Pour un agent qui a reçu une localité à la place d'une autre, souvent du même "
+        "nom. Son travail passe sous la bonne localité : réponses, pièces et dates sont "
+        "gardées. Demandez-lui d'abord où il a réellement travaillé."
+    )
+    action = gettext_lazy("Corriger la localité")
+    warning = gettext_lazy(
+        "Ces tâches seront renvoyées au téléphone de l'agent. Demandez-lui de "
+        "synchroniser juste avant, puis de ne pas les modifier jusqu'à la "
+        "synchronisation suivante : sinon une des deux versions serait perdue."
+    )
+    form_class = forms.CorrectLevelForm
+
+    def get_options(self, form):
+        data = form.cleaned_data
+        return {
+            "agent": data["agent"].pk,
+            "wrong": data["wrong"],
+            "right": data["right"],
+        }
+
+    def summary(self, form):
+        levels = statistics.get_levels()
+        wrong, right = (
+            levels.full_name(levels[form.cleaned_data[name]])
+            for name in ("wrong", "right")
+        )
+        return gettext("{agent} : {wrong} remplacée par {right}").format(
+            agent=form.cleaned_data["agent"].username, wrong=wrong, right=right
+        )
+
+    def targets(self, options):
+        agents = Facilitator.objects.filter(pk=options["agent"])
+        return [[agent.pk, agent.username] for agent in agents]
+
+    def run(self, target, options, write):
+        agent = Facilitator.objects.filter(pk=target).first()
+        if agent is None:
+            raise AgentError(gettext("Cet agent n'existe plus."))
+        correction = plan_correction(agent, options["wrong"], options["right"])
+        if write:
+            correction.write()
+        return correction.count, correction.lines
+
+
 COMMANDS = {
     command.key: command
     for command in [
         TransferLevel(),
+        CorrectLevel(),
         CompleteTasks(),
         CheckData(),
         RepairForms(),
