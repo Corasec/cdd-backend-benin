@@ -13,5 +13,6 @@ urlpatterns = [
     path("activities/", include("dashboard.activities.urls")),
     path("tasks/", include("dashboard.tasks.urls")),
     path("accounts/", include("dashboard.accounts.urls")),
+    path("maintenance/", include("dashboard.maintenance.urls")),
     path("builder/", include("dashboard.form_builder.urls")),
 ]

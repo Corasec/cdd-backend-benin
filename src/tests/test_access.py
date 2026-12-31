@@ -6,6 +6,8 @@ from django.urls import get_resolver, reverse
 from django.urls.resolvers import URLResolver
 
 from authentication.models import Facilitator
+from dashboard.maintenance import runs
+from dashboard.maintenance.commands import COMMANDS
 from process_manager.models import Activity, FormField, Phase, Project, Task
 from tests.base import ProjectTestCase
 
@@ -73,7 +75,9 @@ class RestrictedActionsTests(ProjectTestCase):
     def test_every_writing_page_is_for_administrators(self):
         self.create_facilitator()
         self.login()
-        words = re.compile("create|update|delete|import|move", re.I)
+        words = re.compile(
+            "create|update|delete|import|move|start|run|step|execute", re.I
+        )
         routes = [r for r in dashboard_routes() if words.search(r[0].split(":")[-1])]
         self.assertGreater(len(routes), 20)
         for name, kwargs in routes:
@@ -201,15 +205,28 @@ class EveryPageTests(ProjectTestCase):
             "form_builder": self.form_type,
             "facilitators": Facilitator.objects.get(),
             "accounts": self.admin,
+            "maintenance": runs.start_trial(
+                COMMANDS["verifier-donnees"], self.admin, {}
+            ),
         }
         parents = {"create_activity": self.phase, "create_task": self.activities[0]}
-        text = {"zones": "2", "facilitators": objects["facilitators"].no_sql_db_name}
+        text = {
+            "zones": "2",
+            "maintenance": "completer-taches",
+            "facilitators": objects["facilitators"].no_sql_db_name,
+        }
         opened = 0
         for name, kwargs in dashboard_routes():
             _, app, page = name.split(":") if name.count(":") == 2 else (0, "", name)
             if "logout" in name or "Move" in page:
                 continue
-            if page in ("serve_minio_file", "delete_form_field", "import_agent"):
+            if page in (
+                "serve_minio_file",
+                "delete_form_field",
+                "import_agent",
+                "step",
+                "execute",
+            ):
                 continue
             for key, value in kwargs.items():
                 obj = parents.get(page, objects.get(app))

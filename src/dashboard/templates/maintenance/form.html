@@ -1,0 +1,17 @@
+{% extends 'layouts/base.html' %}
+{% load bootstrap4 %}
+
+{% block content %}
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="card-body">
+                <p>{{ command.description }}</p>
+                <div class="row"><div class="col-md-8">{% bootstrap_form form %}</div></div>
+            </div>
+            <div class="card-footer">
+                <button id="submit" type="submit" class="btn btn-primary btn-sm rounded-xl">Faire un essai, sans rien écrire</button>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

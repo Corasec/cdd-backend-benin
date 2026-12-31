@@ -62,7 +62,7 @@ def working_level_ids(role, assigned):
     ]
 
 
-def _find(db, types):
+def find_documents(db, types):
     return db.get_query_result(
         {"type": {"$in": types}},
         raw_result=True,
@@ -116,10 +116,11 @@ def plan_tasks(agent, assigned, tasks=None, update=False):
     nsc = NoSQLClient()
     db = nsc.get_db(agent.no_sql_db_name)
     design = {
-        doc["_id"]: doc for doc in _find(nsc.get_db("process_design"), PROCESS_TYPES)
+        doc["_id"]: doc
+        for doc in find_documents(nsc.get_db("process_design"), PROCESS_TYPES)
     }
     existing, without_sql_id, projects = {}, {}, set()
-    for doc in _find(db, PROCESS_TYPES):
+    for doc in find_documents(db, PROCESS_TYPES):
         if doc["type"] == "project":
             projects.add(doc["_id"])
             continue
@@ -230,7 +231,7 @@ def create_tasks(agent, assigned):
 
 
 def get_agent_doc(agent):
-    docs = _find(NoSQLClient().get_db(agent.no_sql_db_name), ["facilitator"])
+    docs = find_documents(NoSQLClient().get_db(agent.no_sql_db_name), ["facilitator"])
     if not docs:
         raise AgentError("La fiche de cet agent est absente de CouchDB.")
     return docs[0]
@@ -240,16 +241,17 @@ def full_name(data):
     return f"{data['sex']} {data['name']}" if data.get("sex") else data["name"]
 
 
-def create_agent(data):
+def create_agent(data, training_mode=False):
     """Create an agent ready to use. Nothing is left when a step fails.
 
-    `data`: username, password, role, name, sex, phone, email and
+    `data`: username, password (or password_hash), role, name, sex, phone, email and
     administrative_levels ([{"id", "name"}], parents included).
     """
     agent = Facilitator(
         username=data["username"],
-        password=make_password(data["password"]),
+        password=data.get("password_hash") or make_password(data["password"]),
         active=True,
+        training_mode=training_mode,
         role=data["role"],
         fullname=full_name(data),
     )
@@ -275,7 +277,7 @@ def create_agent(data):
     return agent
 
 
-def _is_started(task):
+def is_started(task):
     return bool(
         task.get("completed")
         or task.get("form_response")
@@ -287,14 +289,14 @@ def _is_started(task):
 def has_started(agent):
     """True if the agent worked on a task, even of a locality it no longer has."""
     db = NoSQLClient().get_db(agent.no_sql_db_name)
-    return any(_is_started(task) for task in _find(db, ["task"]))
+    return any(is_started(task) for task in find_documents(db, ["task"]))
 
 
 def _remove_untouched_tasks(agent):
     """Remove the tasks of the previous role, when the agent worked on none."""
     db = NoSQLClient().get_db(agent.no_sql_db_name)
-    docs = _find(db, ["phase", "activity", "task"])
-    if any(_is_started(doc) for doc in docs if doc["type"] == "task"):
+    docs = find_documents(db, ["phase", "activity", "task"])
+    if any(is_started(doc) for doc in docs if doc["type"] == "task"):
         raise AgentError("Cet agent a déjà travaillé : son rôle ne peut plus changer.")
     _write(
         db,

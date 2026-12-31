@@ -7,7 +7,7 @@ from tests.base import ProjectTestCase
 from tests.test_access import AJAX, dashboard_routes
 from tests.test_statistics import StatisticsTestCase
 
-WRITING = re.compile("create|update|delete|import|move|accounts", re.I)
+WRITING = re.compile("create|update|delete|import|move|accounts|maintenance", re.I)
 LIST_URL = "/fr/accounts/"
 
 
