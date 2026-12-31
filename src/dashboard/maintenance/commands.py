@@ -30,6 +30,7 @@ from dashboard.models import LevelPosition
 from no_sql_client import NoSQLClient, pop_failures
 from process_manager.comparison import compare_facilitators, compare_process
 from process_manager.models import Task
+from process_manager.task_forms import repair_form
 
 NO_DATE = "0000-00-00 00:00:00"
 MAX_LINES = 200
@@ -233,11 +234,25 @@ class ReopenTasks(AgentsCommand):
         return len(lines), lines
 
 
+def check_forms():
+    """The defects of the forms, corrected by a command or not."""
+    for task in find_documents(NoSQLClient().get_db("process_design"), ["task"]):
+        _, fixes, remarks = repair_form(task.get("form"))
+        if fixes:
+            yield (
+                f"« {task['name']} » : {len(fixes)} défaut(s) d'affichage, voir "
+                "« Corriger les formulaires des tâches »"
+            )
+        for remark in remarks:
+            yield f"« {task['name']} » : {remark}"
+
+
 class CheckData(Command):
     key = "verifier-donnees"
     title = "Vérifier les données"
     description = (
-        "Compare le processus et les comptes des agents entre MySQL et CouchDB. "
+        "Compare le processus et les comptes des agents entre MySQL et CouchDB, et "
+        "contrôle les formulaires des tâches. "
         "Lecture seule : rien n'est modifié."
     )
     unit = "différence(s)"
@@ -246,12 +261,99 @@ class CheckData(Command):
     def targets(self, options):
         return [
             ["process", "Projets, phases, étapes et tâches"],
+            ["forms", "Formulaires des tâches"],
             ["agents", "Comptes et bases des agents"],
         ]
 
     def run(self, target, options, write):
-        compare = {"process": compare_process, "agents": compare_facilitators}[target]
+        compare = {
+            "process": compare_process,
+            "forms": check_forms,
+            "agents": compare_facilitators,
+        }[target]
         lines = list(compare())
+        return len(lines), lines
+
+
+class RepairForms(Command):
+    key = "corriger-formulaires"
+    title = "Corriger les formulaires des tâches"
+    description = (
+        "Corrige l'affichage des formulaires sur le téléphone : « undefined » après un "
+        "libellé, libellés jamais affichés dans les listes. Seul le formulaire change : "
+        "les réponses, les pièces et l'état des tâches sont conservés."
+    )
+    action = "Corriger ces formulaires"
+    warning = (
+        "Chaque tâche corrigée est renvoyée au téléphone de l'agent. S'il l'a aussi "
+        "modifiée hors ligne, une seule des deux versions est gardée : préférer un "
+        "moment où les agents ont envoyé leur travail."
+    )
+    unit = "formulaire(s) à corriger"
+    form_class = forms.RepairFormsForm
+
+    MODELS = "models"
+
+    def get_options(self, form):
+        return dict(form.cleaned_data)
+
+    def summary(self, form):
+        scopes = dict(form.fields["scope"].choices)
+        completed = "oui" if form.cleaned_data["completed"] else "non"
+        return f"{scopes[form.cleaned_data['scope']]} ; tâches terminées : {completed}"
+
+    def targets(self, options):
+        agents, models = Facilitator.objects.all(), []
+        if options["scope"] == forms.RepairFormsForm.TEST:
+            agents = agents.exclude(pk__in=statistics.real_agents().values("pk"))
+        else:
+            models = [[self.MODELS, "Modèles des tâches"]]
+        return models + [
+            [agent.pk, f"{agent.username} ({agent.role})"]
+            for agent in agents.order_by("username")
+        ]
+
+    def run(self, target, options, write):
+        if target == self.MODELS:
+            return self.repair_models(write)
+        agent = Facilitator.objects.filter(pk=target).first()
+        if agent is None:
+            raise AgentError("Cet agent n'existe plus.")
+        in_detail = options["scope"] == forms.RepairFormsForm.TEST
+        db = NoSQLClient().get_db(agent.no_sql_db_name)
+        changed, lines = [], []
+        for task in find_documents(db, ["task"]):
+            if task.get("completed") and not options["completed"]:
+                continue
+            form, fixes, _ = repair_form(task.get("form"))
+            if fixes:
+                changed.append((task, {"form": form}))
+                text = " ; ".join(fixes) if in_detail else f"{len(fixes)} correction(s)"
+                level = task.get("administrative_level_name")
+                lines.append(f"{level} : « {task['name']} », {text}")
+        if write:
+            TaskPlan(db, [], changed).write()
+        return len(lines), lines
+
+    def repair_models(self, write):
+        """The forms copied in the new tasks, in CouchDB and in MySQL."""
+        db = NoSQLClient().get_db("process_design")
+        changed, lines = [], []
+        for task in find_documents(db, ["task"]):
+            form, fixes, _ = repair_form(task.get("form"))
+            if fixes:
+                changed.append((task, {"form": form}))
+                lines.append(f"« {task['name']} » : {' ; '.join(fixes)}")
+        rows = []
+        for task in Task.objects.exclude(form=None):
+            task.form, fixes, _ = repair_form(task.form)
+            if fixes:
+                rows.append(task)
+                lines.append(f"« {task.name} » dans MySQL : {' ; '.join(fixes)}")
+        if write:
+            TaskPlan(db, [], changed).write()
+            # not save(): it would also write the whole document
+            Task.objects.bulk_update(rows, ["form"])
         return len(lines), lines
 
 
@@ -440,6 +542,7 @@ COMMANDS = {
     for command in [
         CompleteTasks(),
         CheckData(),
+        RepairForms(),
         FillPositions(),
         ListMissingPositions(),
         ReopenTasks(),
