@@ -1,7 +1,7 @@
 {% load custom_tags i18n %}
 {% for row in rows %}
     {% with task=row.task %}
-    <details class="task">
+    <details class="task" data-photos="{{ task.name }}, {{ task.administrative_level_name }}">
         <summary>
             <span class="sub">{{ row.number|join:"." }}</span>
             <span class="name">{{ task.name }}<span class="sub">{{ task.administrative_level_name }}, {{ task.activity_name }}</span></span>
@@ -17,7 +17,7 @@
                 <span class="thumbs">
                     {% for uri in row.thumbnails %}
                         {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
-                        <a href="{{ url }}" target="_blank" rel="noopener"><img src="{{ url }}?small=1" alt="{% blocktranslate with n=forloop.counter name=task.name %}Photo {{ n }} : {{ name }}{% endblocktranslate %}" loading="lazy"></a>
+                        <a href="{{ url }}" target="_blank" rel="noopener" data-photo><img src="{{ url }}?small=1" alt="{% blocktranslate with n=forloop.counter name=task.name %}Photo {{ n }} : {{ name }}{% endblocktranslate %}" loading="lazy"></a>
                     {% endfor %}
                     {% if row.more_photos %}<span>+ {{ row.more_photos }}</span>{% endif %}
                 </span>
@@ -42,7 +42,7 @@
                             <span class="label">{% translate 'Pièce absente' %}</span>
                         {% else %}
                             {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
-                            <a href="{{ url }}" target="_blank" rel="noopener">{% if uri|photo %}<img src="{{ url }}?small=1" alt="{{ attachment.name }}" loading="lazy">{% elif ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<i class="fa fa-file"></i> {% translate 'Ouvrir le fichier' %}{% endif %}</a>
+                            <a href="{{ url }}" target="_blank" rel="noopener"{% if uri|photo %} data-photo{% endif %}>{% if uri|photo %}<img src="{{ url }}?small=1" alt="{{ attachment.name }}" loading="lazy">{% elif ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<i class="fa fa-file"></i> {% translate 'Ouvrir le fichier' %}{% endif %}</a>
                         {% endif %}
                     </li>
                     {% endwith %}

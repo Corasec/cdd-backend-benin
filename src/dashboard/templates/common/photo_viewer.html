@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Filled by js/photos.js #}
+<dialog class="viewer" id="photo-viewer" aria-labelledby="photo-context">
+    <header>
+        <p id="photo-context"></p>
+        <button type="button" data-close title="{% translate 'Fermer' %}" aria-label="{% translate 'Fermer' %}"><i class="fa fa-times" aria-hidden="true"></i></button>
+    </header>
+    <div class="view" tabindex="-1"><img alt="" title="{% translate 'Cliquer pour agrandir ou réduire' %}"></div>
+    <button type="button" class="turn" data-turn="-1" title="{% translate 'Photo précédente' %}" aria-label="{% translate 'Photo précédente' %}"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+    <button type="button" class="turn" data-turn="1" title="{% translate 'Photo suivante' %}" aria-label="{% translate 'Photo suivante' %}"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+    <footer>
+        <span id="photo-name" aria-live="polite"></span>
+        <span class="wrong" role="alert" hidden>{% translate "La photo n'a pas pu être chargée." %}</span>
+        <span id="photo-count"></span>
+        <a target="_blank" rel="noopener">{% translate 'Ouvrir dans un onglet' %}</a>
+    </footer>
+</dialog>

@@ -1,3 +1,3 @@
 {% load custom_tags i18n %}
 {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
-<a href="{{ url }}" target="_blank" rel="noopener">{% if uri|photo %}<img src="{{ url }}?small=1" alt="{{ name }}" loading="lazy">{% elif ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<i class="fa fa-file"></i> {% translate 'Ouvrir le fichier' %}{% endif %}</a>
+<a href="{{ url }}" target="_blank" rel="noopener"{% if uri|photo %} data-photo{% endif %}>{% if uri|photo %}<img src="{{ url }}?small=1" alt="{{ name }}" loading="lazy">{% elif ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<i class="fa fa-file"></i> {% translate 'Ouvrir le fichier' %}{% endif %}</a>

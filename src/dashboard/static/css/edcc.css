@@ -214,6 +214,26 @@ b, strong { font-weight: 600; }
 .panel details:not(.task) > summary { color: var(--blue); }
 .short-table { overflow: auto; max-height: 340px; }
 
+/* a photo over the page */
+.viewer { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; padding: 0; border: 0; background: rgba(18, 26, 22, .94); color: #fff; }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.viewer header, .viewer footer { display: flex; gap: 6px 20px; align-items: center; padding: 10px 18px; }
+.viewer header p { flex: 1; margin: 0; font-weight: 600; }
+.viewer footer { flex-wrap: wrap; justify-content: center; }
+.viewer footer a { color: #fff; text-decoration: underline; }
+.viewer .wrong { color: var(--wheat); }
+.viewer .view { display: flex; overflow: auto; min-height: 0; outline: 0; }
+.viewer img { max-width: calc(100% - 136px); max-height: 100%; margin: auto; background: #fff; cursor: zoom-in; }
+.viewer .zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+.viewer.waiting img { min-width: min(480px, 70vw); opacity: .55; }
+.viewer button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 18px; }
+.viewer button:hover { background: rgba(255, 255, 255, .32); }
+.viewer :focus-visible { outline-color: #fff; }
+.viewer .turn { position: absolute; top: calc(50% - 22px); left: 14px; }
+.viewer .turn[data-turn="1"] { right: 14px; left: auto; }
+.viewer [hidden] { display: none; }
+body:has(.viewer[open]) { overflow: hidden; }
+
 /* tasks of an agent */
 .task { border-bottom: 1px solid var(--line); }
 .task > summary { display: grid; grid-template-columns: 4em minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 15px 0; list-style: none; }
@@ -254,6 +274,8 @@ b, strong { font-weight: 600; }
     .task > summary { grid-template-columns: 3em minmax(0, 1fr); }
     .task > summary > .marks { grid-column: 2; justify-content: flex-start; }
     .thumbs img { width: 118px; height: 86px; }
+    .viewer img { max-width: 100%; }
+    .viewer .turn { background: rgba(18, 26, 22, .6); }
     .sheet { padding: 20px; }
     .sheet h1, .banner h1 { font-size: 28px; }
     .task .detail { padding-left: 0; }
