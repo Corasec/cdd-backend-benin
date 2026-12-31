@@ -1,0 +1,86 @@
+{% extends 'layouts/base.html' %}
+{% load tz %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-body">
+            <h5>
+                {% if command.read_only %}Vérification{% elif run.is_trial %}Essai : rien n'a été écrit{% else %}Exécution{% endif %}
+                <small>({{ run.get_status_display|lower }})</small>
+            </h5>
+            <p>{{ run.created_at|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i" }}, {{ run.user_name }}{% if run.summary %}<br>{{ run.summary }}{% endif %}</p>
+            {% if run.status == "running" %}
+                <p id="progress" role="status">{{ run.treated }} / {{ run.size }}</p>
+                {% if drives %}<p>Gardez cette page ouverte jusqu'à la fin.</p>{% endif %}
+            {% else %}
+                <p>
+                    <strong>{{ run.changes }}</strong>
+                    {% if run.is_trial %}{{ command.unit }}{% else %}changement(s) enregistré(s){% endif %},
+                    {{ run.treated }} élément(s) examiné(s), {{ run.errors }} erreur(s).
+                    {% if run.status == "stopped" %}Interrompu avant la fin : {{ run.waiting|length }} élément(s) non traité(s). Refaites un essai pour continuer.{% endif %}
+                </p>
+                {% if run.is_trial and not command.read_only %}
+                    {% if refusal %}
+                        <p>{{ refusal }}</p>
+                    {% else %}
+                        {% if command.warning %}<p class="text-danger"><i class="fa fa-exclamation-triangle"></i> {{ command.warning }}</p>{% endif %}
+                        <form method="post" action="{% url 'dashboard:maintenance:execute' run.pk %}">
+                            {% csrf_token %}
+                            <button id="execute" type="submit" class="btn {% if command.dangerous %}btn-danger{% else %}btn-primary{% endif %} btn-sm rounded-xl">{{ command.action }}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+                {% if run.execution %}<a href="{% url 'dashboard:maintenance:run' run.execution.pk %}">Voir l'exécution</a>{% endif %}
+                {% if run.trial %}<a href="{% url 'dashboard:maintenance:run' run.trial.pk %}">Voir l'essai</a>{% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% if run.status != "running" %}
+        <div class="card">
+            <div class="card-body">
+                {% for result in run.useful_results %}
+                    <details class="mb-2">
+                        <summary>
+                            {{ result.label }} : {{ result.count }}
+                            {% if result.error %}<span class="text-danger"><i class="fa fa-times-circle"></i> {{ result.error }}</span>{% endif %}
+                        </summary>
+                        <ul>
+                            {% for line in result.lines %}<li>{{ line }}</li>{% endfor %}
+                            {% if result.count > result.lines|length and result.lines %}<li>…</li>{% endif %}
+                        </ul>
+                    </details>
+                {% empty %}
+                    <p>Rien à signaler.</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock content %}
+
+{% block javascript %}
+    {{ block.super }}
+    {% if drives %}
+        <script type="text/javascript">
+            (async function () {
+                const progress = document.getElementById("progress");
+                const token = "{{ csrf_token }}";
+                let running = true;
+                while (running) {
+                    try {
+                        const response = await fetch("{% url 'dashboard:maintenance:step' run.pk %}", {
+                            method: "POST", headers: {"X-CSRFToken": token}
+                        });
+                        if (!response.ok) throw new Error(response.status);
+                        const state = await response.json();
+                        progress.textContent = `${state.treated} / ${state.size}, ${state.changes} {{ command.unit }}`;
+                        running = state.running;
+                    } catch (error) {
+                        progress.textContent = "Connexion perdue. Rechargez la page pour continuer.";
+                        return;
+                    }
+                }
+                window.location.reload();
+            })();
+        </script>
+    {% endif %}
+{% endblock javascript %}

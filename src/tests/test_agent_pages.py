@@ -202,9 +202,9 @@ class UpdateAgentTests(AgentPagesTestCase):
             {"last_updated": "2025-9-5 8:3:12"},
             {"attachments": [{"name": "A", "attachment": {"uri": "file://a"}}]},
         ]:
-            self.assertTrue(agents._is_started(change), change)
+            self.assertTrue(agents.is_started(change), change)
         self.assertFalse(
-            agents._is_started(
+            agents.is_started(
                 {"last_updated": "0000-00-00 00:00:00", "attachments": [{"name": "A"}]}
             )
         )

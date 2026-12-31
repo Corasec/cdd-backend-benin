@@ -33,6 +33,11 @@ List of features add to the project
 - Rôle de consultation (groupe `Staff`) : lecture de tout le tableau de bord, aucune écriture. **Un compte sans rôle ne
   voit plus rien** : donner un rôle aux comptes existants dans la page Comptes.
 - Page Comptes, pour les administrateurs : création, rôle, mot de passe, désactivation.
+- Page Entretien, pour les administrateurs : compléter les tâches, vérifier les données, rouvrir les tâches sans pièce
+  envoyée, créer et supprimer des comptes de formation. Essai sans écriture, puis confirmation ; une exécution à la
+  fois ; journal.
+- `sync_tasks()` et les autres fonctions lancées à la main sont retirées, ainsi que les unités géographiques, les CVD et
+  l'application `administrativelevels`. `pandas` et `numpy` ne sont plus installés.
 
 ## v1.3.0 - 2026-12-29
 

@@ -1,0 +1,371 @@
+"""The maintenance commands of the dashboard.
+
+A command gives its targets, usually agents, then treats them one by one. `run` computes
+what has to be done and writes it only if `write` is true: the trial and the execution
+follow the same path. It returns the number of changes and the lines to show.
+"""
+
+import re
+from collections import Counter
+from datetime import datetime
+
+from django.contrib.auth.hashers import make_password
+
+from authentication.models import Facilitator
+from dashboard import statistics
+from dashboard.agents import (
+    AgentError,
+    TaskPlan,
+    create_agent,
+    find_documents,
+    get_agent_doc,
+    is_started,
+    plan_tasks,
+    working_level_ids,
+)
+from dashboard.maintenance import forms
+from no_sql_client import NoSQLClient, pop_failures
+from process_manager.comparison import compare_facilitators, compare_process
+from process_manager.models import Task
+
+NO_DATE = "0000-00-00 00:00:00"
+MAX_LINES = 200
+FIELD_NAMES = {
+    "name": "nom",
+    "description": "description",
+    "order": "position",
+    "sql_id": "identifiant",
+    "total_tasks": "nombre de tâches",
+    "phase_name": "nom de la phase",
+    "activity_name": "nom de l'étape",
+    "administrative_level_name": "nom de la localité",
+    "form": "formulaire",
+    "attachments": "liste des pièces",
+    "support_attachments": "pièces acceptées",
+}
+
+
+class Command:
+    key = title = description = action = ""
+    unit = "changement(s)"
+    warning = ""
+    form_class = None
+    read_only = False
+    dangerous = False
+
+    def get_options(self, form):
+        """The choices of the form, in a form that can be saved."""
+        return {}
+
+    def summary(self, form):
+        return ""
+
+    def targets(self, options):
+        """[[id, name shown]]"""
+        raise NotImplementedError
+
+    def run(self, target, options, write):
+        raise NotImplementedError
+
+
+class AgentsCommand(Command):
+    def get_options(self, form):
+        return {
+            "agents": [agent.pk for agent in form.cleaned_data["agents"]],
+            "tasks": [task.pk for task in form.cleaned_data["tasks"]],
+        }
+
+    def summary(self, form):
+        agents = form.cleaned_data["agents"]
+        names = ", ".join(agent.username for agent in agents) or "tous"
+        return f"Agents : {names}"
+
+    def targets(self, options):
+        # an agent chosen by name can be a test account
+        agents = (
+            Facilitator.objects.filter(pk__in=options["agents"])
+            if options["agents"]
+            else statistics.real_agents()
+        )
+        return [
+            [agent.pk, f"{agent.username} ({agent.role})"]
+            for agent in agents.order_by("username")
+        ]
+
+    def get_agent(self, target):
+        agent = Facilitator.objects.filter(pk=target).first()
+        if agent is None:
+            raise AgentError("Cet agent n'existe plus.")
+        return agent
+
+
+def level_names(assigned):
+    return {str(level["id"]): level["name"] for level in assigned}
+
+
+class CompleteTasks(AgentsCommand):
+    key = "completer-taches"
+    title = "Compléter les tâches"
+    description = (
+        "Crée les tâches qui manquent aux agents dans leurs localités, par exemple "
+        "après l'ajout d'une tâche au processus. Le travail déjà fait est conservé."
+    )
+    action = "Compléter les tâches"
+    warning = (
+        "Une tâche existante mise à jour est renvoyée au téléphone de l'agent. S'il l'a "
+        "aussi modifiée hors ligne, une seule des deux versions est gardée : préférer "
+        "un moment où les agents ont envoyé leur travail."
+    )
+    form_class = forms.CompleteTasksForm
+
+    def get_options(self, form):
+        return {**super().get_options(form), "update": form.cleaned_data["update"]}
+
+    def summary(self, form):
+        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or "toutes"
+        update = "oui" if form.cleaned_data["update"] else "non"
+        return (
+            f"{super().summary(form)} ; tâches : {tasks} ; "
+            f"mise à jour des tâches existantes : {update}"
+        )
+
+    def run(self, target, options, write):
+        agent = self.get_agent(target)
+        assigned = get_agent_doc(agent).get("administrative_levels") or []
+        tasks = Task.objects.all()
+        if options["tasks"]:
+            tasks = tasks.filter(pk__in=options["tasks"])
+        plan = plan_tasks(agent, assigned, tasks, update=options["update"])
+        names = level_names(assigned)
+        lines = [
+            f"{names[str(doc['administrative_level_id'])]} : créer « {doc['name']} »"
+            for doc in plan.new_tasks
+        ]
+        for doc, values in plan.changed:
+            level = names.get(str(doc.get("administrative_level_id")), "")
+            fields = ", ".join(FIELD_NAMES.get(field, field) for field in values)
+            lines.append(f"{level} : mettre à jour « {doc['name']} » ({fields})")
+        if write:
+            plan.write()
+            statistics.forget_agent(agent.no_sql_db_name)
+        return len(lines), lines
+
+
+def missing_files(task, absent=True):
+    """The files of a completed task that the server never received.
+
+    `absent`: also the files which were never added, sometimes because they are optional.
+    """
+    missing = []
+    for attachment in task.get("attachments") or []:
+        file = (attachment or {}).get("attachment")
+        uri = file.get("uri") if isinstance(file, dict) else None
+        if uri.startswith("file:") if uri else absent:
+            name = (attachment or {}).get("name") or "pièce"
+            reason = "restée sur le téléphone" if uri else "absente"
+            missing.append(f"{name} ({reason})")
+    return missing
+
+
+class ReopenTasks(AgentsCommand):
+    key = "rouvrir-taches"
+    title = "Rouvrir les tâches sans pièce envoyée"
+    description = (
+        "Remet « non terminée » une tâche terminée dont une pièce jointe est restée sur le "
+        "téléphone. Les réponses et les pièces reçues sont conservées."
+    )
+    action = "Rouvrir ces tâches"
+    warning = (
+        "Le pourcentage des agents concernés va baisser, et ils devront terminer ces "
+        "tâches à nouveau. À faire quand les agents ont envoyé leur travail, et après "
+        "les avoir prévenus."
+    )
+    unit = "tâche(s) à rouvrir"
+    form_class = forms.ReopenTasksForm
+    dangerous = True
+
+    def get_options(self, form):
+        return {**super().get_options(form), "absent": form.cleaned_data["absent"]}
+
+    def summary(self, form):
+        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or "aucune"
+        absent = "oui" if form.cleaned_data["absent"] else "non"
+        return (
+            f"{super().summary(form)} ; tâches exclues : {tasks} ; "
+            f"pièces jamais jointes : {absent}"
+        )
+
+    def run(self, target, options, write):
+        agent = self.get_agent(target)
+        assigned = get_agent_doc(agent).get("administrative_levels") or []
+        names = level_names(assigned)
+        working = {str(id) for id in working_level_ids(agent.role, assigned)}
+        db = NoSQLClient().get_db(agent.no_sql_db_name)
+        now = datetime.now()
+        values = {
+            "completed": False,
+            "completed_date": NO_DATE,
+            # same format as the mobile app
+            "last_updated": f"{now.year}-{now.month}-{now.day} "
+            f"{now.hour}:{now.minute}:{now.second}",
+        }
+        changed, lines = [], []
+        for task in find_documents(db, ["task"]):
+            level_id = str(task.get("administrative_level_id"))
+            if (
+                not task.get("completed")
+                or not task.get("support_attachments")
+                or task.get("sql_id") in options["tasks"]
+                or level_id not in working
+            ):
+                continue
+            missing = missing_files(task, options["absent"])
+            if missing:
+                changed.append((task, values))
+                files = ", ".join(missing)
+                lines.append(f"{names[level_id]} : « {task['name']} », {files}")
+        if write:
+            TaskPlan(db, [], changed).write()
+            statistics.forget_agent(agent.no_sql_db_name)
+        return len(lines), lines
+
+
+class CheckData(Command):
+    key = "verifier-donnees"
+    title = "Vérifier les données"
+    description = (
+        "Compare le processus et les comptes des agents entre MySQL et CouchDB. "
+        "Lecture seule : rien n'est modifié."
+    )
+    unit = "différence(s)"
+    read_only = True
+
+    def targets(self, options):
+        return [
+            ["process", "Projets, phases, étapes et tâches"],
+            ["agents", "Comptes et bases des agents"],
+        ]
+
+    def run(self, target, options, write):
+        compare = {"process": compare_process, "agents": compare_facilitators}[target]
+        lines = list(compare())
+        return len(lines), lines
+
+
+class CreateTrainingAccounts(Command):
+    key = "creer-comptes-formation"
+    title = "Créer des comptes de formation"
+    description = (
+        "Crée des comptes d'essai avec le rôle et les localités d'un agent existant, "
+        "sans son travail. Ils ne comptent pas dans les statistiques."
+    )
+    action = "Créer ces comptes"
+    unit = "compte(s) à créer"
+    form_class = forms.TrainingAccountsForm
+
+    def get_options(self, form):
+        return {
+            "model": form.cleaned_data["model"].pk,
+            "number": form.cleaned_data["number"],
+            "password_hash": make_password(form.cleaned_data["password"]),
+        }
+
+    def summary(self, form):
+        return f"Sur le modèle de {form.cleaned_data['model'].username}"
+
+    def targets(self, options):
+        used = Facilitator.objects.filter(username__istartswith="formation")
+        numbers = [
+            int(match[1])
+            for name in used.values_list("username", flat=True)
+            if (match := re.fullmatch(r"formation(\d+)", name, re.IGNORECASE))
+        ]
+        first = max(numbers, default=0) + 1
+        names = [f"formation{first + i}" for i in range(options["number"])]
+        return [[name, name] for name in names]
+
+    def run(self, target, options, write):
+        model = Facilitator.objects.filter(pk=options["model"]).first()
+        if model is None:
+            raise AgentError("L'agent choisi comme modèle n'existe plus.")
+        if Facilitator.objects.filter(username=target).exists():
+            raise AgentError("Ce nom d'utilisateur est déjà utilisé.")
+        assigned = get_agent_doc(model).get("administrative_levels") or []
+        levels = len(working_level_ids(model.role, assigned))
+        if write:
+            create_agent(
+                {
+                    "username": target,
+                    "password_hash": options["password_hash"],
+                    "role": model.role,
+                    "name": f"Formation {target.removeprefix('formation')}",
+                    "sex": "M.",
+                    "phone": "",
+                    "email": "",
+                    "administrative_levels": assigned,
+                },
+                training_mode=True,
+            )
+        return 1, [f"{target} : rôle {model.role}, {levels} localité(s)"]
+
+
+class DeleteTrainingAccounts(Command):
+    key = "supprimer-comptes-formation"
+    title = "Supprimer des comptes de formation"
+    description = (
+        "Supprime les comptes de formation choisis et toutes leurs données. "
+        "Les vrais agents ne sont pas proposés."
+    )
+    action = "Supprimer définitivement"
+    warning = (
+        "La suppression est définitive : les données ne peuvent pas être reprises."
+    )
+    unit = "compte(s) à supprimer"
+    form_class = forms.DeleteTrainingAccountsForm
+    dangerous = True
+
+    def get_options(self, form):
+        return {"agents": [agent.pk for agent in form.cleaned_data["agents"]]}
+
+    def summary(self, form):
+        return ", ".join(agent.username for agent in form.cleaned_data["agents"])
+
+    def targets(self, options):
+        agents = Facilitator.objects.filter(
+            training_mode=True, pk__in=options["agents"]
+        )
+        return [[agent.pk, agent.username] for agent in agents.order_by("username")]
+
+    def run(self, target, options, write):
+        agent = Facilitator.objects.filter(training_mode=True, pk=target).first()
+        if agent is None:
+            raise AgentError("Ce compte de formation n'existe plus.")
+        name = agent.no_sql_db_name
+        nsc = NoSQLClient()
+        exists = name in nsc.get_dbs()
+        docs = find_documents(nsc.get_db(name), ["task"]) if exists else []
+        count = Counter(is_started(doc) for doc in docs)
+        if write:
+            pop_failures()
+            nsc.delete_user(agent.no_sql_user, name if exists else None)
+            if pop_failures():
+                # the account stays in the list, to try again
+                raise AgentError("CouchDB n'a pas tout supprimé.")
+            agent.delete()
+            statistics.forget_agent(name)
+        return 1, [
+            f"{agent.username} : {sum(count.values())} tâche(s), "
+            f"dont {count[True]} commencée(s)"
+        ]
+
+
+COMMANDS = {
+    command.key: command
+    for command in [
+        CompleteTasks(),
+        CheckData(),
+        ReopenTasks(),
+        CreateTrainingAccounts(),
+        DeleteTrainingAccounts(),
+    ]
+}
