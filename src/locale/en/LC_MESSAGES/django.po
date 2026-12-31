@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:37+0000\n"
+"POT-Creation-Date: 2026-12-31 20:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1163,6 +1163,49 @@ msgstr ""
 
 msgid "{agent} : {wrong} remplacée par {right}"
 msgstr "{agent}: {wrong} replaced by {right}"
+
+msgid "Copier le travail des agents dans MySQL"
+msgstr "Copy the work of the agents to MySQL"
+
+msgid ""
+"Prépare la sortie de CouchDB : copie les localités, les formulaires, les tâches, les "
+"réponses et la liste des pièces. Signale aussi le travail reçu que le site ne montre "
+"pas. Rien n'est modifié dans CouchDB ni sur les téléphones."
+msgstr ""
+"Prepares the move away from CouchDB: copies the localities, the forms, the tasks, the "
+"answers and the list of files. Also reports the work received that the site does not "
+"show. Nothing changes in CouchDB or on the phones."
+
+msgid "Copier dans MySQL"
+msgstr "Copy to MySQL"
+
+msgid "élément(s) à copier"
+msgstr "item(s) to copy"
+
+msgid "Formulaires"
+msgstr "Forms"
+
+msgid "{new} nouvelle(s), {changed} modifiée(s)"
+msgstr "{new} new, {changed} changed"
+
+msgid ""
+"Tâches : {new} nouvelle(s), {changed} modifiée(s), {removed} retirée(s) de CouchDB. "
+"Pièces : {received} reçue(s), {phone} sur le téléphone."
+msgstr ""
+"Tasks: {new} new, {changed} changed, {removed} removed from CouchDB. Files: {received}"
+" received, {phone} on the phone."
+
+msgid "Non copiée, absente du processus : « {name} »"
+msgstr "Not copied, not in the process: “{name}”"
+
+msgid "{count} réponse(s)"
+msgstr "{count} answer(s)"
+
+msgid "tâche terminée"
+msgstr "task completed"
+
+msgid "À examiner, {level} : « {name} », {parts}"
+msgstr "To review, {level}: “{name}”, {parts}"
 
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Empty: all agents, except the test and training accounts."

@@ -30,6 +30,8 @@ from dashboard.geo import places
 from dashboard.maintenance import forms
 from dashboard.models import LevelPosition
 from dashboard.transfer import plan_correction, plan_transfer
+from fieldwork.couchdb import AgentCopy, copy_forms, copy_levels
+from fieldwork.models import AgentFile
 from no_sql_client import NoSQLClient, pop_failures
 from process_manager.comparison import compare_facilitators, compare_process
 from process_manager.models import Task
@@ -687,6 +689,87 @@ class CorrectLevel(Command):
         return correction.count, correction.lines
 
 
+class CopyWork(Command):
+    key = "copier-couchdb"
+    title = gettext_lazy("Copier le travail des agents dans MySQL")
+    description = gettext_lazy(
+        "Prépare la sortie de CouchDB : copie les localités, les formulaires, les tâches, "
+        "les réponses et la liste des pièces. Signale aussi le travail reçu que le site "
+        "ne montre pas. Rien n'est modifié dans CouchDB ni sur les téléphones."
+    )
+    action = gettext_lazy("Copier dans MySQL")
+    unit = gettext_lazy("élément(s) à copier")
+
+    LEVELS, FORMS = "levels", "forms"
+
+    def targets(self, options):
+        return [
+            [self.LEVELS, gettext("Localités")],
+            [self.FORMS, gettext("Formulaires")],
+        ] + [
+            [agent.pk, f"{agent.username} ({agent.role})"]
+            for agent in Facilitator.objects.order_by("username")
+        ]
+
+    def run(self, target, options, write):
+        if target == self.LEVELS:
+            new, changed = copy_levels(write)
+            text = gettext("{new} nouvelle(s), {changed} modifiée(s)")
+            return new + changed, [text.format(new=new, changed=changed)]
+        if target == self.FORMS:
+            names = copy_forms(write)
+            return len(names), [f"« {name} »" for name in names]
+        agent = Facilitator.objects.filter(pk=target).first()
+        if agent is None:
+            raise AgentError(gettext("Cet agent n'existe plus."))
+        copy = AgentCopy(agent)
+        if write:
+            copy.write()
+        return copy.changes, self.describe(copy)
+
+    def describe(self, copy):
+        lines = [
+            gettext(
+                "Tâches : {new} nouvelle(s), {changed} modifiée(s), {removed} retirée(s) "
+                "de CouchDB. Pièces : {received} reçue(s), {phone} sur le téléphone."
+            ).format(
+                new=len(copy.new),
+                changed=len(copy.changed),
+                removed=len(copy.removed),
+                received=copy.count[AgentFile.RECEIVED],
+                phone=copy.count[AgentFile.PHONE],
+            )
+        ]
+        for name in copy.unknown:
+            lines.append(
+                gettext("Non copiée, absente du processus : « {name} »").format(
+                    name=name
+                )
+            )
+        if copy.to_review:
+            levels = statistics.get_levels()
+            names = dict(Task.objects.values_list("pk", "name"))
+            for (level_id, task_id), missing in copy.to_review.items():
+                level = levels.get(level_id)
+                parts = list(missing.get("files", []))
+                if missing.get("answers"):
+                    parts.append(
+                        gettext("{count} réponse(s)").format(
+                            count=len(missing["answers"])
+                        )
+                    )
+                if missing.get("completed"):
+                    parts.append(gettext("tâche terminée"))
+                lines.append(
+                    gettext("À examiner, {level} : « {name} », {parts}").format(
+                        level=level.name if level else level_id,
+                        name=names[task_id],
+                        parts=", ".join(parts),
+                    )
+                )
+        return lines
+
+
 COMMANDS = {
     command.key: command
     for command in [
@@ -697,6 +780,7 @@ COMMANDS = {
         RepairForms(),
         FillPositions(),
         ListMissingPositions(),
+        CopyWork(),
         ReopenTasks(),
         CreateTrainingAccounts(),
         DeleteTrainingAccounts(),

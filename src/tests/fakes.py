@@ -3,6 +3,7 @@
 import copy
 import uuid
 from io import BytesIO
+from unittest import mock
 
 from django.core.files.base import File
 from django.core.files.storage import Storage
@@ -57,10 +58,32 @@ class FakeQueryResult:
         return iter(self.docs)
 
 
+class FakeSession:
+    """The reads of NoSQLClient that cloudant does not offer."""
+
+    def __init__(self, database):
+        self.database = database
+
+    def get(self, url, params):
+        name = url.rsplit("/", 1)[1]
+        if name != "_all_docs":
+            data = self.database.conflicts[name][params["rev"]]
+        else:
+            docs = copy.deepcopy([dict(doc) for doc in self.database.values()])
+            for doc in docs:
+                if self.database.conflicts.get(doc["_id"]):
+                    doc["_conflicts"] = list(self.database.conflicts[doc["_id"]])
+            data = {"rows": [{"doc": doc} for doc in docs]}
+        return mock.Mock(json=lambda: copy.deepcopy(data))
+
+
 class FakeDatabase(dict):
     def __init__(self):
         super().__init__()
         self.writes = []  # documents changed by update_cloudant_document
+        self.conflicts = {}  # {id: {revision: document}}
+        self.r_session = FakeSession(self)
+        self.database_url = "http://couchdb.example/db"
 
     def create_document(self, data, **kwargs):
         doc = FakeDocument(

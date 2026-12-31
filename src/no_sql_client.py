@@ -1,5 +1,6 @@
 import logging
 import threading
+from urllib.parse import quote
 
 from django.conf import settings
 
@@ -45,6 +46,23 @@ class NoSQLClient:
 
     def get_db(self, db_name):
         return self.client[db_name]
+
+    def read_all(self, db_name):
+        """All the documents, with the revisions of the versions in conflict."""
+        params = {"include_docs": "true", "conflicts": "true"}
+        rows = self._get(db_name, "_all_docs", params)["rows"]
+        return [row["doc"] for row in rows]
+
+    def read_revision(self, db_name, doc_id, rev):
+        """A version of a document, even if CouchDB does not show it."""
+        return self._get(db_name, quote(doc_id, safe=""), {"rev": rev})
+
+    def _get(self, db_name, path, params):
+        # cloudant does not know these parameters
+        db = self.get_db(db_name)
+        response = db.r_session.get(f"{db.database_url}/{path}", params=params)
+        response.raise_for_status()
+        return response.json()
 
     def create_db(self, db_name, **kwargs):
         return self.client.create_database(db_name, **kwargs)

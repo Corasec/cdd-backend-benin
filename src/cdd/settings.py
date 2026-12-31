@@ -64,6 +64,7 @@ CREATED_APPS = [
     "dashboard",
     "attachments",
     "process_manager",
+    "fieldwork",
 ]
 
 THIRD_PARTY_APPS = [

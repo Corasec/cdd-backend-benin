@@ -9,6 +9,9 @@ List of features add to the project
 - Menu latéral : un bouton le cache ou l'affiche, le choix est gardé d'une page à l'autre.
 - Photos : miniatures dans la liste des tâches et dernière photo envoyée en haut de la fiche de l'agent. Un clic ouvre
   la photo d'origine, qui n'est pas modifiée.
+- Entretien : « Copier le travail des agents dans MySQL », première étape de la sortie de CouchDB. Copie relançable, dans
+  un seul sens, avec essai ; signale le travail reçu que le site ne montre pas. Le site lit encore CouchDB.
+  Nouvelles tables (`fieldwork`), créées au démarrage.
 - Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».
 - Photos reçues des téléphones : réduites à 1 600 pixels en JPEG avant d'être stockées, avec leur date et leur position.
   Les PDF et les documents Word sont stockés tels quels, comme une photo qui ne peut pas être réduite.
