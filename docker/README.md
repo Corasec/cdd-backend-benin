@@ -39,6 +39,12 @@ docker compose up -d
 docker compose logs --tail=100 dango-app
 ```
 
+Les migrations ne sont pas lancées au démarrage. Quand les notes de version en annoncent :
+
+```bash
+docker compose exec dango-app python manage.py migrate
+```
+
 `app/data/nginx/nginx.conf` est un modèle : remplacer `<DATABASE_SERVER_IP>` par l'adresse du serveur
 qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un serveur en service.
 
@@ -55,3 +61,24 @@ Retour arrière : remettre le tag précédent et relancer les mêmes commandes.
 
 Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, un retour à la v1.3.0 ou avant :
 `docker compose exec dango-app python manage.py collectstatic --noinput --clear`.
+
+## Notes de version
+
+### v1.4.0 (depuis la v1.3.0)
+
+**Cinq migrations** : `authentication.0009`, `authentication.0010`, `dashboard.0001`, `dashboard.0002`,
+`dashboard.0003`. Aucune variable à ajouter. Sauvegarder la base MySQL avant de les lancer.
+Un retour à la v1.3.0 ne demande pas de les défaire.
+
+- Tableau de bord refait : agents, diagnostics, évolution par zone, processus, page « À vérifier ».
+- Rôles : administrateur ou consultation. **Un compte sans rôle n'a plus accès** : un superutilisateur
+  lui en donne un depuis « Comptes ».
+- Agents : création et modification complètes, import et export Excel, activité et inactivité.
+- Entretien : commandes avec essai à blanc (compléter les tâches, corriger les formulaires, transférer ou
+  corriger une localité, positions des localités...).
+- Historique des modifications et page « Mon mot de passe ».
+- Site entièrement en français et en anglais ; carte sans service externe.
+- Statistiques limitées aux localités attribuées, beaucoup plus rapides.
+- Application mobile 1.0.0 : aucun changement attendu.
+
+Après la mise à jour : donner les rôles, puis Entretien → « Remplir les positions des localités ».
