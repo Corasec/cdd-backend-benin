@@ -23,7 +23,7 @@
                          <p style="font-size: 16px !important;"><strong>Formulaire(s):</strong> {{ task.form }}</p>
                     </div>
                 </div>       
-                {% if user.is_superuser or user|has_group:"Admin" %}
+                {% if can_write %}
                 <div class="float-right mb-3">
 
                     <a href="#"

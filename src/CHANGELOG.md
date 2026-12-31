@@ -28,7 +28,11 @@ List of features add to the project
 - `POST /authentication/app-opened/` : ouvertures de l'application, pour la prochaine version mobile.
 - Création d'un agent : ses tâches sont créées avec lui. Modification : une localité ajoutée reçoit ses tâches ; rôle
   (si aucune tâche n'est commencée), mot de passe et activation modifiables.
-- Import d'agents depuis un fichier Excel : modèle, vérification sans écriture, un mot de passe par agent créé.
+- Import d'agents depuis un fichier Excel : modèle, vérification sans écriture, un mot de passe par agent créé ou le même
+  pour tous.
+- Rôle de consultation (groupe `Staff`) : lecture de tout le tableau de bord, aucune écriture. **Un compte sans rôle ne
+  voit plus rien** : donner un rôle aux comptes existants dans la page Comptes.
+- Page Comptes, pour les administrateurs : création, rôle, mot de passe, désactivation.
 
 ## v1.3.0 - 2026-12-29
 

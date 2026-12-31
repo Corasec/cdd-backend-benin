@@ -2,7 +2,7 @@ import time
 from unittest import mock
 
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.test import Client
 
 from authentication.login_limit import BLOCKED_MESSAGE
@@ -107,6 +107,7 @@ class LoginLimitTests(ProjectTestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_existing_sessions_stay_valid(self):
+        self.user.groups.add(Group.objects.get(name="Staff"))
         self.client.force_login(self.user)
         self.fail(self.web)
         self.assertEqual(

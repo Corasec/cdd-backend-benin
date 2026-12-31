@@ -84,6 +84,7 @@ MIDDLEWARE = LOCAL_MIDDLEWARE + [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "cdd.middleware.CouchDBFailureMiddleware",
+    "cdd.middleware.DashboardAccessMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "corsheaders.middleware.CorsMiddleware",
 ]

@@ -89,9 +89,6 @@ class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
         context["form"] = FilterFacilitatorForm()
         context["is_training"] = bool(self.request.GET.get("training", "0") != "0")
         context["is_develop"] = bool(self.request.GET.get("develop", "0") != "0")
-        user = self.request.user
-        is_admin = user.is_superuser or user.groups.filter(name="Admin").exists()
-        context["is_admin"] = is_admin
 
         return context
 
@@ -171,9 +168,6 @@ class FacilitatorListTableView(LoginRequiredMixin, generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        user = self.request.user
-        is_admin = user.is_superuser or user.groups.filter(name="Admin").exists()
-        context["is_admin"] = is_admin
         return context
 
 

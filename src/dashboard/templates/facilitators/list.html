@@ -5,7 +5,7 @@
     <div class="row">
         <div class="col-12">
             
-            {% if is_admin %}
+            {% if can_write %}
             <div class="float-right mb-3">
                 <a href="{% url 'dashboard:facilitators:import' %}"
                 class="btn btn-outline-primary btn-sm rounded-xl mr-2">

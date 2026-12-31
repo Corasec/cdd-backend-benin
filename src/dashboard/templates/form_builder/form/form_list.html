@@ -18,7 +18,7 @@
                         <td>{{ form.description }}</td>                        
                         <td>{{ form.couch_id }}</td>
                         <td>
-                            {% if user.is_superuser or user|has_group:"Admin" %}
+                            {% if can_write %}
                                 <a href="{% url 'dashboard:form_builder:update_form' form.pk %}"
                                     class="btn btn-primary btn-xs" title="{% translate 'Edit' %}">
                                     <span class="_web">{% translate 'Edit' %}</span>

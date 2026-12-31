@@ -17,7 +17,7 @@
             <div class="info">
                 <a href="#" class="d-block name">{{ user.first_name }} {{ user.last_name }}</a>
                 <p class="email">{{ user.email }}</p>
-                <p class="">{{ user|get_group_high }}</p>
+                <p class="">{{ user|role_name }}</p>
             </div>
         </div>
 
@@ -62,7 +62,7 @@
                     <a href="{% url 'dashboard:projects:list' %}"
                        class="nav-link {% if active_level1 == 'projects' %}active{% endif %}">
                         <i class="nav-icon fa fa-comment-alt"></i>
-                        <p>Projects</p>
+                        <p>Projets</p>
                     </a>
                 </li>
             </ul>
@@ -100,6 +100,19 @@
                 </li>
             </ul>
         </nav>
+        {% if can_write %}
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                <li class="nav-item">
+                    <a href="{% url 'dashboard:accounts:list' %}"
+                       class="nav-link {% if active_level1 == 'accounts' %}active{% endif %}">
+                        <i class="nav-icon fa fa-user-lock"></i>
+                        <p>Comptes</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
 
         <nav class="toogle-sidebar-button">
             <ul class="nav nav-pills nav-sidebar flex-column">

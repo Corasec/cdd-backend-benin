@@ -1,0 +1,16 @@
+{% extends "layouts/base_error.html" %}
+
+{% block title %}403{% endblock %}
+{% block content %}
+    <div class="error-page">
+        <h2 class="headline text-warning">403</h2>
+        <div class="error-content">
+            <h3>Votre compte n'a pas accès au tableau de bord</h3>
+            <p>Demandez à un administrateur de lui donner un rôle.</p>
+            <form method="post" action="{% url 'dashboard:authentication:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">Se déconnecter</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}
