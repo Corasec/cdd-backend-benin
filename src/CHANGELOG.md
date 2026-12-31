@@ -4,7 +4,7 @@ List of features add to the project
 
 ## v1.4.1 - 2026-12-31
 
-- Démarrage : les migrations sont appliquées et les positions manquantes des localités sont remplies.
+- Démarrage : les migrations sont appliquées automatiquement.
 
 ## v1.4.0 - 2026-12-31
 

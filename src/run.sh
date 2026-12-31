@@ -34,9 +34,6 @@ case "$1" in
         # nginx reads the static files in a volume, kept from one version to the next.
         # --clear: without it, the files of a more recent version would never be replaced
         python ./manage.py collectstatic --noinput --clear -v 0
-        # in the background: the server does not wait for it
-        python ./manage.py fill_positions \
-        || echo "ATTENTION : positions des localités non remplies, voir l'erreur ci-dessus" &
         gunicorn cdd.wsgi:application \
         --bind 0.0.0.0:9000 \
         --workers 4 \

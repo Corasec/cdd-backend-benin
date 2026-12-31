@@ -1,6 +1,3 @@
-from io import StringIO
-
-from django.core.management import call_command
 from django.urls import reverse
 
 from dashboard import statistics
@@ -107,16 +104,6 @@ class CommandTests(MaintenanceTestCase):
         self.execute(trial := self.try_(self.key))
         self.assertTrue(trial.changes)
         self.assertEqual(LevelPosition.objects.get(level_id="11").latitude, 1)
-
-    def test_command_of_the_start(self):
-        for added in (True, False):
-            with self.subTest(added=added):
-                output = StringIO()
-                before = LevelPosition.objects.count()
-                call_command("fill_positions", stdout=output)
-                count = LevelPosition.objects.count() - before
-                self.assertEqual(count > 0, added)
-                self.assertIn(f"ajoutées : {count}", output.getvalue())
 
     def test_list_of_what_is_missing(self):
         total = sum(
