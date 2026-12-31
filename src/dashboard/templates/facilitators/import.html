@@ -29,6 +29,21 @@
                     <strong>{{ counts.existing|default:0 }}</strong> déjà existant(s),
                     <strong>{{ counts.error|default:0 }}</strong> à corriger (ignoré(s) si vous continuez).
                 </p>
+                {% if counts.new %}
+                    <fieldset id="password-choice" class="mb-3">
+                        <legend class="fs17">Mot de passe des nouveaux comptes</legend>
+                        <div>
+                            <input type="radio" name="password_mode" id="mode_each" value="each" checked>
+                            <label for="mode_each">Un mot de passe différent pour chaque agent (recommandé)</label>
+                        </div>
+                        <div>
+                            <input type="radio" name="password_mode" id="mode_same" value="same">
+                            <label for="mode_same">Le même pour tous :</label>
+                            <input type="text" id="same_password" class="form-control d-inline-block" style="width: 240px;" autocomplete="off" disabled>
+                        </div>
+                        <small>Un mot de passe se change ensuite dans la page « Éditer » de l'agent.</small>
+                    </fieldset>
+                {% endif %}
                 {% if to_save %}
                     <button id="save" type="button" class="btn btn-primary btn-sm rounded-xl">
                         Enregistrer {{ to_save }} agent(s) {{ role }}
@@ -89,6 +104,12 @@
         async function saveAgents() {
             const rows = $("tr[data-token]").toArray();
             const token = $("input[name=csrfmiddlewaretoken]").val();
+            const same = $("#mode_same").prop("checked");
+            const password = same ? $("#same_password").val() : "";
+            if (same && !password) {
+                $("#progress").text("Saisir le mot de passe commun.");
+                return;
+            }
             let failures = 0;
             running = true;
             $("#save").prop("disabled", true);
@@ -100,11 +121,18 @@
                     const response = await fetch("{% url 'dashboard:facilitators:import_agent' %}", {
                         method: "POST",
                         headers: {"X-CSRFToken": token},
-                        body: new URLSearchParams({token: row.dataset.token})
+                        body: new URLSearchParams({token: row.dataset.token, password: password})
                     });
                     result = await response.json();
                 } catch (error) {
                     result = {error: "Réponse illisible du serveur : vérifier cet agent dans la liste."};
+                }
+                if (result.stop) {
+                    // refused password: nothing has been created
+                    running = false;
+                    $("#save").prop("disabled", false);
+                    $("#progress").text(result.error);
+                    return;
                 }
                 if (result.error) {
                     failures += 1;
@@ -117,7 +145,7 @@
                 }
             }
             running = false;
-            $("#save").hide();
+            $("#save, #password-choice").hide();
             $("#progress").text(
                 (rows.length - failures) + " agent(s) enregistré(s), " + failures + " échec(s)." +
                 (accounts.length ? " Téléchargez les mots de passe avant de quitter la page : ils ne seront plus affichés." : "")
@@ -126,6 +154,9 @@
         }
 
         $("#save").on("click", saveAgents);
+        $("input[name=password_mode]").on("change", function () {
+            $("#same_password").prop("disabled", !$("#mode_same").prop("checked")).trigger("focus");
+        });
 
         let downloaded = false;
         $("#passwords").on("click", function () {
