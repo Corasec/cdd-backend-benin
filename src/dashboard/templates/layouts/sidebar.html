@@ -48,6 +48,17 @@
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
                 <li class="nav-item">
+                    <a href="{% url 'dashboard:zones:list' %}"
+                       class="nav-link {% if active_level1 == 'zones' %}active{% endif %}">
+                        <i class="nav-icon fa fa-map-marker-alt"></i>
+                        <p>Évolution par zone</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                <li class="nav-item">
                     <a href="{% url 'dashboard:projects:list' %}"
                        class="nav-link {% if active_level1 == 'projects' %}active{% endif %}">
                         <i class="nav-icon fa fa-comment-alt"></i>

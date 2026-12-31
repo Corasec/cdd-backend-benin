@@ -1,0 +1,1 @@
+{% for agent in agents %}<a href="{% url 'dashboard:facilitators:detail' agent.no_sql_db_name %}">{{ agent.fullname|default:agent.username }}</a> ({{ agent.role }}){% if not forloop.last %}, {% endif %}{% empty %}<span class="badge badge-warning">Aucun agent</span>{% endfor %}{% if agents|length > 1 %} <span class="badge badge-warning">{{ agents|length }} agents</span>{% endif %}
