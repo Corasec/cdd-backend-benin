@@ -1,0 +1,46 @@
+<div class="panel">
+    <h2>Carte par commune</h2>
+    <div class="chips">
+        {% for item in map.measures %}
+            <button type="button" data-set="measure={{ item.key }}" aria-pressed="{{ item.current|yesno:'true,false' }}">{{ item.label }}</button>
+        {% endfor %}
+    </div>
+    <div class="map-grid">
+        <div>
+            <svg class="map" viewBox="{{ map.box }}" role="img" aria-label="Carte : {{ map.measure.label }}, mêmes chiffres que le tableau">
+                {% for commune in map.communes %}
+                    <path class="{% if map.points %}land{% else %}{{ commune.class }}{% endif %}" d="{{ commune.path }}" data-set="commune={{ commune.id }}"><title>{% include "diagnostics/map_text.html" with item=commune %}</title></path>
+                {% endfor %}
+                {% for commune in map.communes %}
+                    <text x="{{ commune.center.0|stringformat:'.1f' }}" y="{{ commune.center.1|stringformat:'.1f' }}" font-size="{{ map.font }}">{{ commune.name }}</text>
+                {% endfor %}
+                {% for point in map.points %}
+                    <circle class="{{ point.class }}{% if point.approximate %} approximate{% endif %}" cx="{{ point.x|stringformat:'.1f' }}" cy="{{ point.y|stringformat:'.1f' }}" r="{{ map.point }}" data-set="village={{ point.id }}"><title>{% include "diagnostics/map_text.html" with item=point %}{% if point.approximate %} (position approximative){% endif %}</title></circle>
+                {% endfor %}
+            </svg>
+            <div class="key">
+                {% for key, text in map.measure.keys %}<span><i class="{{ key }}"></i>{{ text }}</span>{% endfor %}
+                <span><i class="none"></i>Aucune tâche</span>
+            </div>
+            <p class="sub">
+                {% if zone %}Un point par village, position approximative en pointillé.{% if map.missing %} {{ map.missing }} village{{ map.missing|pluralize }} sans position connue.{% endif %}{% else %}Choisissez une commune pour voir ses villages.{% endif %}
+                {{ sources }}
+            </p>
+        </div>
+        <div class="short-table">
+            <table class="list" id="communes">
+                <thead><tr><th>Commune</th><th>Progression</th><th>Inactifs</th><th title="Pièces non envoyées">Pièces</th></tr></thead>
+                <tbody>
+                {% for commune in map.communes %}
+                    <tr>
+                        <td><button type="button" class="link" data-set="commune={{ commune.id }}">{{ commune.name }}</button></td>
+                        <td>{% if commune.total %}{{ commune.progress|floatformat:"-1" }} %{% else %}-{% endif %}</td>
+                        <td>{{ commune.inactive }} / {{ commune.agents }}</td>
+                        <td>{{ commune.not_sent }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

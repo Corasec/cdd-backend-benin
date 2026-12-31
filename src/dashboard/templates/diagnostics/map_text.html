@@ -1,0 +1,1 @@
+{{ item.name }} : {% if item.total %}{{ item.progress|floatformat:"-1" }} %, {{ item.inactive }} agent{{ item.inactive|pluralize }} inactif{{ item.inactive|pluralize }} sur {{ item.agents }}, {{ item.not_sent }} pièce{{ item.not_sent|pluralize }} non envoyée{{ item.not_sent|pluralize }}{% else %}aucune tâche{% endif %}

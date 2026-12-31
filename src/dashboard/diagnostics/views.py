@@ -2,7 +2,6 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.urls import reverse
@@ -15,6 +14,8 @@ from dashboard.activity import get_activities, months_before
 from dashboard.diagnostics.forms import DiagnosticsForm
 from dashboard.facilitators import listing
 from dashboard.filters import LEVEL_LABELS
+from dashboard.geo.map import get_map
+from dashboard.geo.places import read_file
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from dashboard.utils import strip_accents
 
@@ -29,7 +30,7 @@ UNKNOWN = "Localité inconnue"
 
 
 class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, generic.TemplateView):
-    """The filters and the map; the figures are loaded by the browser."""
+    """The filters; the figures and the map are loaded by the browser."""
 
     template_name = "diagnostics/diagnostics.html"
     title = "Diagnostics"
@@ -38,11 +39,6 @@ class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, generic.Templat
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             form=DiagnosticsForm(initial=self.request.GET.dict()),
-            access_token=settings.MAPBOX_ACCESS_TOKEN,
-            lat=settings.DIAGNOSTIC_MAP_LATITUDE,
-            lng=settings.DIAGNOSTIC_MAP_LONGITUDE,
-            zoom=settings.DIAGNOSTIC_MAP_ZOOM,
-            country_iso_code=settings.DIAGNOSTIC_MAP_ISO_CODE,
             **kwargs,
         )
 
@@ -89,6 +85,13 @@ class DiagnosticsResultsView(
         progress = {
             pk: statistics.Progress.of(tasks) for pk, tasks in chosen.items() if tasks
         }
+        inactive_agents = {
+            agent.pk
+            for agent in agents
+            if listing.get_inactive_months(
+                activities[agent.no_sql_db_name], data[agent.no_sql_db_name].progress
+            )
+        }
         months = self.get_active_agents_by_month(agents, activities)
         return super().get_context_data(
             zone=zone,
@@ -105,6 +108,10 @@ class DiagnosticsResultsView(
             not_sent=sum(task.not_sent for _, task in pairs),
             links=self.get_links(form),
             groups=self.get_groups(pairs, levels, zone),
+            map=get_map(
+                levels, zone, pairs, inactive_agents, self.request.GET.get("measure")
+            ),
+            sources=read_file()["sources"],
             bands=self.get_bands(progress.values()),
             done=sum(1 for p in progress.values() if p.is_done),
             months=list(reversed(months)),

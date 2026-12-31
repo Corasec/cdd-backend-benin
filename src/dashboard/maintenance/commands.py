@@ -12,6 +12,7 @@ from datetime import datetime
 from django.contrib.auth.hashers import make_password
 
 from authentication.models import Facilitator
+from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
 from dashboard.agents import (
     AgentError,
@@ -23,7 +24,9 @@ from dashboard.agents import (
     plan_tasks,
     working_level_ids,
 )
+from dashboard.geo import places
 from dashboard.maintenance import forms
+from dashboard.models import LevelPosition
 from no_sql_client import NoSQLClient, pop_failures
 from process_manager.comparison import compare_facilitators, compare_process
 from process_manager.models import Task
@@ -359,11 +362,86 @@ class DeleteTrainingAccounts(Command):
         ]
 
 
+class PositionsCommand(Command):
+    """By commune: a name is only looked for in its own commune."""
+
+    def targets(self, options):
+        communes = statistics.get_levels().of_type(ADMINISTRATIVE_LEVEL_TYPE.COMMUNE)
+        return [[commune.id, commune.name] for commune in communes]
+
+    def get_missing(self, target):
+        """[(locality, Match)] of the localities without a position."""
+        levels = statistics.get_levels()
+        if target not in levels:
+            raise AgentError("Cette commune n'existe plus.")
+        matches = places.match_commune(levels[target], levels)
+        known = set(
+            LevelPosition.objects.filter(
+                level_id__in=[level.id for level, _ in matches]
+            ).values_list("level_id", flat=True)
+        )
+        return [(level, match) for level, match in matches if level.id not in known]
+
+
+class FillPositions(PositionsCommand):
+    key = "remplir-positions"
+    title = "Remplir les positions des localités"
+    description = (
+        "Cherche les communes, arrondissements et villages dans des sources publiques "
+        "(GeoNames et OpenStreetMap, déjà dans l'application) et enregistre une position "
+        "approximative quand le lieu est sûr. Une position déjà connue ne change pas."
+    )
+    action = "Enregistrer ces positions"
+    unit = "position(s) trouvée(s)"
+
+    def run(self, target, options, write):
+        found = [(level, m.place) for level, m in self.get_missing(target) if m.place]
+        if write:
+            LevelPosition.objects.bulk_create(
+                [
+                    LevelPosition(
+                        level_id=level.id,
+                        latitude=place.latitude,
+                        longitude=place.longitude,
+                        source=place.source,
+                    )
+                    for level, place in found
+                ],
+                ignore_conflicts=True,
+            )
+        return len(found), [
+            f"{level.name} ({level.type}) : {place.latitude}, {place.longitude}, "
+            f"« {place.names[0]} » dans {place.source}"
+            for level, place in found
+        ]
+
+
+class ListMissingPositions(PositionsCommand):
+    key = "localites-sans-position"
+    title = "Localités sans position"
+    description = (
+        "Liste les localités qui n'ont pas de position et ce que les sources publiques "
+        "en disent. Lecture seule : rien n'est modifié."
+    )
+    unit = "localité(s) sans position"
+    read_only = True
+
+    def run(self, target, options, write):
+        lines = [
+            f"{level.name} ({level.type}) : "
+            + (match.reason or "trouvée, à enregistrer avec « Remplir les positions »")
+            for level, match in self.get_missing(target)
+        ]
+        return len(lines), lines
+
+
 COMMANDS = {
     command.key: command
     for command in [
         CompleteTasks(),
         CheckData(),
+        FillPositions(),
+        ListMissingPositions(),
         ReopenTasks(),
         CreateTrainingAccounts(),
         DeleteTrainingAccounts(),

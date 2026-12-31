@@ -164,3 +164,26 @@ body { color: var(--ink); }
 .btn-outline-primary:hover { border-color: var(--green); background-color: var(--green); }
 .text-primary, .breadcrumb a { color: var(--green) !important; }
 .filters .select2-container .select2-selection--single { display: flex; align-items: center; }
+
+/* map of the communes */
+.map-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1100px) { .map-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.map-grid .short-table { max-height: 640px; }
+.map { display: block; width: 100%; max-height: 640px; margin-bottom: 10px; }
+.map path { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.map path:hover, .map circle:hover { stroke: var(--ink); stroke-width: 2.5; }
+.map circle { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+.map circle.approximate { stroke-dasharray: 2 2; }
+.map text { fill: var(--ink); stroke: #fff; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; text-anchor: middle; pointer-events: none; }
+.map .land { fill: #f1efe6; stroke: var(--grey); }
+.map .none { fill: #e6e8e7; } .key .none { background: #e6e8e7; }
+.map .green0 { fill: #cfe8da; } .key .green0 { background: #cfe8da; }
+.map .green1 { fill: #96cbb0; } .key .green1 { background: #96cbb0; }
+.map .green2 { fill: #57a881; } .key .green2 { background: #57a881; }
+.map .green3 { fill: #1b7a52; } .key .green3 { background: #1b7a52; }
+.map .green4 { fill: #0c4430; } .key .green4 { background: #0c4430; }
+.map .red0 { fill: #f7ddd9; } .key .red0 { background: #f7ddd9; }
+.map .red1 { fill: #eeb0a8; } .key .red1 { background: #eeb0a8; }
+.map .red2 { fill: #dd7a6f; } .key .red2 { background: #dd7a6f; }
+.map .red3 { fill: #b83a31; } .key .red3 { background: #b83a31; }
+.map .red4 { fill: #73140f; } .key .red4 { background: #73140f; }

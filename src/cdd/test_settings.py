@@ -20,13 +20,6 @@ os.environ.update(
     S3_SECRET="tests",
     S3_ENDPOINT_URL="http://storage.invalid",
     KOBO_TOKEN="tests",
-    MAPBOX_ACCESS_TOKEN="tests",
-    DIAGNOSTIC_MAP_LATITUDE="0",
-    DIAGNOSTIC_MAP_LONGITUDE="0",
-    DIAGNOSTIC_MAP_ZOOM="1",
-    DIAGNOSTIC_MAP_WS_BOUND="[0, 0]",
-    DIAGNOSTIC_MAP_EN_BOUND="[1, 1]",
-    DIAGNOSTIC_MAP_ISO_CODE="BJ",
 )
 # same configuration on every machine: ignore the developer's local_settings.py
 sys.modules["cdd.local_settings"] = None
