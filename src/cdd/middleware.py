@@ -12,6 +12,21 @@ COUCHDB_FAILURE_MESSAGE = gettext_lazy(
 )
 
 
+class PrivateResponsesMiddleware:
+    """No proxy between us and the browser may keep a page: it would be out of date.
+
+    A view can still choose something else for its own response.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.setdefault("Cache-Control", "no-store, private")
+        return response
+
+
 class CouchDBFailureMiddleware:
     """Tell the user when a write to CouchDB failed during the request."""
 

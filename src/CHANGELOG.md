@@ -2,6 +2,11 @@
 
 List of features add to the project
 
+## Prochaine version
+
+- Les pages ne sont plus gardées par un serveur intermédiaire : une liste pouvait montrer un état ancien après une
+  modification. Même règle pour CouchDB dans le modèle nginx (à reporter sur le serveur).
+
 ## v1.5.1 - 2026-12-31
 
 - Photos : un clic les affiche en grand sur la page, avec la photo précédente et la suivante de la même tâche. Un clic

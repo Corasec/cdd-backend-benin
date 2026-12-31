@@ -77,6 +77,7 @@ INSTALLED_APPS += CREATED_APPS + THIRD_PARTY_APPS + LOCAL_INSTALLED_APPS
 
 MIDDLEWARE = LOCAL_MIDDLEWARE + [
     "django.middleware.security.SecurityMiddleware",
+    "cdd.middleware.PrivateResponsesMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",  # tries to determine user's language using URL language prefix
     "django.middleware.common.CommonMiddleware",
