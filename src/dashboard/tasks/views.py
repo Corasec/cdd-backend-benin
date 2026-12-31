@@ -48,9 +48,7 @@ class TaskListTableView(LoginRequiredMixin, generic.ListView):
     context_object_name = "tasks"
 
     def get_results(self):
-        tasks = []
-        tasks = list(Task.objects.all())
-        return tasks
+        return Task.objects.select_related("project", "phase", "activity__phase")
 
     def get_queryset(self):
         return self.get_results()

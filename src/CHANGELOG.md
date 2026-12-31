@@ -5,6 +5,8 @@ List of features add to the project
 ## Non publié
 
 - Diagnostics et liste des agents : chaque base CouchDB est lue une seule fois, puis gardée 5 minutes.
+- Diagnostics : les statistiques ne dépendent plus de la carte ; un message la remplace si elle ne peut pas s'afficher.
+- Fiche d'un agent, filtres, choix des localités et liste des tâches : lectures répétées supprimées.
 - Seules les tâches des localités attribuées à l'agent sont comptées, y compris sur sa page.
 - Diagnostics : les filtres par phase et par étape comptent tous les villages ; FC et SC sont affichés séparément.
 - Diagnostics : le nombre de villages d'une zone est exact.

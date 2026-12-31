@@ -7,6 +7,8 @@ the work of an agent. Expected fields: the ones found in the production database
 import json
 from unittest import mock
 
+from django.core.cache import caches
+
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard.utils import sync_tasks
@@ -121,22 +123,14 @@ class MobileDocumentsTests(ProjectTestCase):
         self.create_agent()
         doc = self.find(type="facilitator")[0]
         doc.update(name="AWA", email="a@b.bj", phone="1", sex="Mme", role="FC")
-        levels = self.couch["administrative_levels"]
         self.login(admin=True)
         agent = Facilitator.objects.get()
         village = [{"id": "13", "name": "V2"}]
         form = {"name": "", "email": "", "phone": "2", "sex": "Mme"}
-        with mock.patch(
-            "dashboard.facilitators.forms.get_administrative_levels_by_level",
-            return_value=list(levels.values()),
-        ), mock.patch(
-            "dashboard.facilitators.forms.get_administrative_level_choices",
-            return_value=[("", "")],
-        ):
-            response = self.client.post(
-                f"/fr/facilitators/{agent.pk}/update/",
-                {**form, "administrative_levels": json.dumps(village)},
-            )
+        response = self.client.post(
+            f"/fr/facilitators/{agent.pk}/update/",
+            {**form, "administrative_levels": json.dumps(village)},
+        )
         self.assertEqual(response.status_code, 302)
         doc = self.find(type="facilitator")[0]
         # the home screen of the app searches forever for an agent without a name
@@ -158,6 +152,7 @@ class MobileDocumentsTests(ProjectTestCase):
             Facilitator.objects.update(role=role)
             for doc in self.couch["administrative_levels"].values():
                 doc["administrative_level"] = level
+            caches["statistics"].clear()
             with self.subTest(role):
                 response = self.client.get(f"/fr/facilitators/{self.db_name}/")
                 self.assertEqual(response.status_code, 200)

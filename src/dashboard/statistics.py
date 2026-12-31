@@ -195,6 +195,10 @@ class Levels(dict):
             key=lambda level: level.name,
         )
 
+    def choices(self, level_type):
+        """For a drop-down list, with an empty first line."""
+        return [("", "")] + [(lv.id, lv.name) for lv in self.of_type(level_type)]
+
     def path(self, level_id):
         """The locality and its parents, the largest first."""
         path = []
