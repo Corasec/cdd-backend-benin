@@ -15,14 +15,11 @@ from dashboard.facilitators.forms import (
     FilterTaskForm,
     UpdateFacilitatorForm,
     FilterFacilitatorForm,
-    FacilitatorRoleForm,
 )
 from dashboard import statistics
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from no_sql_client import NoSQLClient
 from authentication.permissions import (
-    CDDSpecialistPermissionRequiredMixin,
-    SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
 )
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
@@ -76,7 +73,6 @@ class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
         user = self.request.user
         is_admin = user.is_superuser or user.groups.filter(name="Admin").exists()
         context["is_admin"] = is_admin
-        context["role_form"] = FacilitatorRoleForm()
 
         return context
 
@@ -122,7 +118,11 @@ class FacilitatorListTableView(LoginRequiredMixin, generic.ListView):
 
         # only one locality is selected at a time
         level_id = next(
-            (params[f"id_{field}"] for field in LEVEL_FIELDS if params.get(f"id_{field}")),
+            (
+                params[f"id_{field}"]
+                for field in LEVEL_FIELDS
+                if params.get(f"id_{field}")
+            ),
             None,
         )
         if level_id:
@@ -253,7 +253,10 @@ class FacilitatorTaskListView(
                 if str(task.get("administrative_level_id")) == str(level.get("id"))
             ]
             if tasks:
-                by_level[level.get("id")] = {"name": level.get("name"), **summary(tasks)}
+                by_level[level.get("id")] = {
+                    "name": level.get("name"),
+                    **summary(tasks),
+                }
         context.update(summary(self.results))
         context["total_tasks"] = len(self.results)
         context["administrative_levels_with_infos"] = list(by_level.values())
@@ -310,7 +313,6 @@ class UpdateFacilitatorView(
     title = gettext_lazy("Edit Facilitator")
     active_level1 = "facilitators"
     form_class = UpdateFacilitatorForm
-    # success_url = reverse_lazy('dashboard:facilitators:list')
     breadcrumb = [
         {
             "url": reverse_lazy("dashboard:facilitators:list"),
@@ -347,10 +349,10 @@ class UpdateFacilitatorView(
         ctx.setdefault("facilitator_doc", self.doc)
         if self.doc:
             if form:
-                for label, field in form.fields.items():
+                for label, _field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
-                    except Exception as exc:
+                    except Exception:
                         pass
 
                 ctx.setdefault("form", form)
@@ -388,7 +390,6 @@ class UpdateFacilitatorView(
             "email": data["email"],
             "name": data["name"] or None,  # an agent always keeps a name
             "sex": data["sex"],
-            # "role": data["role"],
             "administrative_levels": _administrative_levels,
         }
         nsc = NoSQLClient()

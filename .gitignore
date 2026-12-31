@@ -28,3 +28,6 @@ __pycache__/
 
 # Chemin secret d'administration de CouchDB
 docker/app/data/nginx/*.inc
+
+# Fichiers statiques rassemblés par collectstatic
+src/static/

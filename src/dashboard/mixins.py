@@ -16,26 +16,6 @@ class PageMixin(object):
         return ctx
 
 
-class ModalFormMixin(object):
-    template_name = "common/modal_form.html"
-    id_form = "form"
-    title = None
-    subtitle = None
-    picture = None
-    picture_class = None
-    submit_button = None
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx.setdefault("id_form", self.id_form)
-        ctx.setdefault("title", self.title)
-        ctx.setdefault("subtitle", self.subtitle)
-        ctx.setdefault("picture", self.picture)
-        ctx.setdefault("picture_class", self.picture_class)
-        ctx.setdefault("submit_button", self.submit_button)
-        return ctx
-
-
 class AJAXRequestMixin:
     def dispatch(self, request, *args, **kwargs):
         if request.headers.get("x-requested-with") != "XMLHttpRequest":

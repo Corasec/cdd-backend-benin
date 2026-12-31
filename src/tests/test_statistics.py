@@ -1,7 +1,6 @@
 from datetime import datetime
 from unittest import mock
 
-from django.core.cache import caches
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -175,7 +174,9 @@ class DiagnosticsTests(StatisticsTestCase):
         return response.json() if status == 200 else None
 
     def counts(self, row):
-        return {k: (row[k]["completed"], row[k]["total"]) for k in ("fc", "sc", "total")}
+        return {
+            k: (row[k]["completed"], row[k]["total"]) for k in ("fc", "sc", "total")
+        }
 
     def test_zone_separates_fc_and_sc(self):
         for field, value in [("departement", "10"), ("arrondissement", "12")]:
@@ -210,7 +211,12 @@ class DiagnosticsTests(StatisticsTestCase):
         self.assertEqual(self.ask("phase", self.phase.pk)["nbr_villages"], 4)
 
     def test_wrong_parameters(self):
-        for field, value in [("village", "99"), ("task", "x"), ("x", "1"), ("task", "")]:
+        for field, value in [
+            ("village", "99"),
+            ("task", "x"),
+            ("x", "1"),
+            ("task", ""),
+        ]:
             with self.subTest(field=field, value=value):
                 self.ask(field, value, status=404)
 
@@ -260,7 +266,8 @@ class AgentPagesTests(StatisticsTestCase):
             reverse("dashboard:facilitators:facilitators_list"), params, **AJAX
         )
         return {
-            f.username: f.task_completion_status for f in response.context["facilitators"]
+            f.username: f.task_completion_status
+            for f in response.context["facilitators"]
         }
 
     def test_list(self):
@@ -282,9 +289,7 @@ class AgentPagesTests(StatisticsTestCase):
                 self.assertEqual(set(self.agents(**params)), expected)
 
     def task_list(self, **params):
-        url = reverse(
-            "dashboard:facilitators:task_list", args=[self.fc.no_sql_db_name]
-        )
+        url = reverse("dashboard:facilitators:task_list", args=[self.fc.no_sql_db_name])
         return self.client.get(url, params, **AJAX)
 
     def test_task_list_counts_only_what_is_given_to_the_agent(self):
@@ -418,7 +423,8 @@ class LocalityListTests(StatisticsTestCase):
 
         self.assertEqual(ask(parent_id="11"), [("12", "arrondissement")])
         self.assertEqual(
-            ask(parent_id="12"), [("13", "village"), ("15", "village"), ("14", "village")]
+            ask(parent_id="12"),
+            [("13", "village"), ("15", "village"), ("14", "village")],
         )
         self.assertEqual(ask(parent_id="12", exclude_lower_level="1"), [])
         self.assertEqual(ask(parent_id="13"), [])

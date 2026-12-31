@@ -17,7 +17,7 @@
                          <p style="font-size: 16px !important;"><strong>Ordre:</strong> {{ phase.order }}</p>
                          <p style="font-size: 16px !important;"><strong>Description:</strong> {{ phase.description }}</p>
                          <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ phase.project.name }}</p>
-                         {% comment %} <p style="font-size: 16px !important;"><strong>Couch Id:</strong> {{ phase.couch_id }}</p> {% endcomment %}
+
                     </div>
                 </div>
                 {% if user.is_superuser or user|has_group:"Admin" %}
@@ -71,14 +71,14 @@
                                     <span class="_web">Éditer</span>
                                     <span class="_mobile"><i class="fa fa-edit"></i></span>
                                 </a>
-                                {% if activity.order > 1 %}
+                                {% if not forloop.first %}
                                 <form action="{% url 'dashboard:activities:MoveUp' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
                                     <span class="_web">Monter</span>
                                     <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
                                 </button></form>               
                                 {% endif %}
                                 
-                                {% if activity.order != nbr_activities %}
+                                {% if not forloop.last %}
                                 <form action="{% url 'dashboard:activities:MoveDown' activity.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
                                     <span class="_web">Descendre</span>
                                     <span class="_mobile"><i class="fa fa-arrow-down"></i></span>

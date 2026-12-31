@@ -63,31 +63,6 @@
 {% block javascript %}
     {{ block.super }}
 
-    {% comment %} <script type="text/javascript">
-        $(document).ready(function () {
-            {% get_current_language as lang %}
-
-            let table = $('#table').DataTable({
-                language: {
-                    url: '{% static 'AdminLTE/plugins/datatables/locale/lang.json' %}'.replace('lang', '{{ lang }}')
-                },
-                dom: "ltipr",
-                columnDefs: [
-                    {
-                        targets: 1,
-                        orderable: false,
-                        searchable: false,
-                    }
-                ],
-                lengthMenu: [10, 50, 100],
-                pageLength: 10,
-                order: [[0, 'desc']]
-            });
-            $('#search').on('keyup', function () {
-                table.search($(this).val()).draw();
-            });
-        });
-    </script> {% endcomment %}
 
 
     <script type="text/javascript">

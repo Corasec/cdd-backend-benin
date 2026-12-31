@@ -14,6 +14,14 @@ List of features add to the project
 - Dernière activité d'un agent : dates comparées correctement.
 - « Monter » et « Descendre » n'agissent que dans la même phase ou la même étape.
 - Nouvelle page « Évolution par zone » : avancement du département au village, tâches de chaque localité et agent affecté ; localités sans agent ou avec plusieurs agents signalées.
+- Code, gabarits et scripts inutilisés retirés ; une page de création de tâche déjà hors service aussi.
+- Icône du site : dessin lisible dans un onglet, présente aussi pour les photos, les PDF et les pages d'erreur.
+- Fichiers statiques entièrement renouvelés à chaque démarrage, et retirés du dépôt et de l'image.
+- Projets, phases, étapes et tâches : pages regroupées dans un code commun. Actualiser la page après un
+  enregistrement ne crée plus l'élément une deuxième fois, les erreurs de saisie sont affichées, un nouvel élément
+  est toujours placé en dernier.
+- Suppression : la page annonce ce qui sera supprimé avec l'élément, et rien ne reste dans CouchDB.
+- Contrôle automatique (tests, qualité du code, migrations) à chaque envoi sur GitHub.
 
 ## v1.3.0 - 2026-12-29
 

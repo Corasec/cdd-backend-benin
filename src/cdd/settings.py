@@ -21,8 +21,6 @@ try:
 except ImportError:
     from .local_settings_template import *  # noqa: F403
 
-    print("No local_settings.py, used .local_settings_template")
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -39,7 +37,6 @@ SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", False)
-print(DEBUG)
 
 # ALLOWED_HOSTS (optional variable): other addresses, separated by commas
 ALLOWED_HOSTS += ["127.0.0.1", "localhost", "cdd.coso.gouv.bj"]
@@ -59,7 +56,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django_filters",
     "corsheaders",
 ]
 
@@ -182,13 +178,10 @@ DATE_INPUT_FORMATS = [
 
 STATIC_URL = "static/"
 
+# filled by collectstatic: our own files are in dashboard/static
 STATIC_ROOT = BASE_DIR / "static/"
 
-STATICFILES_DIRS = [
-    # BASE_DIR / "static",
-    BASE_DIR
-    / "dashboard/static",
-]
+STATICFILES_DIRS = [BASE_DIR / "dashboard/static"]
 
 MAX_UPLOAD_SIZE = 100 * 1024 * 1024  # 100MB
 
@@ -240,9 +233,7 @@ REST_FRAMEWORK = {
 # S3
 STORAGES = {
     "default": {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"},
-    "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
-    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 
 AWS_STORAGE_BUCKET_NAME = env("S3_BUCKET")
@@ -277,9 +268,7 @@ LOGGING = {
     "formatters": {
         "default": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}
     },
-    "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "default"}
-    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "default"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
         "django": {"handlers": ["console"], "level": "WARNING", "propagate": False}

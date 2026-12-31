@@ -18,21 +18,7 @@
             <div class="form-group card-body2">
                 {% bootstrap_field field show_label=True %}
 
-                {% comment %}
-                    <label for="">{{ field.label }}</label>
-                    {% if field.field.required %}
-                        <span style="color: red;" class="required">*</span>
-                    {% endif %}
-                    
-                    {{ field }}
 
-                    {% if field.help_text %}
-                        <small style="color: grey;">{{ field.help_text }}</small>
-                    {% endif %}
-                    {% for error in field.errors %}
-                        <p style="color: red">{{ error }}</p>
-                    {% endfor %}
-                {% endcomment %}
             </div>
         {% endfor %}
     </div>
@@ -91,17 +77,11 @@
                                 <td>                                    
                                     {% bootstrap_field field show_label=False %}
 
-                                    {% comment %}
-                                     {{field}}
-                                        {% for error in field.errors %}
-                                            <span style="color: red;">{{ error }}</span>
-                                        {% endfor %}
-                                     {% endcomment %}                                   
 
-                                    {% comment %} {{ field.DELETE }} {% endcomment %}
+
                                 </td>
                             {% endfor %}
-                            {% comment %} for delete {% endcomment %}
+
                             {% if formss.instance.pk %}
                                 <button type="button" class="btn btn danger" data-toggle="modal" data-target="#modal{{formss.instance.pk}}">
                                     {% translate 'DELETE' %}

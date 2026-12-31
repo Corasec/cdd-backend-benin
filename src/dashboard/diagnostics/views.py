@@ -118,7 +118,9 @@ class GetTasksDiagnosticsView(
                         "name": name,
                         **{
                             role: progress.as_dict()
-                            for role, progress in statistics.split_by_role(tasks).items()
+                            for role, progress in statistics.split_by_role(
+                                tasks
+                            ).items()
                         },
                     }
                     for name, tasks in groups

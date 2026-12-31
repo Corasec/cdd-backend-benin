@@ -17,7 +17,9 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls import include
 from django.contrib import admin
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.urls import path
+from django.views.generic import RedirectView
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 
@@ -31,6 +33,11 @@ handler500 = "dashboard.authentication.views.handler500"
 
 
 urlpatterns = [
+    # asked by the browsers for the pages without HTML: photos, PDF files
+    path(
+        "favicon.ico",
+        RedirectView.as_view(url=staticfiles_storage.url("images/icon.ico")),
+    ),
     path("set-language/", set_language, name="set_language"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("attachments/", include("attachments.urls")),
@@ -43,19 +50,8 @@ urlpatterns += i18n_patterns(
 )
 
 
-# urlpatterns = [
-#     path('admin/', admin.site.urls),
-#     path('attachments/', include('attachments.urls')),
-#     path('i18n/', include('django.conf.urls.i18n')),
-#     path('authentication/', include('authentication.urls')),
-#     path('', include('dashboard.urls')),
-#     path('api/', include('api.urls')),
-# ]
-
-
 if settings.DEBUG:
     from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-    import debug_toolbar
 
     urlpatterns += [
         # YOUR PATTERNS

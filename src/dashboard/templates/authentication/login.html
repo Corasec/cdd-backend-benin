@@ -9,11 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="description" content=""/>
     <meta name="author" content=""/>
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-coso-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-coso-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-coso-16x16.png' %}">
-    <link rel="mask-icon" href="{% static 'images/safari-pinned-tab-coso.svg' %}" color="#5bbad5">
-    <meta name="msapplication-TileColor" content="#da532c">
+{% include "layouts/icons.html" %}
     <title>{% translate 'Log in' %}</title>
 
     <!-- Google Font: Source Sans Pro -->
@@ -57,11 +53,7 @@
                         <!-- /.col -->
                     </div>
                 </form>
-                {% comment %}
-                <p class="mb-1">
-                    #} {# <a href="forgot-password.html">I forgot my password</a>#} {#
-                </p>
-          {% endcomment %}
+
         </div>
         <!-- /.login-card-body -->
       </div>
