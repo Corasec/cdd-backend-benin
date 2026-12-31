@@ -5,6 +5,8 @@ List of features add to the project
 ## Prochaine version
 
 - Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».
+- Photos reçues des téléphones : réduites à 1 600 pixels en JPEG avant d'être stockées, avec leur date et leur position.
+  Les PDF et les documents Word sont stockés tels quels, comme une photo qui ne peut pas être réduite.
 - Comptes : plusieurs comptes peuvent être cochés pour leur donner le même rôle, retirer leur accès ou les supprimer,
   après une page de confirmation. Son propre compte est exclu, et les administrateurs principaux sont protégés.
 - Tâches d'un agent : nombre de photos et de documents reçus affiché sur chaque tâche, filtres « Avec photos » et
