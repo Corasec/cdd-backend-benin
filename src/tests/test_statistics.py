@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from unittest import mock
 
 from django.db import connection
@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from authentication.models import Facilitator
 from dashboard import statistics
+from dashboard.activity import get_activities
 from process_manager.models import Activity, Task
 from tests.base import ProjectTestCase
 from tests.fakes import FakeDatabase
@@ -116,10 +117,12 @@ class AgentDataTests(StatisticsTestCase):
         self.assertEqual(data.progress.percentage, 66.67)
 
     def test_dates_without_zeros_are_compared_as_dates(self):
-        data = statistics.read_agent(self.fc)
-        self.assertEqual(data.last_activity, datetime(2025, 10, 12, 18, 30, 2))
+        data = statistics.get_agents_data([self.fc])
+        activity = get_activities([self.fc], data)[self.fc.no_sql_db_name]
+        self.assertEqual(activity.last_work, datetime(2025, 10, 12, 18, 30, 2))
+        # the open tasks changed in October are not completed
         self.assertEqual(
-            data.monthly_activity, {datetime(2025, 9, 1): 3, datetime(2025, 10, 1): 3}
+            activity.months, {date(2025, 9, 1): (3, 1), date(2025, 10, 1): (1, 1)}
         )
         self.assertIsNone(statistics.parse_date("0000-00-00 00:00:00"))
 
@@ -229,9 +232,7 @@ class DiagnosticsTests(StatisticsTestCase):
         self.assertEqual(context["percent_in_50_80"], 1)
         self.assertEqual(context["percent_at_100"], 1)
         months = dict(context["monthly_activity"])
-        self.assertEqual(
-            months[datetime(2025, 9, 1)], {"total": 2, "FC_M.": 1, "SC_M.": 1}
-        )
+        self.assertEqual(months[date(2025, 9, 1)], {"total": 2, "FC_M.": 1, "SC_M.": 1})
         self.assertContains(response, "octobre 2025")
         self.assertNotContains(response, "chiffres sont incomplets")
 
@@ -318,8 +319,8 @@ class AgentPagesTests(StatisticsTestCase):
 
     def test_profile_shows_the_last_activity(self):
         url = reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
-        doc = self.client.get(url).context["facilitator_doc"]
-        self.assertEqual(doc["last_activity_date"], datetime(2025, 10, 12, 18, 30, 2))
+        activity = self.client.get(url).context["activity"]
+        self.assertEqual(activity.last_work, datetime(2025, 10, 12, 18, 30, 2))
 
     def test_pages_never_write_to_couchdb(self):
         before = {

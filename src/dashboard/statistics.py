@@ -5,7 +5,6 @@ cache shared by all the server processes. Nothing here writes to CouchDB.
 """
 
 import logging
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import NamedTuple, Optional
@@ -48,20 +47,6 @@ class AgentData(NamedTuple):
     @property
     def progress(self):
         return Progress.of(self.tasks)
-
-    @property
-    def last_activity(self):
-        return max((t.last_updated for t in self.tasks if t.last_updated), default=None)
-
-    @property
-    def monthly_activity(self):
-        """Number of tasks by month of their last change: {first day of month: n}."""
-        months = Counter(
-            t.last_updated.replace(day=1, hour=0, minute=0, second=0)
-            for t in self.tasks
-            if t.last_updated
-        )
-        return dict(sorted(months.items()))
 
 
 UNAVAILABLE = AgentData(frozenset(), (), available=False)

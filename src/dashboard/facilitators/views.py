@@ -17,6 +17,7 @@ from dashboard.facilitators.forms import (
     FilterFacilitatorForm,
 )
 from dashboard import statistics
+from dashboard.activity import bars, get_activities
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from no_sql_client import NoSQLClient
 from authentication.permissions import (
@@ -49,6 +50,12 @@ INLINE_CONTENT_TYPES = {
     ".bmp": "image/bmp",
     ".pdf": "application/pdf",
 }
+
+
+def get_agent_activity(agent):
+    """Activity of one agent, always up to date (for its own page)."""
+    data = {agent.no_sql_db_name: statistics.read_agent(agent)}
+    return get_activities([agent], data)[agent.no_sql_db_name]
 
 
 class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -138,8 +145,10 @@ class FacilitatorListTableView(LoginRequiredMixin, generic.ListView):
                 f for f in facilitators if zone & data[f.no_sql_db_name].level_ids
             ]
 
+        activities = get_activities(facilitators, data)
         for facilitator in facilitators:
             agent = data[facilitator.no_sql_db_name]
+            facilitator.last_day = activities[facilitator.no_sql_db_name].last_day
             facilitator.task_completion_status = (
                 agent.progress.percentage if agent.available else None
             )
@@ -179,9 +188,7 @@ class FacilitatorDetailView(
             initial={"facilitator_db_name": self.facilitator_db_name}
         )
 
-        context["facilitator_doc"]["last_activity_date"] = statistics.read_agent(
-            self.obj
-        ).last_activity
+        context["activity"] = get_agent_activity(self.obj)
 
         return context
 
@@ -260,7 +267,13 @@ class FacilitatorTaskListView(
         context.update(summary(self.results))
         context["total_tasks"] = len(self.results)
         context["administrative_levels_with_infos"] = list(by_level.values())
-        context["monthly_activity"] = statistics.read_agent(self.obj).monthly_activity
+        activity = get_agent_activity(self.obj)
+        last_months = activity.last_months()
+        context["charts"] = [
+            ("Tâches terminées", bars(last_months, "completed")),
+            ("Jours actifs", bars(last_months, "days")),
+        ]
+        context["months"] = list(reversed(activity.months.items()))
         return context
 
 

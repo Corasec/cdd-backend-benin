@@ -144,3 +144,36 @@ class Facilitator(models.Model):
     class Meta:
         verbose_name = _("Facilitator")
         verbose_name_plural = _("Facilitators")
+
+
+class AgentActivity(models.Model):
+    """A day when an agent used the mobile app, whatever the work done."""
+
+    LOGIN = "login"
+    OPEN = "open"
+
+    facilitator = models.ForeignKey(
+        Facilitator,
+        on_delete=models.CASCADE,
+        related_name="activity",
+        # an older version of the server, which ignores this table, can still
+        # delete an agent
+        db_constraint=False,
+    )
+    day = models.DateField()
+    kind = models.CharField(
+        max_length=8, choices=[(LOGIN, "Connexion"), (OPEN, "Ouverture")]
+    )
+    app_version = models.CharField(max_length=32, blank=True)
+
+    class Meta:
+        verbose_name = "activité d'un agent"
+        verbose_name_plural = "activité des agents"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["facilitator", "day", "kind"], name="one_activity_by_day"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.facilitator} {self.day} {self.kind}"
