@@ -64,7 +64,6 @@ CREATED_APPS = [
     "dashboard",
     "attachments",
     "process_manager",
-    "administrativelevels",
 ]
 
 THIRD_PARTY_APPS = [
@@ -119,8 +118,6 @@ CORS_ALLOWED_ORIGINS = [
 
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
-
-EXTERNAL_DATABASE_NAME = "mis"
 
 DATABASES = {"default": env.db()}
 

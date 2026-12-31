@@ -15,9 +15,5 @@ ignore = ["B904", "B905"]
 [tool.ruff.lint.per-file-ignores]
 # examples of CouchDB documents
 "process_manager/models.py" = ["ERA"]
-# maintenance functions started by hand: their messages are for the terminal
-"dashboard/utils.py" = ["T20", "ERA", "B006"]
-"authentication/functions.py" = ["T20", "B007", "F841"]
 # names coming from local_settings.py
 "cdd/settings.py" = ["F405"]
-"cdd_client.py" = ["T20"]

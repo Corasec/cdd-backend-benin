@@ -5,15 +5,13 @@ the work of an agent. Expected fields: the ones found in the production database
 """
 
 import json
-from unittest import mock
 
 from django.core.cache import caches
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
-from dashboard.utils import sync_tasks
 from process_manager.models import Task
-from tests.base import ProjectTestCase
+from tests.base import ProjectTestCase, sync_tasks
 
 NULL = type(None)
 COMMON = {"_id": str, "_rev": str, "type": str, "name": str, "description": str}
@@ -53,9 +51,6 @@ DOCUMENTS = {
 class MobileDocumentsTests(ProjectTestCase):
     def setUp(self):
         super().setUp()
-        output = mock.patch("builtins.print")
-        output.start()
-        self.addCleanup(output.stop)
         self.create_process()
         Task.objects.update(manager_role=AGENT_ROLE.FC)
 
