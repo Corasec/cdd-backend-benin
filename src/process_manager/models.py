@@ -8,6 +8,38 @@ from rest_framework import serializers
 from cdd.constants import AGENT_ROLE
 
 
+class DesignDocument:
+    """A model copied in the CouchDB database `process_design`."""
+
+    def as_document(self):
+        """The document created with the element."""
+        raise NotImplementedError
+
+    def document_created(self):
+        """Called once, after the creation of the document."""
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        nsc = NoSQLClient()
+        design = nsc.get_db("process_design")
+        if not design.get_query_result({"_id": self.couch_id})[0]:
+            self.couch_id = nsc.create_document(design, self.as_document())["_id"]
+            super().save(update_fields=["couch_id"])
+            self.document_created()
+        return self
+
+    def simple_save(self, *args, **kwargs):
+        return super().save(*args, **kwargs)
+
+    def update_document(self, **fields):
+        nsc = NoSQLClient()
+        nsc.update_doc(nsc.get_db("process_design"), self.couch_id, fields)
+
+    def delete_document(self):
+        nsc = NoSQLClient()
+        nsc.delete_document(nsc.get_db("process_design"), self.couch_id)
+
+
 # Create your models here.
 # The project object on couch looks like this
 # {
@@ -17,7 +49,7 @@ from cdd.constants import AGENT_ROLE
 #     "name": "COSO",
 #     "description": "Lorem ipsum"
 # }
-class Project(models.Model):
+class Project(DesignDocument, models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
     couch_id = models.CharField(max_length=255, blank=True)
@@ -28,25 +60,13 @@ class Project(models.Model):
     def __str__(self):
         return self.name
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        data = {
+    def as_document(self):
+        return {
             "name": self.name,
             "type": "project",
             "description": self.description,
             "sql_id": self.id,
         }
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        new_document = nsc_database.get_query_result({"_id": self.couch_id})[0]
-        if not new_document:
-            new_document = nsc.create_document(nsc_database, data)
-            self.couch_id = new_document["_id"]
-            self.save()
-        return self
-
-    def simple_save(self, *args, **kwargs):
-        return super().save(*args, **kwargs)
 
 
 # The Phase object on couch looks like this
@@ -67,7 +87,7 @@ class Project(models.Model):
 #         }
 #     ]
 # }
-class Phase(models.Model):
+class Phase(DesignDocument, models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
     project = models.ForeignKey("Project", on_delete=models.CASCADE)
@@ -80,9 +100,8 @@ class Phase(models.Model):
     def __str__(self):
         return self.name
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        data = {
+    def as_document(self):
+        return {
             "name": self.name,
             "type": "phase",
             "description": self.description,
@@ -91,17 +110,6 @@ class Phase(models.Model):
             "project_id": self.project.couch_id,
             "sql_id": self.id,
         }
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        new_document = nsc_database.get_query_result({"_id": self.couch_id})[0]
-        if not new_document:
-            new_document = nsc.create_document(nsc_database, data)
-            self.couch_id = new_document["_id"]
-            self.save()
-        return self
-
-    def simple_save(self, *args, **kwargs):
-        return super().save(*args, **kwargs)
 
 
 # The activity object on couch looks like this
@@ -128,7 +136,7 @@ class Phase(models.Model):
 
 
 # "activity" is named "étape" for benin
-class Activity(models.Model):
+class Activity(DesignDocument, models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
     project = models.ForeignKey("Project", on_delete=models.CASCADE)
@@ -144,9 +152,8 @@ class Activity(models.Model):
     def __str__(self):
         return self.phase.name + "-" + self.name
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        data = {
+    def as_document(self):
+        return {
             "name": self.name,
             "type": "activity",
             "description": self.description,
@@ -158,14 +165,11 @@ class Activity(models.Model):
             "completed_tasks": 0,
             "sql_id": self.id,
         }
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        new_document = nsc_database.get_query_result({"_id": self.couch_id})[0]
-        if not new_document:
-            new_document = nsc.create_document(nsc_database, data)
-            self.couch_id = new_document["_id"]
-            self.save()
-        return self
+
+    def count_tasks(self):
+        self.total_tasks = self.task_set.count()
+        self.save()
+        self.update_document(total_tasks=self.total_tasks)
 
 
 # The task object on couch looks like this
@@ -222,7 +226,7 @@ class Activity(models.Model):
 #
 # "attachments" by default is empty and need to be fill
 # following the above example according to the given specifications
-class Task(models.Model):
+class Task(DesignDocument, models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
     project = models.ForeignKey("Project", on_delete=models.CASCADE)
@@ -241,12 +245,8 @@ class Task(models.Model):
     def __str__(self):
         return self.phase.name + "-" + self.activity.name + "-" + self.name
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        form = []
-        if self.form:
-            form = self.form
-        data = {
+    def as_document(self):
+        return {
             "type": "task",
             "project_id": self.activity.phase.project.couch_id,
             "phase_id": self.activity.phase.couch_id,
@@ -262,30 +262,13 @@ class Task(models.Model):
             "capacity_attachments": [],
             "support_attachments": False,
             "attachments": [],
-            "form": form,
+            "form": self.form or [],
             "form_response": [],
             "sql_id": self.id,
         }
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        new_document = nsc_database.get_query_result({"_id": self.couch_id})[0]
-        if not new_document:
-            new_document = nsc.create_document(nsc_database, data)
-            self.couch_id = new_document["_id"]
-            activity = Activity.objects.get(id=self.activity_id)
-            activity.total_tasks = (
-                Task.objects.filter(activity_id=activity.id).all().count()
-            )
-            activity.save()
-            docu = {"total_tasks": activity.total_tasks}
-            query_result = nsc_database.get_query_result(
-                {"_id": self.activity.couch_id}
-            )[:]
-            doc = nsc_database[query_result[0]["_id"]]
-            nsc.update_doc(nsc_database, doc["_id"], docu)
-            self.save()
 
-        return self
+    def document_created(self):
+        Activity.objects.get(id=self.activity_id).count_tasks()
 
 
 User = get_user_model()

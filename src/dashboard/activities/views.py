@@ -1,279 +1,56 @@
-import logging
-
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404
-from django.shortcuts import redirect, render
-from django.shortcuts import get_object_or_404
-from django.urls import reverse_lazy
-from django.utils.translation import gettext_lazy
-from django.views import generic
-from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404, render
 
-from process_manager.models import Phase, Activity, Task
-from dashboard.activities.forms import ActivityForm, UpdateActivityForm
-from dashboard.ordering import move
-from dashboard.mixins import PageMixin
-from no_sql_client import NoSQLClient
-
-from authentication.permissions import (
-    AdminPermissionRequiredMixin,
-    admin_required,
-)
-
-logger = logging.getLogger(__name__)
+from dashboard import process
+from dashboard.process_forms import ActivityForm
+from process_manager.models import Activity, Phase
 
 
-class ActivityListView(PageMixin, LoginRequiredMixin, generic.ListView):
-    model = Activity
-    queryset = Activity.objects.all()
+class ActivityListView(process.ElementListView):
     template_name = "activities/list.html"
-    context_object_name = "activities"
-    title = gettext_lazy("Activities")
+    title = "Étapes"
     active_level1 = "activities"
-    breadcrumb = [
-        {"url": "", "title": title},
-    ]
-
-    def get_queryset(self):
-        return super().get_queryset()
+    breadcrumb = [{"url": "", "title": title}]
 
 
-class ActivityListTableView(LoginRequiredMixin, generic.ListView):
+class ActivityListTableView(process.ElementTableView):
     template_name = "activities/activity_list.html"
     context_object_name = "activities"
-
-    def get_results(self):
-        activities = []
-        activities = list(Activity.objects.all())
-        return activities
-
-    def get_queryset(self):
-        return self.get_results()
+    queryset = Activity.objects.select_related("phase__project")
 
 
-class CreateActivityFormView(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
-):
-    template_name = "activities/create.html"
-    title = gettext_lazy("Create Activity")
-    active_level1 = "activities"
-    form_class = ActivityForm
-    success_url = reverse_lazy("dashboard:activities:list")
-    breadcrumb = [
-        {
-            "url": reverse_lazy("dashboard:activities:list"),
-            "title": gettext_lazy("Phases"),
-        },
-        {"url": "", "title": title},
-    ]
-
-    def form_valid(self, form):
-        data = form.cleaned_data
-        phase = Phase.objects.get(id=data["phase"])
-        activity = Activity(
-            name=data["name"],
-            description=data["description"],
-            project=phase.project,
-            phase=phase,
-            total_tasks=data["total_tasks"],
-            order=data["order"],
-        )
-        activity.save()
-        return super().form_valid(form)
-
-
-class CreateActivityForm(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
-):
-    template_name = "activities/create_activity.html"
-    title = gettext_lazy("Créer une étape")
-    active_level1 = "activities"
-    form_class = ActivityForm
-    success_url = reverse_lazy("dashboard:activities:list")
-    breadcrumb = [
-        {
-            "url": reverse_lazy("dashboard:activities:list"),
-            "title": gettext_lazy("Phases"),
-        },
-        {"url": "", "title": title},
-    ]
-
-    def form_valid(self, form):
-        data = form.cleaned_data
-        pk = self.kwargs["id"]
-        phase = Phase.objects.get(id=pk)
-        activity = Activity(
-            name=data["name"],
-            description=data["description"],
-            project=phase.project,
-            phase=phase,
-            total_tasks=0,
-        )
-        activity_count = 0
-        activity_count = Activity.objects.filter(phase_id=phase.id).all().count()
-        orderNew = activity_count + 1
-        activity.order = orderNew
-        activity.save()
-        phase = Phase.objects.get(id=activity.phase_id)
-        activities = list(Activity.objects.filter(phase_id=phase.id).order_by("order"))
-
-        return render(
-            self.request,
-            "phases/phase_detail.html",
-            context={"phase": phase, "activities": activities},
-        )
-
-
-@admin_required
-def delete(request, id):
-    activity = Activity.objects.get(id=id)
-    all_task = Task.objects.filter(activity_id=activity.id).all()
-    phase_id = activity.phase.id
-    if request.method == "POST":
-        nsc = NoSQLClient()
-        nsc_database = nsc.get_db("process_design")
-        for task in all_task:
-            task_document = nsc_database.get_query_result({"_id": task.couch_id})[0]
-            if task_document:
-                nsc.delete_document(nsc_database, task.couch_id)
-
-        new_document = nsc_database.get_query_result({"_id": activity.couch_id})[0]
-        if new_document:
-            nsc.delete_document(nsc_database, activity.couch_id)
-            activity.delete()
-            activities = list(
-                Activity.objects.filter(phase_id=phase_id).order_by("order")
-            )
-            phase = Phase.objects.get(id=phase_id)
-
-            return render(
-                request,
-                "phases/phase_detail.html",
-                context={"phase": phase, "activities": activities},
-            )
-
-    return render(
-        request, "activities/activity_confirm_delete.html", {"activity": activity}
-    )
-
-
-class UpdateActivityView(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.UpdateView
-):
+class Section:
     model = Activity
-    template_name = "activities/update.html"
-    title = gettext_lazy("Edit Activity")
-    active_level1 = "activities"
-    form_class = UpdateActivityForm
-    breadcrumb = [
-        {
-            "url": reverse_lazy("dashboard:activities:list"),
-            "title": gettext_lazy("Activities"),
-        },
-        {"url": "", "title": title},
-    ]
+    section = "activities"
+    section_title = "Étapes"
 
-    activity_db = None
-    activity = None
-    doc = None
-    activity_db_name = None
 
-    def dispatch(self, request, *args, **kwargs):
-        nsc = NoSQLClient()
-        try:
-            self.activity = self.get_object()
-            self.activity_db_name = "process_design"
-            self.activity_db = nsc.get_db(self.activity_db_name)
-            query_result = self.activity_db.get_query_result({"type": "activity"})[:]
-            self.doc = self.activity_db[query_result[0]["_id"]]
-        except Exception:
-            logger.warning("Page unavailable", exc_info=True)
-            raise Http404
-        return super().dispatch(request, *args, **kwargs)
+class CreateActivityView(Section, process.ElementCreateView):
+    title = "Créer une étape"
+    form_class = ActivityForm
 
-    def get_context_data(self, **kwargs):
-        ctx = super(UpdateActivityView, self).get_context_data(**kwargs)
-        form = ctx.get("form")
-        ctx.setdefault("activity_doc", self.doc)
-        if self.doc:
-            if form:
-                for label, field in form.fields.items():
-                    try:
-                        form.fields[label].value = self.doc[label]
-                    except Exception:
-                        pass
+    def prepare(self, obj):
+        obj.phase = get_object_or_404(Phase, id=self.kwargs["id"])
+        obj.project = obj.phase.project
+        obj.total_tasks = 0
+        obj.order = process.next_order(obj)
 
-                ctx.setdefault("form", form)
 
-        return ctx
+class UpdateActivityView(Section, process.ElementUpdateView):
+    title = "Modifier l'étape"
+    form_class = ActivityForm
 
-    def post(self, request, *args, **kwargs):
-        if not self.activity_db_name:
-            raise Http404("We don't find the database name for the Activity.")
 
-        form = UpdateActivityForm(request.POST, instance=self.activity)
-        if form.is_valid():
-            return self.form_valid(form)
-        return self.get(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        data = form.cleaned_data
-        activity = form.save(commit=False)
-        activity.name = data["name"]
-        activity.description = data["description"]
-        activity.save()
-        doc = {
-            "name": data["name"],
-            "description": data["description"],
-            "sql_id": activity.id,
-        }
-        nsc = NoSQLClient()
-        query_result = self.activity_db.get_query_result({"_id": activity.couch_id})[:]
-        self.doc = self.activity_db[query_result[0]["_id"]]
-        nsc.update_doc(self.activity_db, self.doc["_id"], doc)
-        phase = Phase.objects.get(id=activity.phase_id)
-        activities = list(
-            Activity.objects.filter(phase_id=activity.phase_id).order_by("order")
-        )
-        return render(
-            self.request,
-            "phases/phase_detail.html",
-            context={"phase": phase, "activities": activities},
-        )
+class DeleteActivityView(Section, process.ElementDeleteView):
+    title = "Supprimer l'étape"
 
 
 @login_required
 def activity_detail_view(request, id):
-    try:
-        activity = Activity.objects.get(id=id)
-        tasks = list(Task.objects.filter(activity_id=activity.id).order_by("order"))
-        tasks_nbr = len(tasks)
-    except Activity.DoesNotExist:
-        raise Http404("Activity does not exist")
-
+    activity = get_object_or_404(Activity, id=id)
+    tasks = activity.task_set.order_by("order")
     return render(
         request,
         "activities/activity_detail.html",
-        context={
-            "activity": activity,
-            "tasks": tasks,
-            "tasks_nbr": tasks_nbr,
-        },
+        {"activity": activity, "tasks": tasks},
     )
-
-
-@admin_required
-@require_POST
-def changeOrderUp(request, id):
-    activity = get_object_or_404(Activity, id=id)
-    move(activity, Activity.objects.filter(phase_id=activity.phase_id), -1)
-    return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)
-
-
-@admin_required
-@require_POST
-def changeOrderDown(request, id):
-    activity = get_object_or_404(Activity, id=id)
-    move(activity, Activity.objects.filter(phase_id=activity.phase_id), 1)
-    return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)

@@ -77,13 +77,13 @@
                                         <span class="_web">Éditer</span>
                                         <span class="_mobile"><i class="fa fa-user"></i></span>
                                     </a>
-                                    {% if task.order > 1 %}
+                                    {% if not forloop.first %}
                                         <form action="{% url 'dashboard:tasks:MoveUp' task.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
                                             <span class="_web">Monter</span>
                                             <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
                                         </button></form>                
                                     {% endif %}
-                                    {% if task.order != tasks_nbr %}        
+                                    {% if not forloop.last %}        
                                         <form action="{% url 'dashboard:tasks:MoveDown' task.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
                                             <span class="_web">Descendre</span>
                                             <span class="_mobile"><i class="fa fa-arrow-down"></i></span>

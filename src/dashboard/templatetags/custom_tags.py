@@ -19,7 +19,7 @@ def structure_empty_fields_labels(task):
     for i in range(0, form_lenght):
         fields_options = form[i].get("options").get("fields")
         dict_values = {}
-        for field, value in fields_options.items():
+        for field, _value in fields_options.items():
             label = fields_options.get(field).get("label")
             dict_values[field] = {
                 "name": label if label else utils_structure_the_words(field),
@@ -177,7 +177,6 @@ def structure_the_fields_labels(task):
                                                     "value": _list5,
                                                 }
                                             else:
-                                                item8 = {}
                                                 for field9, value9 in value7.items():
                                                     try:
                                                         label3 = (

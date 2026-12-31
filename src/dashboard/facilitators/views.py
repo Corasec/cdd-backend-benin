@@ -349,7 +349,7 @@ class UpdateFacilitatorView(
         ctx.setdefault("facilitator_doc", self.doc)
         if self.doc:
             if form:
-                for label, field in form.fields.items():
+                for label, _field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
                     except Exception:

@@ -1,0 +1,26 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <p>Supprimer définitivement « {{ object.name }} » ?</p>
+                        {% if contents %}
+                            <p class="text-danger">
+                                Seront aussi supprimées :
+                                {% for label, count in contents %}{{ count }} {{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-danger btn-sm rounded-xl">Supprimer</button>
+                        <a href="{{ back_url }}" class="btn btn-secondary btn-sm rounded-xl">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

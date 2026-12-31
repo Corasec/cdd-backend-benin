@@ -1,6 +1,3 @@
-from no_sql_client import NoSQLClient
-
-
 def move(obj, siblings, step):
     """Move a phase, an activity or a task one place up (-1) or down (+1).
 
@@ -17,10 +14,8 @@ def move(obj, siblings, step):
         orders = range(1, len(elements) + 1)
     elements[position], elements[target] = elements[target], elements[position]
 
-    nsc = NoSQLClient()
-    design = nsc.get_db("process_design")
     for element, order in zip(elements, orders):
         if element.order != order:
             element.order = order
             element.save()
-            nsc.update_doc(design, element.couch_id, {"order": order})
+            element.update_document(order=order)
