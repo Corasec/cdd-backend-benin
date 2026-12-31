@@ -17,7 +17,7 @@
                          <p style="font-size: 16px !important;"><strong>Ordre:</strong> {{ phase.order }}</p>
                          <p style="font-size: 16px !important;"><strong>Description:</strong> {{ phase.description }}</p>
                          <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ phase.project.name }}</p>
-                         {% comment %} <p style="font-size: 16px !important;"><strong>Couch Id:</strong> {{ phase.couch_id }}</p> {% endcomment %}
+
                     </div>
                 </div>
                 {% if user.is_superuser or user|has_group:"Admin" %}

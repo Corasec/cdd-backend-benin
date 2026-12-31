@@ -14,6 +14,7 @@ List of features add to the project
 - Dernière activité d'un agent : dates comparées correctement.
 - « Monter » et « Descendre » n'agissent que dans la même phase ou la même étape.
 - Nouvelle page « Évolution par zone » : avancement du département au village, tâches de chaque localité et agent affecté ; localités sans agent ou avec plusieurs agents signalées.
+- Code, gabarits et scripts inutilisés retirés ; une page de création de tâche déjà hors service aussi.
 
 ## v1.3.0 - 2026-12-29
 

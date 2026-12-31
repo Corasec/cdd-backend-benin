@@ -2,8 +2,6 @@ from django.db import models
 from no_sql_client import NoSQLClient
 from django.utils.translation import gettext_lazy as _
 from process_manager.enums import FieldTypeEnum
-from django.contrib.contenttypes.models import ContentType
-from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.auth import get_user_model
 from django.forms.models import model_to_dict
 from rest_framework import serializers
@@ -308,18 +306,12 @@ class BaseModel(models.Model):
         on_delete=models.PROTECT,
         related_name="%(app_label)s_%(class)s_updater",
     )
-    # is_deleted = models.Boolean(default=False)
-    # deleted_on = models.DateTimeField(null=True)
-    # deleted_by = models.ForeignKey(get_user_model(), null=True)
 
     class Meta:
         abstract = True
 
     def to_dict(self):
         """Return Dict representation of the model"""
-        # from process_manager.serializers import FormFieldSerializer
-        # return FormFieldSerializer(self).data
-        # from process_manager.serializers import BaseModelSerializer
         return BaseModelSerializer(self).data
 
 
@@ -327,7 +319,6 @@ class BaseModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = BaseModel
         fields = "__all__"
-        # exclude = ["created_on", ""]
 
 
 # Create your models here.
@@ -394,15 +385,6 @@ class FormField(BaseModel):
 
     def to_dict2(self):
         """Return Dict representation of the model"""
-        # from process_manager.serializers import FormFieldSerializer
-        # return FormFieldSerializer(self).data
         from process_manager.serializers import BaseModelSerializer
 
         return BaseModelSerializer(self).data
-
-    # options = models.TextField(help_text=_("For Select, enter list of Options, each on a new line."))
-    # default = models.TextField(help_text=_("Default value for the field"))
-    # description = models.TextField(help_text=_("Text to be displayed as help"))
-    # mandatory = models.BooleanField(help_text=_("Is the field mandatory"))
-    # hidden = models.BooleanField(help_text=_("Is the field hidden?"))
-    # read_only = models.BooleanField(help_text=_("Is the field read-only?"))

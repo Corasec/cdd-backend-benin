@@ -19,7 +19,7 @@
                          <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ activity.phase.project.name }}</p>
                          <p style="font-size: 16px !important;"><strong>Phase:</strong> {{ activity.phase.name }}</p>
                          <p style="font-size: 16px !important;"><strong>Nombre de tâches:</strong> {{ activity.total_tasks }}</p>
-                         {% comment %} <p style="font-size: 16px !important;"><strong>Couch Id:</strong> {{ activity.couch_id }}</p> {% endcomment %}
+
                     </div>
                 </div>
                 {% if user.is_superuser or user|has_group:"Admin" %}

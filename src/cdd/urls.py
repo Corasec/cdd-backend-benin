@@ -43,19 +43,8 @@ urlpatterns += i18n_patterns(
 )
 
 
-# urlpatterns = [
-#     path('admin/', admin.site.urls),
-#     path('attachments/', include('attachments.urls')),
-#     path('i18n/', include('django.conf.urls.i18n')),
-#     path('authentication/', include('authentication.urls')),
-#     path('', include('dashboard.urls')),
-#     path('api/', include('api.urls')),
-# ]
-
-
 if settings.DEBUG:
     from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-    import debug_toolbar
 
     urlpatterns += [
         # YOUR PATTERNS

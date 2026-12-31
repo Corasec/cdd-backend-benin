@@ -72,9 +72,11 @@ class FakeDatabase(dict):
     def get_query_result(self, selector, fields=None, raw_result=False, limit=25):
         def matches(doc):
             return all(
-                doc.get(key) in value["$in"]
-                if isinstance(value, dict)
-                else doc.get(key) == value
+                (
+                    doc.get(key) in value["$in"]
+                    if isinstance(value, dict)
+                    else doc.get(key) == value
+                )
                 for key, value in selector.items()
             )
 

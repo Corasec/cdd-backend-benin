@@ -1,26 +1,22 @@
 import logging
 
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.shortcuts import get_object_or_404
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
 from django.views.decorators.http import require_POST
-from datetime import datetime
 
-from process_manager.models import Phase, Activity, Project, Task
+from process_manager.models import Activity, Task
 from dashboard.tasks.forms import TaskForm, UpdateTaskForm
 from dashboard.ordering import move
-from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
+from dashboard.mixins import PageMixin
 from no_sql_client import NoSQLClient
 
 from authentication.permissions import (
-    CDDSpecialistPermissionRequiredMixin,
-    SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
     admin_required,
 )
@@ -53,44 +49,8 @@ class TaskListTableView(LoginRequiredMixin, generic.ListView):
     def get_queryset(self):
         return self.get_results()
 
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     return context
-
 
 # depracated for now
-class CreateTaskFormView(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
-):
-    template_name = "tasks/create.html"
-    title = gettext_lazy("Create Task")
-    active_level1 = "tasks"
-    form_class = TaskForm
-    success_url = reverse_lazy("dashboard:tasks:list")
-    breadcrumb = [
-        {"url": reverse_lazy("dashboard:tasks:list"), "title": gettext_lazy("Tasks")},
-        {"url": "", "title": title},
-    ]
-
-    def form_valid(self, form):
-        data = form.cleaned_data
-        # project = Project.objects.get(id = data['project'])
-        # phase = Phase.objects.get(id = data['phase'])
-        activity = Activity.objects.get(id=data["activity"])
-        form = []
-        if data["form"]:
-            form = data["form"]
-        task = Task(
-            name=data["name"],
-            description=data["description"],
-            project=activity.phase.project,
-            phase=activity.phase,
-            activity=activity,
-            order=data["order"],
-            form=form,
-        )
-        task.save()
-        return super().form_valid(form)
 
 
 @admin_required
@@ -137,7 +97,6 @@ class UpdateTaskView(
     title = gettext_lazy("Edit Task")
     active_level1 = "tasks"
     form_class = UpdateTaskForm
-    # success_url = reverse_lazy('dashboard:projects:list')
     breadcrumb = [
         {"url": reverse_lazy("dashboard:tasks:list"), "title": gettext_lazy("Tasks")},
         {"url": "", "title": title},
@@ -170,7 +129,7 @@ class UpdateTaskView(
                 for label, field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
-                    except Exception as exc:
+                    except Exception:
                         pass
 
                 ctx.setdefault("form", form)
@@ -208,7 +167,6 @@ class UpdateTaskView(
         tasks = list(
             Task.objects.filter(activity_id=task.activity_id).order_by("order")
         )
-        # return redirect('dashboard:tasks:list')
         return render(
             self.request,
             "activities/activity_detail.html",
@@ -231,12 +189,9 @@ class CreateTaskForm(
 
     def form_valid(self, form):
         data = form.cleaned_data
-        # project = Project.objects.get(id = data['project'])
         pk = self.kwargs["id"]
         activity = Activity.objects.get(id=pk)
         form = []
-        # if data['form']:
-        # form = data['form']
         task = Task(
             name=data["name"],
             description=data["description"],
@@ -261,14 +216,12 @@ class CreateTaskForm(
             "activities/activity_detail.html",
             context={"activity": activity, "tasks": tasks},
         )
-        # return super().form_valid(form)
 
 
 @login_required
 def task_detail_view(request, id):
     try:
         task = Task.objects.get(id=id)
-        # tasks = list(Task.objects.filter(activity_id = activity.id))
     except Activity.DoesNotExist:
         raise Http404("Activity does not exist")
 

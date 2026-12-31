@@ -49,7 +49,9 @@ def count_warnings(zone, levels, in_charge):
             (sum(1 for n in counts if n > 1), "avec plusieurs agents"),
         ]:
             if number:
-                warnings.append(f"{number} {level_type}{'s' if number > 1 else ''} {text}")
+                warnings.append(
+                    f"{number} {level_type}{'s' if number > 1 else ''} {text}"
+                )
     return warnings
 
 
@@ -145,9 +147,11 @@ class ZoneProgressView(PageMixin, LoginRequiredMixin, generic.TemplateView):
             show_agents=any(child.type in ROLE_IN_CHARGE for child in children),
             agents=in_charge.get(level.id, []) if level else [],
             has_agents=bool(level and level.type in ROLE_IN_CHARGE),
-            tasks=self.get_tasks(by_level.get(level.id, []), models, filters)
-            if level
-            else [],
+            tasks=(
+                self.get_tasks(by_level.get(level.id, []), models, filters)
+                if level
+                else []
+            ),
             has_tasks=bool(level and by_level.get(level.id)),
             filters=filters,
             phases=Phase.objects.order_by("order"),
@@ -179,10 +183,14 @@ class ZoneProgressView(PageMixin, LoginRequiredMixin, generic.TemplateView):
                     "model": model,
                     "sql_id": task.sql_id,
                     "completed": task.completed,
-                    "date": task.completed_date if task.completed else task.last_updated,
-                    "order": (model.phase.order, model.activity.order, model.order)
-                    if model
-                    else (float("inf"),),
+                    "date": (
+                        task.completed_date if task.completed else task.last_updated
+                    ),
+                    "order": (
+                        (model.phase.order, model.activity.order, model.order)
+                        if model
+                        else (float("inf"),)
+                    ),
                 }
             )
         return sorted(

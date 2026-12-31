@@ -33,36 +33,6 @@
                 </div>
             </div>
 
-            {% comment %} <div class="card">
-                <div class="card-body table-responsive">
-                    <table id="table" class="table">
-                        <thead>
-                        <tr>
-                            <th>{% translate 'Project Name' %}</th>
-                            <th>{% translate 'Description' %}</th>
-                            <th>{% translate 'Couch Id' %}</th>
-                            <th  width="20%" >{% translate 'Action' %}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {% for project in projects %}
-                            <tr>
-                                <td>{{ project.name }}</td>
-                                <td>{{ project.description }}</td>
-                                <td>{{ project.couch_id }}</td>
-                                <td>                                    
-                                    <a href="{% url 'dashboard:projects:update' project.pk %}"
-                                       class="btn btn-primary btn-xs" title="{% translate 'Edit' %}">
-                                        <span class="_web">Edit</span>
-                                        <span class="_mobile"><i class="fa fa-edit"></i></span>
-                                    </a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div> {% endcomment %}
 
 
         </div>
@@ -72,31 +42,6 @@
 {% block javascript %}
     {{ block.super }}
 
-    {% comment %} <script type="text/javascript">
-        $(document).ready(function () {
-            {% get_current_language as lang %}
-
-            let table = $('#table').DataTable({
-                language: {
-                    url: '{% static 'AdminLTE/plugins/datatables/locale/lang.json' %}'.replace('lang', '{{ lang }}')
-                },
-                dom: "ltipr",
-                columnDefs: [
-                    {
-                        targets: 1,
-                        orderable: false,
-                        searchable: false,
-                    }
-                ],
-                lengthMenu: [10, 50, 100],
-                pageLength: 10,
-                order: [[0, 'desc']]
-            });
-            $('#search').on('keyup', function () {
-                table.search($(this).val()).draw();
-            });
-        });
-    </script> {% endcomment %}
 
 
     <script type="text/javascript">

@@ -32,6 +32,6 @@ def set_language(request):
                 translation.activate(language)
                 response = HttpResponseRedirect(redirect_path)
                 response.set_cookie(settings.LANGUAGE_COOKIE_NAME, language)
-        except Exception as exc:
+        except Exception:
             pass
     return response

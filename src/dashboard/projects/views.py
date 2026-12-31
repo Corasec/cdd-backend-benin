@@ -1,51 +1,23 @@
 import logging
 
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
-from django.views.generic.edit import CreateView, UpdateView, DeleteView
-from datetime import datetime
-from django.template import loader
-from django.http import HttpResponse, HttpResponseRedirect
 
 from process_manager.models import Project
 from dashboard.projects.forms import ProjectForm, UpdateProjectForm
-from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
+from dashboard.mixins import PageMixin
 from no_sql_client import NoSQLClient
 
 from authentication.permissions import (
-    CDDSpecialistPermissionRequiredMixin,
-    SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
     admin_required,
 )
 
 logger = logging.getLogger(__name__)
-
-
-class ProjectMixin:
-    doc = None
-    obj = None
-    project_db = None
-    project_db_name = None
-
-    def dispatch(self, request, *args, **kwargs):
-        nsc = NoSQLClient()
-        try:
-            self.project_db_name = kwargs["id"]
-            self.project_db = nsc.get_db(self.project_db_name)
-            query_result = self.project_db.get_query_result({"type": "project"})[:]
-            self.doc = self.project_db[query_result[0]["_id"]]
-            self.obj = get_object_or_404(Project, no_sql_db_name=kwargs["id"])
-        except Exception:
-            logger.warning("Page unavailable", exc_info=True)
-            raise Http404
-        return super().dispatch(request, *args, **kwargs)
 
 
 class ProjectListView(PageMixin, LoginRequiredMixin, generic.ListView):
@@ -74,10 +46,6 @@ class ProjectListTableView(LoginRequiredMixin, generic.ListView):
 
     def get_queryset(self):
         return self.get_results()
-
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     return context
 
 
 class CreateProjectFormView(
@@ -111,7 +79,6 @@ class UpdateProjectView(
     title = gettext_lazy("Edit Project")
     active_level1 = "projects"
     form_class = UpdateProjectForm
-    # success_url = reverse_lazy('dashboard:projects:list')
     breadcrumb = [
         {
             "url": reverse_lazy("dashboard:projects:list"),
@@ -147,7 +114,7 @@ class UpdateProjectView(
                 for label, field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
-                    except Exception as exc:
+                    except Exception:
                         pass
 
                 ctx.setdefault("form", form)
@@ -183,45 +150,6 @@ class UpdateProjectView(
         self.doc = self.project_db[query_result[0]["_id"]]
         nsc.update_doc(self.project_db, self.doc["_id"], doc)
         return redirect("dashboard:projects:list")
-
-
-class ProjectDetailView(
-    ProjectMixin, PageMixin, LoginRequiredMixin, generic.DetailView
-):
-    template_name = "projects/detail.html"
-    context_object_name = "project_doc"
-    title = gettext_lazy("Project Detail")
-    active_level1 = "projects"
-    model = Project
-    breadcrumb = [
-        {
-            "url": reverse_lazy("dashboard:projects:list"),
-            "title": gettext_lazy("Projects"),
-        },
-        {"url": "", "title": title},
-    ]
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["project"] = self.obj
-
-        project_docs = self.project_db.all_docs(include_docs=True)["rows"]
-        for doc in project_docs:
-            doc = doc.get("doc")
-        return context
-
-    def get_object(self, queryset=None):
-        return self.doc
-
-
-@admin_required
-def update(request, id):
-    project = Project.objects.get(id=id)
-    template = loader.get_template("projects/update.html")
-    context = {
-        "project": project,
-    }
-    return HttpResponse(template.render(context, request))
 
 
 @admin_required

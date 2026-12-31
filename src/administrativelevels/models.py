@@ -1,4 +1,3 @@
-from email.policy import default
 from django.db import models
 from cdd_client import CddClient
 from django.db.models.signals import post_save
@@ -143,7 +142,6 @@ class CVD(BaseModel):
 
 
 def update_or_create_amd_couch(sender, instance, **kwargs):
-    print("test", instance.id, kwargs["created"])
     client = CddClient()
     if kwargs["created"]:
         couch_object_id = client.create_administrative_level(instance)

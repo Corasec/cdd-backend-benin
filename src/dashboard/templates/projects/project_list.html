@@ -8,7 +8,7 @@
             <tr>
                 <th>{% translate 'Nom du projet' %}</th>
                 <th>{% translate 'Description' %}</th>
-                {% comment %} <th>{% translate 'Couch Id' %}</th> {% endcomment %}
+
                 <th width="20%" >{% translate 'Action' %}</th>
             </tr>
             </thead>
@@ -17,7 +17,6 @@
                 <tr>
                     <td>{{ project.name }}</td>
                     <td>{{ project.description }}</td>
-                    {% comment %} <td>{{ project.couch_id }}</td> {% endcomment %}
 
                     <td>                        
                         {% if user.is_superuser or user|has_group:"Admin" %}

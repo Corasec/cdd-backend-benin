@@ -1,20 +1,15 @@
 from datetime import datetime
-from operator import itemgetter
 import re
 
-from django.template.defaultfilters import date as _date
 from django.contrib.auth.hashers import make_password
 from authentication.models import Facilitator
 from no_sql_client import NoSQLClient
 from process_manager.attachments import merge_attachments
 from process_manager.models import Task, Phase, Activity, Project
-from cloudant.document import Document
 
 from administrativelevels import models as administrativelevels_models
 import unicodedata
-from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE, ADM_LIST
-from collections import Counter, defaultdict, OrderedDict
-from datetime import datetime
+from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 
 
 def structure_the_words(word):
@@ -25,25 +20,6 @@ def strip_accents(s):
     return "".join(
         c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn"
     )
-
-
-def sort_dictionary_list_by_field(list_to_be_sorted, field, reverse=False):
-    return sorted(list_to_be_sorted, key=itemgetter(field), reverse=reverse)
-
-
-def get_month_range(start, end=datetime.now(), fmt="Y F"):
-    start = start.month + 12 * start.year
-    end = end.month + 12 * end.year
-    months = list()
-    for month in range(start - 1, end):
-        y, m = divmod(month, 12)
-        months.insert(0, (f"{y}-{m+1}", _date(datetime(y, m + 1, 1), fmt)))
-    return months
-
-
-def unix_time_millis(dt):
-    epoch = datetime.utcfromtimestamp(0)
-    return int((dt - epoch).total_seconds() * 1000)
 
 
 def get_administrative_levels_by_level_and_name(
@@ -60,83 +36,8 @@ def get_administrative_levels_by_level_and_name(
     return query_result
 
 
-# # TODO Refactor para la nueva logica
-# def create_task_all_facilitators(database, task_model, develop_mode=False, trainning_mode=False):
-#     facilitators = Facilitator.objects.filter(develop_mode=develop_mode, training_mode=trainning_mode)
-#     nsc = NoSQLClient()
-#     nsc_database = nsc.get_db(database)
-#     task = nsc_database.get_query_result({"_id": task_model.couch_id})[0]
-#     activity = nsc_database.get_query_result({"_id": task_model.activity.couch_id})[0]
-#     phase = nsc_database.get_query_result({"_id": task_model.phase.couch_id})[0]
-#     project = nsc_database.get_query_result({"_id": task_model.project.couch_id})[0]
-#     for facilitator in facilitators:
-#         facilitator_database = nsc.get_db(facilitator.no_sql_db_name)
-#         print(facilitator.no_sql_db_name, facilitator.username)
-#         facilitator_administrative_levels = facilitator_database.get_query_result(
-#             {"type": "facilitator"}
-#         )[0]
-#         fc_project = facilitator_database.get_query_result(
-#             {"type": "project", "name": project[0]['name']}
-#         )[0]
-
-#         # check if the project exists
-#         if not fc_project:
-#             # create the project on the facilitator database
-#             nsc.create_document(facilitator_database, project[0])
-
 #         # Iterate every administrative level assigned to the facilitator
 #         for administrative_level in facilitator_administrative_levels[0]['administrative_levels']:
-
-#             # Get phase
-#             new_phase = phase[0].copy()
-#             del new_phase['_id']
-#             del new_phase['_rev']
-#             new_phase['administrative_level_id'] = administrative_level['id']
-#             new_phase['project_id'] = project[0]['_id']
-#             fc_phase = facilitator_database.get_query_result(new_phase)[0]
-#             # Check if the phase was found
-#             if len(fc_phase) < 1:
-#                 # create the phase
-#                 nsc.create_document(facilitator_database, new_phase)
-#                 # Get phase
-#                 fc_phase = facilitator_database.get_query_result(new_phase)[0]
-#             # Get or create  activity
-#             new_activity = activity[0].copy()
-#             del new_activity['_id']
-#             del new_activity['_rev']
-#             new_activity['administrative_level_id'] = administrative_level['id']
-#             new_activity['project_id'] = project[0]['_id']
-#             new_activity['phase_id'] = fc_phase[0]['_id']
-
-#             fc_activity = facilitator_database.get_query_result(new_activity)[0]
-
-#             # Check if the activity was found
-#             if len(fc_activity) < 1:
-#                 # create the activity
-#                 nsc.create_document(facilitator_database, new_activity)
-#                 # Get activity
-#                 fc_activity = facilitator_database.get_query_result(new_activity)[0]
-
-#             # Get or create  task
-#             new_task = task[0].copy()
-#             del new_task['_id']
-#             del new_task['_rev']
-#             new_task['administrative_level_id'] = administrative_level['id']
-#             new_task['administrative_level_name'] = administrative_level['name']
-#             new_task['project_id'] = project[0]['_id']
-#             new_task['phase_id'] = fc_phase[0]['_id']
-#             new_task['activity_id'] = fc_activity[0]['_id']
-
-#             fc_task = facilitator_database.get_query_result(new_task)[0]
-
-#             # Check if the task was found
-#             if len(fc_task) < 1:
-#                 # create the activity
-#                 nsc.create_document(facilitator_database, new_task)
-#                 # Get activity
-#                 fc_task = facilitator_database.get_query_result(new_task)[0]
-#             print(fc_task)
-#             print(administrative_level)
 
 
 # TODO Refactor para la nueva logica
@@ -154,7 +55,6 @@ def create_task_all_facilitators(
     # if provided finite list of FC, filter
     if fc_list:
         f_managers = f_managers.filter(username__in=fc_list)
-    # f_managers = Facilitator.objects.filter(role=task_model.manager_role).exclude(username__contains="FC_")
     if no_sql_db:
         facilitators = f_managers.filter(
             develop_mode=develop_mode,
@@ -199,7 +99,6 @@ def create_task_all_facilitators(
             adm_lvl = adm_database.get_query_result(
                 {"administrative_id": administrative_level["id"]}
             )[0][0]
-            # print("res: ", adm_lvl)
             is_acsdcc = (facilitator.role == AGENT_ROLE.ACSDCC) and (
                 adm_lvl["administrative_level"] == ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT
             )
@@ -231,7 +130,6 @@ def create_task_all_facilitators(
             new_phase["administrative_level_id"] = administrative_level["id"]
             new_phase["project_id"] = project[0]["_id"]
             new_phase["sql_id"] = task_model.phase.id  # Add sql_id
-            # fc_phase = facilitator_database.get_query_result(new_phase)[0]
 
             # Search phase by id
             fc_phase = facilitator_database.get_query_result(
@@ -281,8 +179,6 @@ def create_task_all_facilitators(
             new_activity["project_id"] = project[0]["_id"]
             new_activity["phase_id"] = fc_phase[0]["_id"]
             new_activity["sql_id"] = task_model.activity.id  # Add sql_id
-
-            # fc_activity = facilitator_database.get_query_result(new_activity)[0]
 
             # Search activity by id
             fc_activity = facilitator_database.get_query_result(
@@ -339,8 +235,6 @@ def create_task_all_facilitators(
             new_task["activity_id"] = fc_activity[0]["_id"]
             new_task["sql_id"] = task_model.id  # Add sql_id
 
-            # fc_task = facilitator_database.get_query_result(new_task)[0]
-
             # Search task include id
             fc_task = facilitator_database.get_query_result(
                 {
@@ -376,7 +270,6 @@ def create_task_all_facilitators(
                 nsc.create_document(facilitator_database, new_task)
                 # Get activity
                 fc_task = facilitator_database.get_query_result(new_task)[0]
-                # print(fc_task)
             else:
                 # Update task if it exists
                 _fc_task = fc_task[0].copy()
@@ -603,10 +496,6 @@ def sync_tasks(
     tasks = Task.objects.all().prefetch_related()
     for task in tasks:
         print("syncing: ", task.phase.order, task.activity.order, task.order)
-        # if no_sql_db:
-        #     create_task_one_facilitator("process_design", task, no_sql_db)
-        # else:
-        #     create_task_all_facilitators("process_design", task, develop_mode, training_mode)
         create_task_all_facilitators(
             "process_design",
             task,
@@ -669,7 +558,6 @@ def sync_tasks_tasks_by_putting_unfinished_those_which_do_not_have_the_attachmen
     for facilitator in facilitators:
         facilitator_database = nsc.get_db(facilitator.no_sql_db_name)
         print(facilitator.no_sql_db_name, facilitator.username)
-        # fc_tasks = facilitator_database.get_query_result({"type": "task"})[:]
         fc_tasks = facilitator_database.all_docs(include_docs=True)["rows"]
 
         for _task in fc_tasks:

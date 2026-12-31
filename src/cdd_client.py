@@ -1,7 +1,6 @@
 # This library is meant to be a wrapper to connect
 # To the cdd app couch db database. This depends on the
 # no_sql_client.py library
-import time
 from no_sql_client import NoSQLClient
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 

@@ -1,6 +1,5 @@
 import logging
 
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
@@ -10,17 +9,14 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
 from django.views.decorators.http import require_POST
-from datetime import datetime
 
 from process_manager.models import Phase, Project, Activity, Task
 from dashboard.phases.forms import PhaseForm, UpdatePhaseForm
 from dashboard.ordering import move
-from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
+from dashboard.mixins import PageMixin
 from no_sql_client import NoSQLClient
 
 from authentication.permissions import (
-    CDDSpecialistPermissionRequiredMixin,
-    SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
     admin_required,
 )
@@ -141,7 +137,6 @@ class UpdatePhaseView(
     title = gettext_lazy("Edit Phase")
     active_level1 = "phases"
     form_class = UpdatePhaseForm
-    # success_url = reverse_lazy('dashboard:projects:list')
     breadcrumb = [
         {"url": reverse_lazy("dashboard:phases:list"), "title": gettext_lazy("Phases")},
         {"url": "", "title": title},
@@ -174,7 +169,7 @@ class UpdatePhaseView(
                 for label, field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
-                    except Exception as exc:
+                    except Exception:
                         pass
 
                 ctx.setdefault("form", form)
@@ -202,29 +197,6 @@ class UpdatePhaseView(
         self.doc = self.phase_db[query_result[0]["_id"]]
         nsc.update_doc(self.phase_db, self.doc["_id"], doc)
         return redirect("dashboard:phases:list")
-
-
-class PhaseDetailView(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.DetailView
-):
-    template_name = "phases/phase_detail.html"
-    context_object_name = "phase_doc"
-    title = gettext_lazy("Phase Detail")
-    active_level1 = "phases"
-    model = Phase
-    breadcrumb = [
-        {"url": reverse_lazy("dashboard:phases:list"), "title": gettext_lazy("Phases")},
-        {"url": "", "title": title},
-    ]
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["phase"] = self.obj
-        # facilitator_docs = self.facilitator_db.all_docs(include_docs=True)['rows']
-        return context
-
-    def get_object(self, queryset=None):
-        return self.phase
 
 
 @login_required

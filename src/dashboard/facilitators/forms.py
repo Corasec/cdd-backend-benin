@@ -9,7 +9,6 @@ from dashboard.utils import strip_accents
 from no_sql_client import NoSQLClient
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE, AGENT_ROLE_CH
 
-
 # where each role works
 LEVEL_OF_ROLE = {
     AGENT_ROLE.FC: ADMINISTRATIVE_LEVEL_TYPE.VILLAGE,
@@ -67,7 +66,11 @@ class FilterTaskForm(forms.Form):
             + (doc["order"],)
             for doc in by_type["task"]
         }
-        for field, names in [("phase", phases), ("activity", activities), ("task", tasks)]:
+        for field, names in [
+            ("phase", phases),
+            ("activity", activities),
+            ("task", tasks),
+        ]:
             self.fields[field].widget.choices = [("", "")] + [
                 (name, name) for name in sorted(names, key=names.get)
             ]
@@ -181,11 +184,9 @@ class UpdateFacilitatorForm(forms.ModelForm):
     email = forms.EmailField(required=False)
     phone = forms.CharField(required=False)
     name = forms.CharField(required=False)
-    # username = forms.CharField(label=_("Username"), required=False)
     administrative_level = forms.ChoiceField(required=False)
     administrative_levels = forms.JSONField(label="", required=False)
     sex = forms.ChoiceField(label="Genre", choices=(("M.", "M."), ("Mme", "Mme")))
-    # role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE)
 
     def clean_username(self):
         username = self.cleaned_data["username"]
@@ -227,9 +228,3 @@ class FilterFacilitatorForm(forms.Form):
             field.widget.choices = levels.choices(level_type)
 
         self.fields["role"].widget.choices = AGENT_ROLE_CH
-
-
-class FacilitatorRoleForm(forms.ModelForm):
-    class Meta:
-        model = Facilitator
-        fields = ["role"]

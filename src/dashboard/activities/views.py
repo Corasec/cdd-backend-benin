@@ -1,26 +1,22 @@
 import logging
 
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.shortcuts import get_object_or_404
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import generic
 from django.views.decorators.http import require_POST
-from datetime import datetime
 
-from process_manager.models import Phase, Activity, Project, Task
+from process_manager.models import Phase, Activity, Task
 from dashboard.activities.forms import ActivityForm, UpdateActivityForm
 from dashboard.ordering import move
-from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
+from dashboard.mixins import PageMixin
 from no_sql_client import NoSQLClient
 
 from authentication.permissions import (
-    CDDSpecialistPermissionRequiredMixin,
-    SuperAdminPermissionRequiredMixin,
     AdminPermissionRequiredMixin,
     admin_required,
 )
@@ -55,10 +51,6 @@ class ActivityListTableView(LoginRequiredMixin, generic.ListView):
     def get_queryset(self):
         return self.get_results()
 
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     return context
-
 
 class CreateActivityFormView(
     PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
@@ -78,7 +70,6 @@ class CreateActivityFormView(
 
     def form_valid(self, form):
         data = form.cleaned_data
-        # project = Project.objects.get(id = data['project'])
         phase = Phase.objects.get(id=data["phase"])
         activity = Activity(
             name=data["name"],
@@ -110,7 +101,6 @@ class CreateActivityForm(
 
     def form_valid(self, form):
         data = form.cleaned_data
-        # project = Project.objects.get(id = data['project'])
         pk = self.kwargs["id"]
         phase = Phase.objects.get(id=pk)
         activity = Activity(
@@ -125,7 +115,6 @@ class CreateActivityForm(
         orderNew = activity_count + 1
         activity.order = orderNew
         activity.save()
-        # return super().form_valid(form)
         phase = Phase.objects.get(id=activity.phase_id)
         activities = list(Activity.objects.filter(phase_id=phase.id).order_by("order"))
 
@@ -177,7 +166,6 @@ class UpdateActivityView(
     title = gettext_lazy("Edit Activity")
     active_level1 = "activities"
     form_class = UpdateActivityForm
-    # success_url = reverse_lazy('dashboard:projects:list')
     breadcrumb = [
         {
             "url": reverse_lazy("dashboard:activities:list"),
@@ -213,7 +201,7 @@ class UpdateActivityView(
                 for label, field in form.fields.items():
                     try:
                         form.fields[label].value = self.doc[label]
-                    except Exception as exc:
+                    except Exception:
                         pass
 
                 ctx.setdefault("form", form)
@@ -234,10 +222,6 @@ class UpdateActivityView(
         activity = form.save(commit=False)
         activity.name = data["name"]
         activity.description = data["description"]
-        # activity.phase = data['phase']
-        # activity.project = activity.phase.project
-        # activity.total_tasks = data['total_tasks']
-        # activity.order = data['order']
         activity.save()
         doc = {
             "name": data["name"],
@@ -252,13 +236,11 @@ class UpdateActivityView(
         activities = list(
             Activity.objects.filter(phase_id=activity.phase_id).order_by("order")
         )
-        # return redirect('dashboard:activities:list')
         return render(
             self.request,
             "phases/phase_detail.html",
             context={"phase": phase, "activities": activities},
         )
-        # return redirect('dashboard:phases:phase_detail', activity.phase.id)
 
 
 @login_required

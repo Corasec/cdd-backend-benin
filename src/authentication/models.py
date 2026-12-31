@@ -80,69 +80,11 @@ class Facilitator(models.Model):
 
         return super().save(*args, **kwargs)
 
-    def hash_password(self, *args, **kwargs):
-        self.password = make_password(self.password, salt=None, hasher="default")
-        return super().save(*args, **kwargs)
-
-    def create_without_no_sql_db(self, *args, **kwargs):
-        if not self.code:
-            self.fill_code()
-
-        if not self.password:
-            self.password = f"ChangeItNow{self.code}"
-
-        self.password = make_password(self.password, salt=None, hasher="default")
-
-        return super().save(*args, **kwargs)
-
-    def create_with_no_sql_db(self, *args, **kwargs):
-        if not self.id:
-            self.set_no_sql_user()
-
-            no_sql_pass_length = 13
-            self.no_sql_pass = secrets.token_urlsafe(no_sql_pass_length)
-
-            if not self.code:
-                self.fill_code()
-
-            nsc = NoSQLClient()
-            nsc.create_user(self.no_sql_user, self.no_sql_pass)
-            facilitator_db = nsc.get_db(self.no_sql_db_name)
-            nsc.add_member_to_database(facilitator_db, self.no_sql_user)
-
-        if self.password and self.password != self.__current_password:
-            self.password = make_password(self.password, salt=None, hasher="default")
-
-        return super().save(*args, **kwargs)
-
-    def create_with_manually_assign_database(self, *args, **kwargs):
-        if not self.id:
-            self.set_no_sql_user()
-
-            if not self.code:
-                self.fill_code()
-
-            if not self.password:
-                self.password = f"ChangeItNow{self.code}"
-            self.password = make_password(self.password, salt=None, hasher="default")
-
-            nsc = NoSQLClient()
-            nsc.create_user(self.no_sql_user, self.no_sql_pass)
-            facilitator_db = nsc.get_db(self.no_sql_db_name)
-            nsc.add_member_to_database(facilitator_db, self.no_sql_user)
-
-        if self.password and self.password != self.__current_password:
-            self.password = make_password(self.password, salt=None, hasher="default")
-
-        return super().save(*args, **kwargs)
-
     def delete(self, *args, **kwargs):
         no_sql_db = None
         if "no_sql_db" in kwargs:
             no_sql_db = kwargs.pop("no_sql_db")
         NoSQLClient().delete_user(self.no_sql_user, no_sql_db)
-        # print(f'self.no_sql_user {self.no_sql_user}')
-        # print(f'no_sql_db {no_sql_db}')
         super().delete(*args, **kwargs)
 
     def populate_fullname(self, *args, **kwargs):
@@ -172,7 +114,7 @@ class Facilitator(models.Model):
             return facilitator_database.get_query_result({"type": "facilitator"})[:][0][
                 "name"
             ]
-        except Exception as e:
+        except Exception:
             return None
 
     def get_name_with_sex(self):
@@ -186,17 +128,7 @@ class Facilitator(models.Model):
                 if facilitator_doc.get("sex")
                 else facilitator_doc["name"]
             )
-        except Exception as e:
-            return None
-
-    def get_email(self):
-        try:
-            nsc = NoSQLClient()
-            facilitator_database = nsc.get_db(self.no_sql_db_name)
-            return facilitator_database.get_query_result({"type": "facilitator"})[:][0][
-                "email"
-            ]
-        except Exception as e:
+        except Exception:
             return None
 
     def get_type(self):
@@ -212,11 +144,3 @@ class Facilitator(models.Model):
     class Meta:
         verbose_name = _("Facilitator")
         verbose_name_plural = _("Facilitators")
-
-
-def generate_short_unique_code():
-    uuid_value = uuid.uuid4()
-    short_code = (
-        base64.urlsafe_b64encode(uuid_value.bytes[:6]).rstrip(b"=").decode("utf-8")
-    )
-    return short_code

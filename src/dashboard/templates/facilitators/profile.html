@@ -51,14 +51,7 @@
                                     {{ facilitator_doc.name|default:not_assigned }}
                                 </span>
                             </div>
-                            {% comment %}<span class="text-muted fs17">{% translate 'Administrative Level' %}:</span>
-                            <span class="text-bold-family fs17">
-                                {% if facilitator_doc.name %}
-                                    {{ facilitator_doc.name }}
-                                {% else %}
-                                    {% translate 'No administrative level assigned' %}
-                                {% endif %}
-                            </span>{% endcomment %}
+
                             <p class="mt-2 lh14 text-gray-light">
                                 {% translate 'Tel' %}: <span id="phone">{{ facilitator_doc.phone }}</span>
                                 <br>

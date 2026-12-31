@@ -1,30 +1,21 @@
 import logging
-from django.contrib import messages
 from django.contrib.auth.hashers import make_password
-from administrativelevels.models import AdministrativeLevel
-from django.utils.translation import gettext_lazy as _
-from django.db.models import Q
 from authentication.models import Facilitator
 from no_sql_client import NoSQLClient
 from dashboard.utils import get_administrative_levels_by_level_and_name
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
-import json
 
-# from sys import platform
-# from datetime import datetime
 import pandas as pd
 
 
 def conversion_file_csv_to_dict(file_csv, sheet="Sheet1") -> dict:
     read_file = pd.read_csv(file_csv, sheet)
-    # datas = read_file.to_dict()
 
     return read_file
 
 
 def conversion_file_xlsx_to_dict(file_xlsx, sheet="Sheet1") -> dict:
     read_file = pd.read_excel(file_xlsx, sheet)
-    # datas = read_file.to_dict()
 
     return read_file
 
@@ -41,10 +32,9 @@ def save_agents_sc_csv_datas_to_db(agent_file, sheet="SC", *, password) -> str:
     datas = {}
     try:
         datas = pd.read_excel(agent_file, sheet)
-    except pd.errors.ParserError as exc:
+    except pd.errors.ParserError:
         datas = pd.read_csv(agent_file, sheet)
-    except Exception as exc:
-        # messages.info(request, _("An error has occurred..."))
+    except Exception:
         print("Error while loading the file")
 
     logger = logging.getLogger(__name__)
@@ -154,10 +144,9 @@ def save_agents_fc_csv_datas_to_db(
     datas = {}
     try:
         datas = pd.read_excel(agent_file, sheet)
-    except pd.errors.ParserError as exc:
+    except pd.errors.ParserError:
         datas = pd.read_csv(agent_file, sheet)
-    except Exception as exc:
-        # messages.info(request, _("An error has occurred..."))
+    except Exception:
         print("Error while loading the file")
 
     logger = logging.getLogger(__name__)
@@ -260,8 +249,6 @@ def save_agents_fc_csv_datas_to_db(
             nsc.update_doc(facilitator_database, existing_doc["_id"], existing_doc)
             print(f"updated {facilitator.username} with {village['name']}")
             update_count += 1
-            # if index == 40:
-            #     break
 
     if saved_count + update_count == num_rows:
         message = "Success!"
@@ -285,10 +272,9 @@ def save_agents_not_yet_fc_csv_datas_to_db(
     datas = {}
     try:
         datas = pd.read_excel(agent_file, sheet)
-    except pd.errors.ParserError as exc:
+    except pd.errors.ParserError:
         datas = pd.read_csv(agent_file, sheet)
-    except Exception as exc:
-        # messages.info(request, _("An error has occurred..."))
+    except Exception:
         print("Error while loading the file")
 
     logger = logging.getLogger(__name__)
@@ -384,8 +370,6 @@ def save_agents_not_yet_fc_csv_datas_to_db(
             nsc.update_doc(facilitator_database, existing_doc["_id"], existing_doc)
             print(f"updated {facilitator.username} with {village['name']}")
             update_count += 1
-            # if index == 40:
-            #     break
 
     if saved_count + update_count == num_rows:
         message = "Success!"

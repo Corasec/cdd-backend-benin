@@ -4,6 +4,7 @@ from django.test import Client
 from django.urls import get_resolver, reverse
 from django.urls.resolvers import URLResolver
 
+from authentication.models import Facilitator
 from process_manager.models import Activity, FormField, Phase, Project, Task
 from tests.base import ProjectTestCase
 
@@ -157,3 +158,53 @@ class LogoutTests(ProjectTestCase):
         self.assertContains(page, '<form method="post" action="/fr/logout/">')
         self.client.post("/fr/logout/")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class EveryPageTests(ProjectTestCase):
+    def test_every_page_opens_for_an_administrator(self):
+        self.create_process()
+        self.create_facilitator()
+        for id, level, parent in [
+            ("1", None, None),
+            ("2", "département", "1"),
+            ("3", "commune", "2"),
+        ]:
+            self.couch["administrative_levels"].create_document(
+                {
+                    "type": "administrative_level",
+                    "administrative_id": id,
+                    "name": f"L{id}",
+                    "administrative_level": level,
+                    "parent_id": parent,
+                }
+            )
+        self.login(admin=True)
+        objects = {
+            "projects": self.project,
+            "phases": self.phase,
+            "activities": self.activities[0],
+            "tasks": self.tasks[0],
+            "form_builder": self.form_type,
+            "facilitators": Facilitator.objects.get(),
+        }
+        parents = {"create_activity": self.phase, "create_task": self.activities[0]}
+        text = {"zones": "2", "facilitators": objects["facilitators"].no_sql_db_name}
+        opened = 0
+        for name, kwargs in dashboard_routes():
+            _, app, page = name.split(":") if name.count(":") == 2 else (0, "", name)
+            if "logout" in name or "Move" in page:
+                continue
+            if page in ("serve_minio_file", "delete_form_field"):
+                continue
+            for key, value in kwargs.items():
+                obj = parents.get(page, objects.get(app))
+                kwargs[key] = text[app] if value == "x" else obj.pk
+            query = {}
+            if page == "get_tasks_diagnostics_view":
+                query = {"type": "phase", "sql_id": self.phase.pk}
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name, kwargs=kwargs), query, **AJAX)
+                expected = 302 if page == "login" else 200
+                self.assertEqual(response.status_code, expected)
+                opened += 1
+        self.assertGreater(opened, 35)

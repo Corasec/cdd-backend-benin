@@ -1,0 +1,23 @@
+[tool.black]
+target-version = ["py312"]
+extend-exclude = "(migrations|venv|static)/"
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["migrations", "static"]
+
+[tool.ruff.lint]
+# F: errors and unused code, E9: syntax, B: frequent bugs, T20: print, ERA: commented-out code
+select = ["F", "E9", "B", "T20", "ERA"]
+# B904: `raise Http404` after an error already logged; B905: lists of the same length
+ignore = ["B904", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# examples of CouchDB documents
+"process_manager/models.py" = ["ERA"]
+# maintenance functions started by hand: their messages are for the terminal
+"dashboard/utils.py" = ["T20", "ERA", "B006"]
+"authentication/functions.py" = ["T20", "B007", "F841"]
+# names coming from local_settings.py
+"cdd/settings.py" = ["F405"]
+"cdd_client.py" = ["T20"]

@@ -44,7 +44,12 @@ class MergeAttachmentsTest(SimpleTestCase):
     def test_duplicate_created_by_the_mobile_app(self):
         # model numbered 0, 1, 3: the app wrote the file at index 3
         model = [item("A", 0), item("B", 1), item("C", 3)]
-        agent = [item("A", 0, "a.jpg"), item("B", 1), item("C", 3), item("C", 3, "c.jpg")]
+        agent = [
+            item("A", 0, "a.jpg"),
+            item("B", 1),
+            item("C", 3),
+            item("C", 3, "c.jpg"),
+        ]
         self.assertEqual(
             summary(merge_attachments(model, agent)),
             [("A", 0, "a.jpg"), ("B", 1, None), ("C", 2, "c.jpg")],
@@ -108,7 +113,9 @@ class SyncTasksTest(ProjectTestCase):
 
     def test_new_tasks_are_numbered_like_the_list(self):
         sync_tasks()
-        self.assertEqual([a["order"] for a in self.agent_task()["attachments"]], [0, 1, 2])
+        self.assertEqual(
+            [a["order"] for a in self.agent_task()["attachments"]], [0, 1, 2]
+        )
 
     def test_second_run_writes_nothing(self):
         sync_tasks()

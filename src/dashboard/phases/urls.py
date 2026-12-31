@@ -12,5 +12,4 @@ urlpatterns = [
     path("MoveUp/<int:id>", views.changeOrderUp, name="MoveUp"),
     path("MoveDown/<int:id>", views.changeOrderDown, name="MoveDown"),
     path("Detail/<int:id>", views.phase_detail_view, name="phase_Detail"),
-    # path('MoveUpActivity/<int:id>', views.changeOrderActivityUp, name='MoveUpActivity'),
 ]
