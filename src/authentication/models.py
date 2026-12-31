@@ -6,11 +6,6 @@ from django.contrib.auth.hashers import make_password
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from cdd.constants import AGENT_ROLE
-import random
-import locale
-from datetime import datetime
-from collections import defaultdict
-from django.template.defaultfilters import date as _date
 from no_sql_client import NoSQLClient
 
 
@@ -213,92 +208,6 @@ class Facilitator(models.Model):
             return "training"
         else:
             return "deploy"
-
-    def get_tasks_completion(self):
-        try:
-            nsc = NoSQLClient()
-            facilitator_database = nsc.get_db(self.no_sql_db_name)
-            total_tasks_completed = len(
-                list(
-                    facilitator_database.get_query_result(
-                        {"type": "task", "completed": True}
-                    )
-                )
-            )
-            # total_tasks_uncompleted = len(
-            #     facilitator_database.get_query_result(
-            #         {"type": "task", "completed": False}
-            #     )[:]
-            # )
-            # total_tasks = total_tasks_completed + total_tasks_uncompleted
-
-            total_tasks = len(
-                list(facilitator_database.get_query_result({"type": "task"}))
-            )
-            percent = (
-                ((total_tasks_completed / total_tasks) * 100) if total_tasks else 0
-            )
-            if self.no_sql_db_name == "facilitator_1688731090":
-                print("completed : ", total_tasks_completed)
-                print("total : ", total_tasks)
-            return round(percent, 2)
-        except Exception as e:
-            return None
-
-    def get_tasks_completion_test(self):
-        return round(random.uniform(0.00, 100.00), 2)
-
-    def get_last_activity(self):
-        nsc = NoSQLClient()
-        facilitator_database = nsc.get_db(self.no_sql_db_name)
-        facilitator_docs = facilitator_database.all_docs(include_docs=True)["rows"]
-        # arbitrary older date : January 1st 1100
-        base_older_date = datetime(1100, 1, 1)
-        # string representing default date in couchDB
-        default_date_string = "0000-00-00 00:00:00"
-        last_activity_date = base_older_date
-        for doc in facilitator_docs:
-            doc = doc.get("doc")
-            if doc.get("type") == "task" and doc.get("last_updated"):
-                if doc.get("last_updated") == default_date_string:
-                    continue
-
-                task_last_updated_date = datetime.strptime(
-                    doc.get("last_updated"), "%Y-%m-%d %H:%M:%S"
-                )
-                if last_activity_date < task_last_updated_date:
-                    last_activity_date = task_last_updated_date
-
-        if last_activity_date == base_older_date:
-            last_activity_date = None
-
-        return last_activity_date
-
-    def get_monthly_activity(self):
-        nsc = NoSQLClient()
-        facilitator_database = nsc.get_db(self.no_sql_db_name)
-        facilitator_docs = facilitator_database.all_docs(include_docs=True)["rows"]
-        # string representing default date in couchDB
-        default_date_string = "0000-00-00 00:00:00"
-
-        monthly_activity = defaultdict(int)
-
-        for doc in facilitator_docs:
-            doc = doc.get("doc")
-            if doc.get("type") == "task" and doc.get("last_updated"):
-                if doc.get("last_updated") == default_date_string:
-                    continue
-
-                last_updated_date = datetime.strptime(
-                    doc.get("last_updated"), "%Y-%m-%d %H:%M:%S"
-                )
-
-                # extract year and month from last_updated_date
-                year_month = f"{_date(last_updated_date, 'F')} {last_updated_date.year}"
-
-                monthly_activity[year_month] += 1
-
-        return dict(monthly_activity)
 
     class Meta:
         verbose_name = _("Facilitator")

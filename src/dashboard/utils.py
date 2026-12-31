@@ -1174,40 +1174,6 @@ def sync_geographicalunits_with_cvd_on_facilittor(
         print()
 
 
-def sort_months_dict(months_dict, request=None):
-    # Sort the months chronologically
-    if request and request.LANGUAGE_CODE == "fr":
-        sorted_months_keys = sorted(
-            months_dict.keys(),
-            key=lambda x: (
-                int(x.split()[1]),
-                [
-                    "janvier",
-                    "février",
-                    "mars",
-                    "avril",
-                    "mai",
-                    "juin",
-                    "juillet",
-                    "août",
-                    "septembre",
-                    "octobre",
-                    "novembre",
-                    "décembre",
-                ].index(x.split()[0].lower()),
-            ),
-        )
-    else:
-        sorted_months_keys = sorted(
-            months_dict.keys(), key=lambda x: datetime.strptime(x, "%B %Y")
-        )
-    # Create an ordered dictionary with sorted months
-    sorted_months = OrderedDict(
-        (month, months_dict[month]) for month in sorted_months_keys
-    )
-    return sorted_months
-
-
 def make_uncomplete_tasks_with_no_sync_proof(
     develop_mode=False, training_mode=False, no_sql_db=False, special_task_sql_id=[]
 ):
@@ -1255,25 +1221,3 @@ def make_uncomplete_tasks_with_no_sync_proof(
                 task["last_updated"] = datetime_str
                 nsc.update_cloudant_document(facilitator_database, task["_id"], task)
                 print(task)
-
-
-def get_first_word(sentence):
-    words = sentence.split()
-    if words:
-        return words[0]
-    else:
-        return None
-
-
-# def get_active_facilitators_monthly(list_facilitators):
-#     # Create a dictionary to store the count of active facilitators for each month
-#     active_facilitators_monthly = defaultdict(int)
-#     for facilitator in list_facilitators:
-#             monthly_activity = facilitator.get_monthly_activity()
-
-#             # Increment the count for each month with at least one task update
-#             for month, task_count in monthly_activity.items():
-#                 if task_count > 0:
-#                     active_facilitators_monthly[month] += 1
-
-#     return dict(active_facilitators_monthly)

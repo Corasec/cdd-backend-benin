@@ -14,6 +14,7 @@ from datetime import datetime
 
 from process_manager.models import Phase, Activity, Project, Task
 from dashboard.activities.forms import ActivityForm, UpdateActivityForm
+from dashboard.ordering import move
 from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
 from no_sql_client import NoSQLClient
 
@@ -283,97 +284,14 @@ def activity_detail_view(request, id):
 @admin_required
 @require_POST
 def changeOrderUp(request, id):
-    activity = Activity.objects.get(id=id)
-    if activity:
-        activityPrev = (
-            Activity.objects.filter(order__lt=activity.order).order_by("order").last()
-        )
-        if activityPrev:
-            if activity.order > 0:
-                if activity.order == 1:
-                    exit
-                else:
-                    if activityPrev.order == activity.order:
-                        activity.order = activity.order - 1
-                        activityPrev.order = activityPrev.order
-                    else:
-                        activity.order = activity.order - 1
-                        activityPrev.order = activityPrev.order + 1
-            activityPrev.save()
-            activity.save()
-            doc = {"order": activity.order}
-            docPrev = {"order": activityPrev.order}
-            nsc = NoSQLClient()
-            activity_db = nsc.get_db("process_design")
-            query_result = activity_db.get_query_result({"_id": activity.couch_id})[:]
-            query_result_prev = activity_db.get_query_result(
-                {"_id": activityPrev.couch_id}
-            )[:]
-            docu = activity_db[query_result[0]["_id"]]
-            docPrevU = activity_db[query_result_prev[0]["_id"]]
-            nsc.update_doc(activity_db, docu["_id"], doc)
-            nsc.update_doc(activity_db, docPrevU["_id"], docPrev)
-        else:
-            if activity.order > 0:
-                if activity.order == 1:
-                    exit
-                else:
-                    activity.order = activity.order - 1
-                    activity.save()
-                    doc = {"order": activity.order}
-                    nsc = NoSQLClient()
-                    activity_db = nsc.get_db("process_design")
-                    query_result = activity_db.get_query_result(
-                        {"_id": activity.couch_id}
-                    )[:]
-                    docu = activity_db[query_result[0]["_id"]]
-                    nsc.update_doc(activity_db, docu["_id"], doc)
-
+    activity = get_object_or_404(Activity, id=id)
+    move(activity, Activity.objects.filter(phase_id=activity.phase_id), -1)
     return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)
 
 
 @admin_required
 @require_POST
 def changeOrderDown(request, id):
-    activity = Activity.objects.get(id=id)
-    activity_count = Activity.objects.filter(phase_id=activity.phase_id).all().count()
-    if activity:
-        activityNext = (
-            Activity.objects.filter(order__gt=activity.order).order_by("order").first()
-        )
-        if activityNext:
-            if activityNext.order > 0:
-                if activityNext.order == 1:
-                    activity.order = activity.order + 1
-                else:
-                    if activity.order < activity_count:
-                        activity.order = activity.order + 1
-                    activityNext.order = activityNext.order - 1
-            activityNext.save()
-            activity.save()
-            doc = {"order": activity.order}
-            docNext = {"order": activityNext.order}
-            nsc = NoSQLClient()
-            activity_db = nsc.get_db("process_design")
-            query_result = activity_db.get_query_result({"_id": activity.couch_id})[:]
-            query_result_next = activity_db.get_query_result(
-                {"_id": activityNext.couch_id}
-            )[:]
-            docu = activity_db[query_result[0]["_id"]]
-            docNextU = activity_db[query_result_next[0]["_id"]]
-            nsc.update_doc(activity_db, docu["_id"], doc)
-            nsc.update_doc(activity_db, docNextU["_id"], docNext)
-        else:
-            if activity.order < activity_count:
-                activity.order = activity.order + 1
-                activity.save()
-                doc = {"order": activity.order}
-                nsc = NoSQLClient()
-                activity_db = nsc.get_db("process_design")
-                query_result = activity_db.get_query_result({"_id": activity.couch_id})[
-                    :
-                ]
-                docu = activity_db[query_result[0]["_id"]]
-                nsc.update_doc(activity_db, docu["_id"], doc)
-
+    activity = get_object_or_404(Activity, id=id)
+    move(activity, Activity.objects.filter(phase_id=activity.phase_id), 1)
     return redirect("dashboard:phases:phase_Detail", id=activity.phase_id)

@@ -26,20 +26,16 @@
             </tr>
             </thead>
             <tbody>
-                {% for Village, infos in dict_administrative_levels_with_infos.items %}
+                {% for infos in administrative_levels_with_infos %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
-                    <td>{{ Village }}</td>
-                    {% for key, value in infos.items %}
-                        {% if key == "percentage_tasks_completed" %}
-                        <td>{{ value|floatformat:"2"  }}%</td>
-                        {% else %}
-                        <td>{{ value }}</td>
-                        {% endif %}
-                    {% endfor %}
+                    <td>{{ infos.name }}</td>
+                    <td>{{ infos.total_tasks_completed }}</td>
+                    <td>{{ infos.total_tasks_uncompleted }}</td>
+                    <td>{{ infos.percentage_tasks_completed|floatformat:"2" }}%</td>
                 </tr>
                 {% endfor %}
-                {% if dict_administrative_levels_with_infos|length > 1 %}
+                {% if administrative_levels_with_infos|length > 1 %}
                 <tr>
                     <td colspan="2"><b>Total</b></td>
                     <td><b>{{ total_tasks_completed }}</b></td>
@@ -64,7 +60,7 @@
             <tbody>
                 {% for month, number in monthly_activity.items %}
                 <tr>
-                    <td>{{ month|title }}</td>
+                    <td>{{ month|date:"F Y"|title }}</td>
                     <td>{{ number }}</td>
                 </tr>
                 {% endfor %}

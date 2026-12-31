@@ -27,9 +27,6 @@ AGENT_ROLE_CH = (
 FC_COVERAGE = ["village"]
 SC_FT_COVERAGE = ["arrondissement"]
 
-# set to 1 hour
-AGENT_TASKS_COMPLETION_TIMEOUT = 3600
-
 # temp constants # to be deleted
 # atacora donga
 ADM1 = [

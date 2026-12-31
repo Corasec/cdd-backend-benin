@@ -69,14 +69,25 @@ class FakeDatabase(dict):
         doc.save()
         return doc
 
-    def get_query_result(self, selector):
-        return FakeQueryResult(
-            [
-                doc
-                for doc in self.values()
-                if all(doc.get(key) == value for key, value in selector.items())
+    def get_query_result(self, selector, fields=None, raw_result=False, limit=25):
+        def matches(doc):
+            return all(
+                doc.get(key) in value["$in"]
+                if isinstance(value, dict)
+                else doc.get(key) == value
+                for key, value in selector.items()
+            )
+
+        docs = [doc for doc in self.values() if matches(doc)]
+        if not raw_result:
+            return FakeQueryResult(docs)
+        # like CouchDB: 25 documents by default, with the asked fields only
+        return {
+            "docs": [
+                {k: v for k, v in doc.items() if not fields or k in fields}
+                for doc in docs[:limit]
             ]
-        )
+        }
 
     def get_security_document(self):
         return FakeDocument({}, {"_id": "_security", "members": {}})

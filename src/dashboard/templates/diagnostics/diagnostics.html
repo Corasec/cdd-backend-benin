@@ -11,6 +11,11 @@
     </style>
 {% endblock %}
 {% block content %}
+    {% if unavailable %}
+        <div class="alert alert-warning">
+            Les données de {{ unavailable }} agent(s) n'ont pas pu être lues : les chiffres sont incomplets.
+        </div>
+    {% endif %}
     <div class="row">
         <div class="col-md-12">
             <div class="card transparent">
@@ -126,13 +131,13 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                    {% for month, data in processed_monthly_activity.items %}
+                                    {% for month, data in monthly_activity %}
                                         <tr>
-                                            <td>{{ month }}</td>
-                                            <td>{{ data|get:"SC_M." }}</td>
-                                            <td>{{ data|get:"SC_Mme" }}</td>
-                                            <td>{{ data|get:"FC_M." }}</td>
-                                            <td>{{ data|get:"FC_Mme" }}</td>
+                                            <td>{{ month|date:"F Y" }}</td>
+                                            <td>{{ data|get:"SC_M."|default:0 }}</td>
+                                            <td>{{ data|get:"SC_Mme"|default:0 }}</td>
+                                            <td>{{ data|get:"FC_M."|default:0 }}</td>
+                                            <td>{{ data|get:"FC_Mme"|default:0 }}</td>
                                             <td>{{ data.total }}</td>
                                         </tr>
                                     {% endfor %}
@@ -318,18 +323,36 @@ padding: 0;
 {% block select2 %}
     <script src="{% static 'js/dynamicRegionSelector.js' %}"></script>
     <script type="text/javascript">
-        let table = document.getElementById("table");
-        let p = document.getElementById("_p");
+        const LEVELS = ["departement", "commune", "arrondissement", "village"];
+
+        function progressText(progress) {
+            if (!progress.total) return "-";
+            return `${progress.completed} / ${progress.total} (${progress.percentage.toFixed(2)} %)`;
+        }
+
+        function showResult(data) {
+            const first = LEVELS.includes(data.type) ? "Localité" : "Département";
+            const header = $("<tr>").append(
+                [first, "FC (villages)", "SC (arrondissements)", "Total"].map(text => $("<th>").text(text))
+            );
+            const rows = data.rows.map(row => $("<tr>").append(
+                [row.name, progressText(row.fc), progressText(row.sc), progressText(row.total)].map(
+                    text => $("<td>").text(text)
+                )
+            ));
+            $("#table").empty().append($("<thead>").append(header), $("<tbody>").append(rows));
+            let summary = `Agent(s) en activité : ${data.nbr_facilitators} ; Nombre de tâche(s) : ${data.nbr_tasks} ; Village(s) : ${data.nbr_villages}`;
+            if (data.unavailable) {
+                summary += ` — Attention : données de ${data.unavailable} agent(s) non lues, chiffres incomplets.`;
+            }
+            $("#_p").text(summary);
+        }
+
         {% for field in list_fields %}
 
             $(document).on("change", ("."+"{{ field }}"), function (event) {
-                console.log("changed")
                 if(this.value){
-                    let r = "select2-id_"+"{{ field }}"+"-container";
-                    selected = document.getElementById(r).innerHTML.split("</span>")[1].toUpperCase();
-                    console.log("selected:", selected)
                     statistics_spin.show();
-
                     $.ajax({
                         type: 'GET',
                         url: `{% url 'dashboard:diagnostics:get_tasks_diagnostics_view' %}`,
@@ -338,77 +361,7 @@ padding: 0;
                             sql_id: this.value
                         },
                         success: function (data) {
-                            console.log("data: ", data);
-                            
-                            if(data.search_by_locality){
-                                // document.getElementById("_alibori").innerHTML = ``;
-                                // document.getElementById("_atacora").innerHTML = ``;
-                                // document.getElementById("_borgou").innerHTML = ``;
-                                // document.getElementById("_donga").innerHTML = ``;
-                                
-                                //if(data.departement){
-                                    //dep=document.getElementById(("_"+data.departement.toLowerCase()))
-                                    //dep.innerHTML = (data.percentage_tasks_completed).toFixed(2)+"%";
-                                   // console.log("dep:", dep)
-                                //}
-                                table.innerHTML = `
-                                <thead>
-                                    <tr>
-                                        <th>{% translate '`+data.type[0].toUpperCase() + data.type.slice(1)+`' %}</th>
-                                        <th>{% translate 'Tâches achevées' %}</th>
-                                        <th>{% translate 'Pourcentage' %}</th>
-                                    </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        <tr title="Agent(s) en activité : `+data.nbr_facilitators+` ; Nombre de tâche(s) : `+data.nbr_tasks+` ;Niveau(x) administratifs(s) : `+data.nbr_villages+`" style="cursor: pointer;" >
-                                            <td>`+selected.toUpperCase()+`</td>
-                                            <td>`+data.nbr_tasks_completed+`</td>
-                                            <td>`+(data.percentage_tasks_completed).toFixed(2)+`%</td>
-                                        </tr>
-                                    </tbody>
-                                    <br />
-                                `;
-                                p.innerHTML = `<p>Agent(s) en activité : <b>`+data.nbr_facilitators+`</b> ; Nombre de tâche(s) : <b>`+data.nbr_tasks+`</b> ; Niveau(x) administratifs(s) : <b>`+data.nbr_villages+`</b></p>`;
-                            }else{
-                                console.log("table: ", table)
-                                table.innerHTML = `
-                                <thead>
-                                    <tr>
-                                        <th>{% translate 'Département' %}</th>
-                                        <th>{% translate 'Tâches achevées' %}</th>
-                                        <th>{% translate 'Pourcentage' %}</th>
-                                    </tr>
-                                    </thead>
-
-                                    <tbody>
-                                `;
-                                
-                                let nbr_tasks = 0;
-                                for (const [key, value] of Object.entries(data.departements)) {
-                                    //document.getElementById(("_"+key.toLowerCase())).innerHTML = (value.percentage_tasks_completed).toFixed(2)+"%";
-                                    table.innerHTML += `
-                                    <tr title="Task(s) : `+value.nbr_tasks+` ; Village(s) : `+value.nbr_tasks+`" style="cursor: pointer;" >
-                                        <td>`+key+`</td>
-                                        <td>`+value.nbr_tasks_completed+`</td>
-                                        <td>`+(value.percentage_tasks_completed).toFixed(2)+`%</td>
-                                    </tr>
-                                    `;
-                                    nbr_tasks += value.nbr_tasks;
-                                }
-
-                                table.innerHTML += `
-                                </tbody>
-                                <br />
-                                `;
-                                p.innerHTML = `<p>Agent(s) en activité : <b>`+data.nbr_facilitators+`</b> ; Nombre de tâche(s) : <b>`+nbr_tasks+`</b> ; Niveau(x) administratifs(s) : <b>`+nbr_tasks+`</b></p>`;
-                            }
-                            
-                            //{% comment %} if (data.length > 0) {
-                            //    data = data.slice(1);
-                            //    data.push(administrative_levels);
-                            //}   {% endcomment %}
-
+                            showResult(data);
                             statistics_spin.hide();
                         },
                         error: function (data) {
@@ -417,24 +370,9 @@ padding: 0;
                         }
                     });
                 }else{
-                    // document.getElementById("_alibori").innerHTML = ``;
-                    // document.getElementById("_atacora").innerHTML = ``;
-                    // document.getElementById("_borgou").innerHTML = ``;
-                    // document.getElementById("_donga").innerHTML = ``;
-                    table.innerHTML = `
-                    <thead>
-                        <tr>
-                            <th>{% translate 'Département' %}</th>
-                            <th>{% translate 'Tâches achevées' %}</th>
-                            <th>{% translate 'Pourcentage' %}</th>
-                        </tr>
-                        </thead>
-
-                        <tbody>
-                    `;
-                    p.innerHTML = '';
+                    $("#table").empty();
+                    $("#_p").empty();
                 }
-                
             });
 
             $(("#id_"+"{{ field }}")).select2({
