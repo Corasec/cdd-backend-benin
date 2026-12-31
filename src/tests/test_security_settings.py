@@ -24,6 +24,13 @@ class HostAndCookieTests(ProjectTestCase):
                 response = self.client.get("/fr/", HTTP_HOST=host)
                 self.assertEqual(response.status_code, status)
 
+    def test_no_proxy_may_keep_a_page(self):
+        self.login(admin=True)
+        for url in ("/fr/checks/", "/fr/projects/", "/fr/page-absente/"):
+            with self.subTest(url):
+                rule = self.client.get(url)["Cache-Control"]
+                self.assertEqual(rule, "no-store, private")
+
     def test_login_like_a_browser(self):
         User.objects.create_user("agent", "agent@test.bj", "mot-de-passe")
         browser = Client(enforce_csrf_checks=True, HTTP_HOST=SITE)
