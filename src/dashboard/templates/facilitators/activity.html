@@ -1,0 +1,65 @@
+<div class="card">
+    <div class="card-body">
+        <div class="text-bold-family fs17 mb-3">Activité des 12 derniers mois</div>
+        <div class="activity-charts">
+            {% for title, chart in charts %}
+                <figure class="activity-chart">
+                    <figcaption>{{ title }}</figcaption>
+                    {% if chart.highest %}
+                        <ol>
+                            {% for bar in chart.bars %}
+                                <li title="{{ bar.month|date:"F Y"|capfirst }} : {{ bar.value }}">
+                                    <span class="plot">
+                                        <span class="bar" style="height: {{ bar.height }}%">{% if bar.label %}<span class="value">{{ bar.value }}</span>{% endif %}</span>
+                                    </span>
+                                    <span class="month">{{ bar.month|date:"N" }}</span>
+                                    {% if forloop.first or bar.month.month == 1 %}<span class="year">{{ bar.month|date:"Y" }}</span>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% else %}
+                        <p class="text-muted">Aucune sur cette période</p>
+                    {% endif %}
+                </figure>
+            {% endfor %}
+        </div>
+        {% if months %}
+            <details class="mt-2">
+                <summary>Détail des {{ months|length }} mois actifs</summary>
+                <div class="table-responsive activity-table">
+                    <table class="table table-sm">
+                        <thead><tr><th>Mois</th><th>Tâches terminées</th><th>Jours actifs</th></tr></thead>
+                        <tbody>
+                            {% for month, values in months %}
+                                <tr>
+                                    <td>{{ month|date:"F Y"|capfirst }}</td>
+                                    <td>{{ values.completed }}</td>
+                                    <td>{{ values.days }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        {% endif %}
+        <p class="activity-note">
+            Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur une tâche.
+            La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures.
+        </p>
+    </div>
+</div>
+
+<style>
+    .activity-charts { display: flex; flex-wrap: wrap; gap: 24px 48px; }
+    .activity-chart { flex: 1 1 320px; min-width: 0; margin: 0; }
+    .activity-chart figcaption { margin-bottom: 4px; }
+    .activity-chart ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .activity-chart li { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: #6c757d; }
+    .activity-chart .plot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100px; box-sizing: content-box; padding-top: 20px; border-bottom: 1px solid #ced4da; }
+    .activity-chart .bar { position: relative; flex-shrink: 0; width: 60%; max-width: 24px; background: #219565; border-radius: 4px 4px 0 0; }
+    .activity-chart li:hover .plot { background: #f1f3f5; }
+    .activity-chart .value { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); color: #212529; }
+    .activity-chart .month, .activity-chart .year { display: block; white-space: nowrap; }
+    .activity-note { margin: 8px 0 0; font-size: 12px; color: #6c757d; }
+    .activity-table { max-height: 320px; overflow-y: auto; }
+</style>

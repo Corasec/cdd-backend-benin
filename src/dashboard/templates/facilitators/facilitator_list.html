@@ -12,7 +12,8 @@
                 <th width="10%">{% translate 'Type' %}</th>
                 <th width="6%" title="{% translate 'Red: <10% ; Orange: <30% ; Purple: <50% ; Black: <70% ; Blue sky: <90% ; Blue: <100% ; Green: 100%' %}" >{% translate 'Percent' %}</th>
 
-                <th  width="30%" >{% translate 'Action' %}</th>
+                <th width="12%">Dernière activité</th>
+                <th width="18%">{% translate 'Action' %}</th>
             </tr>
             </thead>
             <tbody>
@@ -26,6 +27,7 @@
                     <td>
                         {{ facilitator.task_completion_status|default_if_none:"" }}
                     </td>
+                    <td data-order="{{ facilitator.last_day|date:"Y-m-d" }}">{{ facilitator.last_day|date:"d/m/Y"|default:"-" }}</td>
                     
                     <td>
                         <a href="{% url 'dashboard:facilitators:detail' facilitator.no_sql_db_name %}"
@@ -57,7 +59,7 @@
             dom: "ltipr",
             columnDefs: [
                 {
-                    targets: [1, 5],
+                    targets: [1, 6],
                     orderable: false,
                     searchable: false,
                 },

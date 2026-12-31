@@ -8,6 +8,7 @@ from django.views.generic import FormView, View as GenericView
 
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard import statistics
+from dashboard.activity import get_activities
 from dashboard.diagnostics.forms import DiagnosticsForm
 from dashboard.mixins import AJAXRequestMixin, JSONResponseMixin, PageMixin
 from process_manager.models import Task
@@ -59,11 +60,12 @@ class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, FormView):
     @staticmethod
     def get_active_agents_by_month(agents, data):
         """[(month, {"total": n, "SC_M.": n, "FC_Mme": n...})], the oldest first."""
+        activities = get_activities(agents, data)
         months = defaultdict(lambda: defaultdict(int))
         for agent in agents:
             # the full name starts with the title: M. or Mme
             title = (agent.fullname or "").split(" ")[0]
-            for month in data[agent.no_sql_db_name].monthly_activity:
+            for month in activities[agent.no_sql_db_name].months:
                 months[month]["total"] += 1
                 months[month][f"{agent.role}_{title}"] += 1
         return [(month, dict(counts)) for month, counts in sorted(months.items())]

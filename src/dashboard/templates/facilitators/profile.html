@@ -66,13 +66,11 @@
             <div class="card">
                 <div class="card-body">
                     <span class="text-bold-family fs17">{% translate 'Last Activity' %}:</span>
-                    <span class="text-bold-family fs17">
-                        {% if facilitator_doc.last_activity_date %}
-                            {{ facilitator_doc.last_activity_date }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </span>
+                    <span class="text-bold-family fs17">{{ activity.last_day|date:"d/m/Y"|default:"-" }}</span>
+                    <div class="mt-2 text-gray-light">
+                        Travail sur une tâche : {{ activity.last_work|date:"d/m/Y H:i"|default:"-" }}<br>
+                        Connexion ou ouverture de l'application : {{ activity.last_connection|date:"d/m/Y"|default:"-" }}
+                    </div>
                 </div>
             </div>
             <div class="card h-100">

@@ -12,6 +12,14 @@ class CredentialSerializer(serializers.Serializer):
     no_sql_db_name = serializers.CharField()
 
 
+class AppOpenedSerializer(serializers.Serializer):
+    """The days when the app was opened: today without `days`."""
+
+    days = serializers.ListField(
+        child=serializers.DateField(), required=False, max_length=400
+    )
+
+
 class UserAuthSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(
@@ -46,6 +54,7 @@ class UserAuthSerializer(serializers.Serializer):
             raise serializers.ValidationError(msg, code="authorization")
 
         login_limit.reset("facilitator", facilitator.pk)
+        attrs["facilitator"] = facilitator
         attrs["no_sql_user"] = facilitator.no_sql_user
         attrs["no_sql_pass"] = facilitator.no_sql_pass
         attrs["no_sql_db_name"] = facilitator.no_sql_db_name
