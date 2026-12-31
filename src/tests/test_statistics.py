@@ -594,7 +594,13 @@ class LocalityListTests(StatisticsTestCase):
         )
 
     def test_number_of_queries_does_not_grow(self):
-        for name in ("tasks:tasks_list", "zones:list", "diagnostics:diagnostics"):
+        names = "tasks:list tasks:results zones:list zones:results phases:list"
+        names += " activities:list diagnostics:diagnostics"
+        for name in names.split():
             with self.subTest(name=name), CaptureQueriesContext(connection) as queries:
-                self.client.get(reverse(f"dashboard:{name}"))
+                response = self.client.get(
+                    reverse(f"dashboard:{name}"),
+                    headers={"X-Requested-With": "XMLHttpRequest"},
+                )
+                self.assertEqual(response.status_code, 200)
                 self.assertLess(len(queries), 10)

@@ -126,3 +126,66 @@ class ProcessPagesTests(ProjectTestCase):
         for name in ("tasks:update", "tasks:delete", "tasks:task_detail"):
             url = reverse(f"dashboard:{name}", args=[9999])
             self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_lists_and_details(self):
+        activity, task = self.activities[0], self.tasks[0]
+        pages = [
+            ("projects:list", [], "COSO"),
+            ("phases:list", [], "Ph2"),
+            ("activities:list", [], "A2"),
+            ("tasks:list", [], "Nom de la tâche"),
+            ("phases:phase_Detail", [self.phase.pk], "A2"),
+            ("activities:activity_Detail", [activity.pk], "T2"),
+            ("tasks:task_detail", [task.pk], "T1"),
+        ]
+        for admin in (True, False):
+            if not admin:
+                self.login()
+            for name, args, text in pages:
+                with self.subTest(name=name, admin=admin):
+                    page = self.client.get(reverse(f"dashboard:{name}", args=args))
+                    self.assertContains(page, text)
+                    deletes = "/delete/" in page.content.decode()
+                    self.assertEqual(deletes, admin and name != "tasks:list")
+
+    def test_task_shows_its_form_and_files(self):
+        doc = self.design[self.tasks[0].couch_id]
+        member = {"type": "object", "properties": {"genre": {"enum": ["F", "M"]}}}
+        schema = {
+            "required": ["membres"],
+            "properties": {
+                "membres": {"type": "array", "items": member},
+                "jour": {"type": "string", "format": "date"},
+            },
+        }
+        doc["form"] = [{"page": schema, "options": {"fields": {}}}]
+        doc["attachments"] = [{"name": "Photo de la séance"}]
+        url = reverse("dashboard:tasks:task_detail", args=[self.tasks[0].pk])
+        response = self.client.get(url)
+        self.assertEqual(
+            [
+                (f["label"], f["type"], f["required"], f["depth"])
+                for f in response.context["fields"]
+            ],
+            [
+                ("membres", "Liste à remplir", True, 0),
+                ("genre", "Choix : F, M", False, 1),
+                ("jour", "Date", False, 0),
+            ],
+        )
+        self.assertContains(response, "Photo de la séance")
+        del self.design[self.tasks[0].couch_id]
+        self.assertContains(self.client.get(url), "absente de CouchDB")
+
+    def test_filters_of_the_tasks(self):
+        def names(**params):
+            response = self.client.get(
+                reverse("dashboard:tasks:results"),
+                params,
+                headers={"X-Requested-With": "XMLHttpRequest"},
+            )
+            return [task.name for task in response.context["tasks"]]
+
+        self.assertEqual(names(), ["T1", "T2"])
+        self.assertEqual(names(q="t2"), ["T2"])
+        self.assertEqual(names(activity=self.activities[1].pk), [])

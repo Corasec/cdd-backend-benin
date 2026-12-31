@@ -1,0 +1,106 @@
+{% load custom_tags %}
+{% if unavailable %}
+    <div class="alert alert-warning">
+        Les données de {{ unavailable }} agent(s) n'ont pas pu être lues : les chiffres sont incomplets.
+    </div>
+{% endif %}
+<section class="banner">
+    <div>
+        {% if level %}
+            <nav class="path" aria-label="Localités au-dessus">
+                <a href="{{ country_url }}">Bénin</a>
+                {% for name, url in path %}{% if url %} › <a href="{{ url }}">{{ name }}</a>{% endif %}{% endfor %}
+            </nav>
+        {% endif %}
+        <h1>{{ level.name|default:"Bénin" }}</h1>
+        {% if level %}<p>{{ level.type|capfirst }}</p>{% endif %}
+        <dl>
+            {% if has_agents %}<div><dt>Agent</dt><dd>{% include "zones/agents.html" %}</dd></div>{% endif %}
+            {% if summary.fc.total and summary.sc.total %}
+                <div><dt>FC (villages)</dt><dd>{{ summary.fc.completed }} / {{ summary.fc.total }}</dd></div>
+                <div><dt>SC (arrondissements)</dt><dd>{{ summary.sc.completed }} / {{ summary.sc.total }}</dd></div>
+            {% endif %}
+            <div><dt>Dernière activité</dt><dd>{{ summary.last_activity|date:"d/m/Y"|default:"-" }}</dd></div>
+        </dl>
+    </div>
+    <div>
+        {% if summary.total.total %}
+            <div class="big">{{ summary.total.percentage|floatformat:"-1" }} %</div>
+            <p>{{ summary.total.completed }} tâches terminées sur {{ summary.total.total }}</p>
+            {% include "common/meter.html" with percentage=summary.total.percentage %}
+        {% else %}
+            <p>Aucune tâche{% if filtered %} avec ce filtre{% endif %}.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% if rows %}
+    <div class="panel">
+        <h2>Localités{% if level %} de {{ level.name }}{% endif %}</h2>
+        {% if warnings %}<p><span class="label bad">À vérifier</span> {{ warnings|join:", " }}</p>{% endif %}
+        <div class="table-responsive">
+            <table class="list" id="zone-children">
+                <thead>
+                <tr>
+                    <th>Localité</th>
+                    {% if show_agents %}<th>Agent</th>{% endif %}
+                    {% if summary.fc.total and summary.sc.total %}<th>FC (villages)</th><th>SC (arrondissements)</th>{% endif %}
+                    <th>Total</th>
+                    <th>Dernière activité</th>
+                    <th>À vérifier</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td><a href="{{ row.url }}">{{ row.level.name }}</a></td>
+                        {% if show_agents %}<td>{% include "zones/agents.html" with agents=row.agents %}</td>{% endif %}
+                        {% if summary.fc.total and summary.sc.total %}
+                            <td>{% include "common/progress_cell.html" with progress=row.fc counts=True %}</td>
+                            <td>{% include "common/progress_cell.html" with progress=row.sc counts=True %}</td>
+                        {% endif %}
+                        <td>{% include "common/progress_cell.html" with progress=row.total counts=True %}</td>
+                        <td class="text-nowrap">{{ row.last_activity|date:"d/m/Y"|default:"-" }}</td>
+                        <td>{{ row.warnings|join:", "|default:"-" }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+{% if has_tasks %}
+    <div class="panel">
+        <h2>Tâches de {{ level.name }}</h2>
+        <div class="chips">
+            {% for key, label, count, current in states %}
+                <button type="button" data-set="status={{ key }}" aria-pressed="{{ current|yesno:'true,false' }}">{{ label }} ({{ count }})</button>
+            {% endfor %}
+        </div>
+        <div class="table-responsive">
+            <table class="list stack" id="zone-tasks">
+                <thead><tr><th>Tâche</th><th>Statut</th><th>Agent affecté</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for task in tasks %}
+                    <tr>
+                        <td>
+                            {% if task.model %}
+                                {{ task.model.phase.order }}.{{ task.model.activity.order }}.{{ task.model.order }} {{ task.model.name }}
+                                <small>{{ task.model.phase.name }} › {{ task.model.activity.name }}</small>
+                            {% else %}
+                                Tâche {{ task.sql_id }} (absente du modèle)
+                            {% endif %}
+                        </td>
+                        <td>{% if task.completed %}<span class="label good">✓ Terminée</span>{% else %}<span class="label">Non terminée</span>{% endif %}</td>
+                        <td><a href="{% url 'dashboard:facilitators:detail' task.agent.no_sql_db_name %}">{{ task.agent.fullname|default:task.agent.username }}</a> ({{ task.agent.role }})</td>
+                        <td class="text-nowrap">{{ task.date|date:"d/m/Y"|default:"-" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune tâche avec ce statut.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

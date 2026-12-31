@@ -111,7 +111,8 @@ class ProcessFilterForm(forms.Form):
                 "phase__order", "activity__order", "order"
             ).values_list("id", "name", "activity_id"),
         }
-        set_cascade(self, querysets, PROCESS_LABELS)
+        links = {name: rows for name, rows in querysets.items() if name in self.fields}
+        set_cascade(self, links, PROCESS_LABELS)
 
     def get_task_ids(self):
         """The tasks chosen, or None without a filter."""
@@ -122,7 +123,7 @@ class ProcessFilterForm(forms.Form):
                 ("activity", "activity_id"),
                 ("task", "id"),
             ]
-            if self.cleaned_data[name]
+            if self.cleaned_data.get(name)
         }
         if not filters:
             return None

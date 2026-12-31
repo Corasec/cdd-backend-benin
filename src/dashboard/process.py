@@ -70,10 +70,11 @@ class SectionMixin(PageMixin):
 
     section = None
     section_title = None
+    menu = None  # the entry of the menu, when it is not the one of the section
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["active_level1"] = self.section
+        context["active_level1"] = self.menu or self.section
         context["breadcrumb"] = [
             {
                 "url": reverse_lazy(f"dashboard:{self.section}:list"),
@@ -88,12 +89,15 @@ class AdminSectionMixin(SectionMixin, LoginRequiredMixin, AdminPermissionRequire
     pass
 
 
-class ElementListView(PageMixin, LoginRequiredMixin, generic.TemplateView):
-    """The page, filled by ElementTableView."""
+class ElementListView(PageMixin, LoginRequiredMixin, generic.ListView):
+    context_object_name = "elements"
 
 
-class ElementTableView(LoginRequiredMixin, generic.ListView):
-    pass
+class ElementDetailView(SectionMixin, LoginRequiredMixin, generic.DetailView):
+    """An element and the ones it contains."""
+
+    pk_url_kwarg = "id"
+    context_object_name = "element"
 
 
 class ElementCreateView(AdminSectionMixin, generic.CreateView):
@@ -108,12 +112,22 @@ class ElementCreateView(AdminSectionMixin, generic.CreateView):
         self.prepare(kwargs["instance"])
         return kwargs
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return {**context, "back_url": parent_url(context["form"].instance)}
+
     def get_success_url(self):
         return parent_url(self.object)
 
 
 class ElementUpdateView(AdminSectionMixin, generic.UpdateView):
     template_name = "process/form.html"
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "back_url": parent_url(self.object),
+        }
 
     def form_valid(self, form):
         self.object = form.save()

@@ -37,6 +37,7 @@ class AccountFormMixin(AccountMixin):
     template_name = "process/form.html"
     form_class = AccountForm
     success_url = LIST_URL
+    extra_context = {"back_url": LIST_URL}
 
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "user": self.request.user}

@@ -1,0 +1,13 @@
+{# `key`: name of the app; `movable`: its place among the others can be changed #}
+{% with route="dashboard:"|add:key %}
+<div class="actions">
+    {% if movable %}
+        {% url route|add:":MoveUp" element.pk as up %}
+        {% url route|add:":MoveDown" element.pk as down %}
+        <form action="{{ up }}" method="post">{% csrf_token %}<button type="submit" title="Monter" aria-label="Monter {{ element.name }}" {% if first %}disabled{% endif %}><i class="fa fa-arrow-up"></i></button></form>
+        <form action="{{ down }}" method="post">{% csrf_token %}<button type="submit" title="Descendre" aria-label="Descendre {{ element.name }}" {% if last %}disabled{% endif %}><i class="fa fa-arrow-down"></i></button></form>
+    {% endif %}
+    <a href="{% url route|add:':update' element.pk %}" title="Éditer" aria-label="Éditer {{ element.name }}"><i class="fa fa-edit"></i></a>
+    <a href="{% url route|add:':delete' element.pk %}" class="danger" title="Supprimer" aria-label="Supprimer {{ element.name }}"><i class="fa fa-trash"></i></a>
+</div>
+{% endwith %}

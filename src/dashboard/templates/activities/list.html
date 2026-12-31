@@ -1,68 +1,24 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-12">
-                        
-
-            <div class="clearfix"></div>             
-            
-            <div class="input-group mb-3 search-bar">
-                <div class="input-group-prepend">
-                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                </div>
-                <input class="form-control" id="search" placeholder="{% translate 'Search by name' %}...">
-            </div>
-
-            <div class="card">
-                <div class="card-body table-responsive">
-                    <div id="activities-list"></div>
-                </div>
-                <div class="overlay" id="spin">
-                    <i class="fas fa-2x fa-sync-alt fa-spin"></i>
-                </div>
-            </div>
-
-
-
+    <div class="text-right mb-3"><a href="{% url 'dashboard:tasks:list' %}" class="btn btn-outline-primary">Voir toutes les tâches</a></div>
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="list">
+                <thead><tr><th>N°</th><th>Nom</th><th>Tâches</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <tbody>
+                {% for element in elements %}
+                    <tr>
+                        <td>{{ element.phase.order }}.{{ element.order }}</td>
+                        <td><a href="{% url 'dashboard:activities:activity_Detail' element.pk %}">{{ element.name }}</a><small>{{ element.phase.name }}</small></td>
+                        <td>{{ element.total_tasks }}</td>
+                        {% if can_write %}<td>{% include "process/actions.html" with key="activities" %}</td>{% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune étape.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
-{% endblock %}
-
-{% block javascript %}
-    {{ block.super }}
-
-
-
-    <script type="text/javascript">
-        var type_field = "";
-        let spin = $('#spin');
-        let activities = $('#activities-list');
-        let administrative_level = $('#id_administrative_level');        
-
-        function loadActivities(type_field="") {
-            spin.show();
-            $.ajax({
-                type: "GET",
-                url: "{% url 'dashboard:activities:activities_list' %}",
-                data: {                    
-                },
-                success: function (response) {
-                    spin.hide();
-                    
-                    activities.html(response);
-                },
-                error: function (data) {
-                    spin.hide();
-                    alert(error_server_message + "Error " + data.status);
-                }
-            });
-        }
-
-        loadActivities();
-       
-    </script>
-
-
 {% endblock %}

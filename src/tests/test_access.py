@@ -128,7 +128,7 @@ class RestrictedActionsTests(ProjectTestCase):
         browser = Client(enforce_csrf_checks=True)
         browser.force_login(user)
         for page, move in [
-            (reverse("dashboard:phases:phases_list"), "dashboard:phases:MoveDown"),
+            (reverse("dashboard:phases:list"), "dashboard:phases:MoveDown"),
             (
                 reverse("dashboard:phases:phase_Detail", args=[self.phase.pk]),
                 "dashboard:activities:MoveDown",
@@ -236,7 +236,8 @@ class EveryPageTests(ProjectTestCase):
                 query = {"role": "FC"}
             with self.subTest(name=name):
                 response = self.client.get(reverse(name, kwargs=kwargs), query, **AJAX)
-                expected = 302 if page == "login" else 200
+                redirected = page == "login" or name == "dashboard:zones:detail"
+                expected = 302 if redirected else 200
                 self.assertEqual(response.status_code, expected)
                 opened += 1
         self.assertGreater(opened, 35)

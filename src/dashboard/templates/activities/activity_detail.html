@@ -1,113 +1,39 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
 
 {% block content %}
-<div class="row"> 
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-8">
-                        <div class="col-8 text-left">
-                            <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                                 {% translate "Détails de l'étape" %}<br>
-                            </div>
-                        </div>
-                         <p style="font-size: 16px !important;"><strong>Nom:</strong> {{ activity.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Ordre:</strong> {{ activity.order }}</p>
-                         <p style="font-size: 16px !important;"><strong>Description:</strong> {{ activity.description }}</p>
-                         <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ activity.phase.project.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Phase:</strong> {{ activity.phase.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Nombre de tâches:</strong> {{ activity.total_tasks }}</p>
-
-                    </div>
-                </div>
-                {% if can_write %}
-            <div class="float-right mb-3">
-                <a href="{% url 'dashboard:tasks:create_task' activity.pk%}"
-                class="btn btn-primary btn-sm rounded-xl">
-                    <i class="fa fa-plus mr-2"></i>
-                    Créer une tâche
-                </a>
-            </div>
-            <a href="{% url 'dashboard:activities:activity_Detail' activity.pk %}"   
-                                    class="btn btn-primary btn-xs" title="{% translate 'Referesh' %}">
-                                    <span class="_web">Rafraîchir</span>
-                                    <span class="_mobile"><i class="fa fa-eye"></i></span>
-                                </a>
-            {% endif %}                
-            </div>
-            
+    <div class="panel">
+        <div class="panel-head">
+            <h2>{{ element.name }}</h2>
+            {% if can_write %}{% include "process/actions.html" with key="activities" %}{% endif %}
         </div>
-        
+        <p>{{ element.description|linebreaksbr }}</p>
+        <dl class="facts">
+            <div><dt>Numéro</dt><dd>{{ element.phase.order }}.{{ element.order }}</dd></div>
+            <div><dt>Phase</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.phase_id %}">{{ element.phase.name }}</a></dd></div>
+            <div><dt>Projet</dt><dd>{{ element.phase.project.name }}</dd></div>
+        </dl>
     </div>
-</div>
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body table-responsive">
-                <div class="col-8 text-left">
-                    <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                         {% translate 'Task List' %}<br>
-                    </div>
-                </div>
-                <table id="table" class="table">
-                    <thead>
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Tâches</h2>
+            {% if can_write %}<a href="{% url 'dashboard:tasks:create_task' element.pk %}" class="btn btn-primary">Créer une tâche</a>{% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="list">
+                <thead><tr><th>N°</th><th>Nom</th><th>Responsable</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <tbody>
+                {% for child in tasks %}
                     <tr>
-                        <th>{% translate 'Order' %}</th>
-                        <th>{% translate 'Name' %}</th>
-                        <th width="60%">{% translate 'Action' %}</th>
+                        <td>{{ child.order }}</td>
+                        <td><a href="{% url 'dashboard:tasks:task_detail' child.pk %}">{{ child.name }}</a></td>
+                        <td><span class="label">{{ child.manager_role }}</span></td>
+                        {% if can_write %}<td>{% include "process/actions.html" with element=child key="tasks" movable=True first=forloop.first last=forloop.last %}</td>{% endif %}
                     </tr>
-                    </thead>
-                    <tbody>
-                    {% for task in tasks %}
-                        <tr>
-                            <td>{{ task.order }}</td>
-                            <td>{{ task.name }}</td>
-                            <td>
-                                <a href="{% url 'dashboard:tasks:task_detail' task.pk %}"   
-                                    class="btn btn-primary btn-xs" title="{% translate 'View' %}">
-                                    <span class="_web">Détails</span>
-                                    <span class="_mobile"><i class="fa fa-eye"></i></span>
-                                </a>
-                                {% if can_write %}
-                                    
-                                    <a href="{% url 'dashboard:tasks:update' task.pk %}"
-                                        class="btn btn-primary btn-xs" title="{% translate 'Edit' %}">
-                                        <span class="_web">Éditer</span>
-                                        <span class="_mobile"><i class="fa fa-user"></i></span>
-                                    </a>
-                                    {% if not forloop.first %}
-                                        <form action="{% url 'dashboard:tasks:MoveUp' task.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Up' %}">
-                                            <span class="_web">Monter</span>
-                                            <span class="_mobile"><i class="fa fa-arrow-up"></i></span>
-                                        </button></form>                
-                                    {% endif %}
-                                    {% if not forloop.last %}        
-                                        <form action="{% url 'dashboard:tasks:MoveDown' task.pk %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
-                                            <span class="_web">Descendre</span>
-                                            <span class="_mobile"><i class="fa fa-arrow-down"></i></span>
-                                        </button></form>
-                                    {% endif %}
-                                    <a href="#"
-                                        class="btn btn-primary btn-xs" title="{% translate 'Move Down' %}">
-                                        <span class="_web">Formulaire</span>
-                                        <span class="_mobile"><i class="fa fa-arrow-down"></i></span>
-                                    </a>
-                                    <a href="{% url 'dashboard:tasks:delete' task.pk %}"
-                                        class="btn btn-sm btn-danger" title="{% translate 'Delete' %}">
-                                        <span class="_web">Supprimer</span>
-                                        <span class="_mobile"><i class="fa fa-edit"></i></span>
-                                    </a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                {% empty %}
+                    <tr><td colspan="4">Aucune tâche.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
-    
-</div>
 {% endblock %}

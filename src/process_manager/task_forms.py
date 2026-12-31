@@ -93,3 +93,47 @@ def _move_labels(schema, options, name, fixes, remarks):
         fields[key] = {**texts.pop(key), **fields.get(key, {})}
         label = fields[key].get("label") or key
         fixes.append(f"{name} : libellé « {label} » remis sur son champ")
+
+
+TYPES = {
+    "string": "Texte",
+    "number": "Nombre",
+    "integer": "Nombre entier",
+    "boolean": "Oui ou non",
+    "array": "Liste à remplir",
+    "object": "Groupe",
+}
+
+
+def describe_form(form):
+    """The fields of a form, in order: [{"label", "type", "required", "depth"}]."""
+    fields = []
+    for page in form or []:
+        fields += _describe(page.get("page") or {}, page.get("options") or {}, 0)
+    return fields
+
+
+def _describe(schema, options, depth):
+    required = schema.get("required") or []
+    for key, field in (schema.get("properties") or {}).items():
+        display = (options.get("fields") or {}).get(key) or {}
+        kind = TYPES.get(field.get("type"), field.get("type"))
+        if field.get("enum"):
+            kind = f"Choix : {', '.join(choices(field['enum']))}"
+        elif field.get("format") == "date":
+            kind = "Date"
+        yield {
+            "label": display.get("label") or key,
+            "help": display.get("help"),
+            "type": kind,
+            # for the app, a boolean always has an answer
+            "required": key in required or field.get("type") == "boolean",
+            "depth": depth,
+        }
+        if field.get("type") == "array":
+            field, display = field.get("items") or {}, display.get("item") or {}
+        yield from _describe(field, display, depth + 1)
+
+
+def choices(enum):
+    return [str(value) for value in (enum.values() if isinstance(enum, dict) else enum)]

@@ -1,48 +1,46 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
 
 {% block content %}
-<div class="row"> 
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-8">
-                        <div class="col-8 text-left">
-                            <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                                 {% translate 'Task Detail' %}<br>
-                            </div>
-                        </div>
-                         <p style="font-size: 16px !important;"><strong>Nom:</strong> {{ task.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Ordre:</strong> {{ task.order }}</p>
-                         <p style="font-size: 16px !important;"><strong>Description:</strong> {{ task.description }}</p>
-                         <p style="font-size: 16px !important;"><strong>Projet:</strong> {{ task.activity.phase.project.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Phase:</strong> {{ task.activity.phase.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Étape:</strong> {{ task.activity.name }}</p>
-                         <p style="font-size: 16px !important;"><strong>Responsable:</strong> {{ task.manager_role }}</p>
-                         <p style="font-size: 16px !important;"><strong>Formulaire(s):</strong> {{ task.form }}</p>
-                    </div>
-                </div>       
-                {% if can_write %}
-                <div class="float-right mb-3">
-
-                    <a href="#"
-                       class="btn btn-primary btn-sm rounded-xl">
-                       <i class="fa fa-plus mr-2"></i>
-                       Créer un formulaire
-                    </a>
-                </div>
-                <a href="{% url 'dashboard:tasks:task_detail' task.pk %}"
-                    class="btn btn-primary btn-xs"
-                    title="{% translate 'Rafraîchir' %}">
-                    <span class="_web">{% translate 'Refresh' %}</span>
-                    <span class="_mobile"><i class="fa fa-eye"></i></span>
-                </a>
-                {% endif %}
-            </div>
-            
+    <div class="panel">
+        <div class="panel-head">
+            <h2>{{ element.name }}</h2>
+            {% if can_write %}{% include "process/actions.html" with key="tasks" %}{% endif %}
         </div>
-        
+        <p>{{ element.description|linebreaksbr }}</p>
+        <dl class="facts">
+            <div><dt>Numéro</dt><dd>{{ element.activity.phase.order }}.{{ element.activity.order }}.{{ element.order }}</dd></div>
+            <div><dt>Étape</dt><dd><a href="{% url 'dashboard:activities:activity_Detail' element.activity_id %}">{{ element.activity.name }}</a></dd></div>
+            <div><dt>Phase</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.activity.phase_id %}">{{ element.activity.phase.name }}</a></dd></div>
+            <div><dt>Projet</dt><dd>{{ element.activity.phase.project.name }}</dd></div>
+            <div><dt>Responsable</dt><dd>{{ element.manager_role }}</dd></div>
+        </dl>
     </div>
-</div>
+    {% if missing %}<div class="alert alert-warning">Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être lus.</div>{% endif %}
+    <div class="panel-grid">
+        <div class="panel w7">
+            <h2>Formulaire</h2>
+            {% if fields %}
+                <div class="table-responsive">
+                    <table class="list">
+                        <thead><tr><th>Question</th><th>Réponse</th><th></th></tr></thead>
+                        <tbody>
+                        {% for field in fields %}
+                            <tr>
+                                <td class="depth{{ field.depth }}">{{ field.label }}{% if field.help %}<small>{{ field.help }}</small>{% endif %}</td>
+                                <td>{{ field.type }}</td>
+                                <td>{% if not field.required %}<span class="label">Facultatif</span>{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="mb-0">Aucune question dans cette tâche.</p>
+            {% endif %}
+        </div>
+        <div class="panel w5">
+            <h2>Pièces demandées</h2>
+            {% if files %}<ol class="mb-0 pl-3">{% for name in files %}<li>{{ name }}</li>{% endfor %}</ol>{% else %}<p class="mb-0">Aucune pièce.</p>{% endif %}
+        </div>
+    </div>
 {% endblock %}

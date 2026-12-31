@@ -3,27 +3,19 @@
 
 {% block content %}
     <div class="text-right mb-3">
-        <a href="{% url 'dashboard:accounts:create' %}" class="btn btn-primary btn-sm rounded-xl">
-            <i class="fa fa-plus mr-2"></i> Créer un compte
-        </a>
+        <a href="{% url 'dashboard:accounts:create' %}" class="btn btn-primary">Créer un compte</a>
     </div>
-    <div class="card">
-        <div class="card-body table-responsive">
-            <table class="table">
-                <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Actif</th><th>Dernière connexion</th><th></th></tr></thead>
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="list stack">
+                <thead><tr><th>Nom</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead>
                 <tbody>
                     {% for account in object_list %}
                         <tr>
-                            <td>{{ account.get_full_name|default:account.username }}</td>
-                            <td>{{ account.email|default:"-" }}</td>
-                            <td>{{ account.role }}</td>
-                            <td>{{ account.is_active|yesno:"Oui,Non" }}</td>
-                            <td>{{ account.last_login|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i"|default:"-" }}</td>
-                            <td>
-                                {% if account.editable %}
-                                    <a href="{% url 'dashboard:accounts:update' account.pk %}" class="btn btn-primary btn-xs">Éditer</a>
-                                {% endif %}
-                            </td>
+                            <td>{{ account.get_full_name|default:account.username }}{% if account.email %}<small>{{ account.email }}</small>{% endif %}</td>
+                            <td><span class="label">{{ account.role }}</span>{% if not account.is_active %} <span class="label bad">Désactivé</span>{% endif %}</td>
+                            <td>{{ account.last_login|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i"|default:"Jamais connecté" }}</td>
+                            <td class="edit">{% if account.editable %}<div class="actions"><a href="{% url 'dashboard:accounts:update' account.pk %}" title="Éditer" aria-label="Éditer {{ account.username }}"><i class="fa fa-edit"></i></a></div>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
