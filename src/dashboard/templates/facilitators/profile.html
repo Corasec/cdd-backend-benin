@@ -2,36 +2,42 @@
 {% load static custom_tags i18n %}
 
 {% block content %}
-    <section class="banner">
+    <section class="sheet{% if last_photo %} with-photo{% endif %}">
         <div>
             <h1 id="name">{{ facilitator_doc.name|default:facilitator.username }}</h1>
-            <p>{{ facilitator.get_role_display|default:facilitator.role }}{% if zones %}, {{ zones|join:", " }}{% endif %}</p>
-            <dl>
+            <p class="lead">
+                {{ facilitator.get_role_display|default:facilitator.role }}{% if zones %}, {{ zones|join:", " }}{% endif %}.
+                {% if data.available %}
+                    {% blocktranslate with done=data.progress.completed total=data.progress.total %}{{ done }} tâches terminées sur {{ total }}{% endblocktranslate %}, {% translate 'dernière activité :' %} {{ activity.last_day|ago }}.
+                {% else %}
+                    {% translate "Les données de cet agent n'ont pas pu être lues." %}
+                {% endif %}
+            </p>
+            {% if data.available %}{% include "common/progress_cell.html" with progress=data.progress %}{% endif %}
+            <dl class="facts">
                 <div><dt>{% translate 'Identifiant' %}</dt><dd>{{ facilitator.username }}</dd></div>
                 <div><dt>{% translate 'Téléphone' %}</dt><dd id="phone">{{ facilitator_doc.phone|default:"-" }}</dd></div>
                 <div><dt>{% translate 'E-mail' %}</dt><dd id="email">{{ facilitator_doc.email|default:"-" }}</dd></div>
                 <div><dt>{% translate 'Code agent' %}</dt><dd id="facilitator_code">{{ facilitator.code }}</dd></div>
                 <div><dt>{% translate 'Compte' %}</dt><dd>{{ facilitator.active|yesno:_("Actif,Désactivé") }}</dd></div>
+                {% if data.progress.is_done %}<div><dt>{% translate 'État' %}</dt><dd><span class="label good">{% translate '✓ Terminé' %}</span></dd></div>{% endif %}
             </dl>
+            {% if can_write %}<a href="{% url 'dashboard:facilitators:update' facilitator.pk %}" class="btn btn-outline-primary mt-3">{% translate 'Éditer' %}</a>{% endif %}
         </div>
-        <div>
-            {% if data.available %}
-                <div class="big">{{ data.progress.percentage|floatformat:"-1" }} %</div>
-                <p>{% blocktranslate with done=data.progress.completed total=data.progress.total %}{{ done }} tâches terminées sur {{ total }}{% endblocktranslate %}{% if data.progress.is_done %} <span class="label good">{% translate '✓ Terminé' %}</span>{% endif %}</p>
-                {% include "common/meter.html" with percentage=data.progress.percentage %}
-            {% else %}
-                <p>{% translate "Les données de cet agent n'ont pas pu être lues." %}</p>
-            {% endif %}
-            {% if can_write %}<a href="{% url 'dashboard:facilitators:update' facilitator.pk %}" class="btn btn-light mt-3">{% translate 'Éditer' %}</a>{% endif %}
-        </div>
+        {% if last_photo %}
+            {% url 'dashboard:facilitators:serve_minio_file' last_photo.uri as url %}
+            <figure class="print">
+                <a href="{{ url }}" target="_blank" rel="noopener"><img src="{{ url }}?small=1" alt="{% translate 'Dernière photo envoyée' %}"></a>
+                <figcaption>{{ last_photo.task.name }}, {{ last_photo.task.administrative_level_name }}, {{ last_photo.date|date:"d/m/Y" }}</figcaption>
+            </figure>
+        {% endif %}
     </section>
 
     {% if data.available %}
         {% if inactive_months or data.not_sent %}
-            <div class="panel">
-                <h2><span class="label bad">{% translate 'À vérifier' %}</span></h2>
-                {% if inactive_months %}<p class="mb-1">{% if activity.last_day %}{% blocktranslate with n=inactive_months day=activity.last_day|date:"d/m/Y" %}Aucune activité depuis plus de {{ n }} mois (dernière : {{ day }}).{% endblocktranslate %}{% else %}{% translate 'Aucune activité connue.' %}{% endif %}</p>{% endif %}
-                {% if data.not_sent %}<p class="mb-0">{% blocktranslate count n=data.not_sent %}{{ n }} pièce jointe encore sur le téléphone, jamais envoyée.{% plural %}{{ n }} pièces jointes encore sur le téléphone, jamais envoyées.{% endblocktranslate %}</p>{% endif %}
+            <div class="note">
+                {% if inactive_months %}<p>{% if activity.last_day %}{% blocktranslate with n=inactive_months day=activity.last_day|date:"d/m/Y" %}Aucune activité depuis plus de {{ n }} mois (dernière : {{ day }}).{% endblocktranslate %}{% else %}{% translate 'Aucune activité connue.' %}{% endif %}</p>{% endif %}
+                {% if data.not_sent %}<p>{% blocktranslate count n=data.not_sent %}{{ n }} pièce jointe encore sur le téléphone, jamais envoyée.{% plural %}{{ n }} pièces jointes encore sur le téléphone, jamais envoyées.{% endblocktranslate %}</p>{% endif %}
             </div>
         {% endif %}
         {% include "facilitators/activity.html" %}

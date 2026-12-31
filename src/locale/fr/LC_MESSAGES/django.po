@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:24+0000\n"
+"POT-Creation-Date: 2026-12-31 19:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1786,11 +1786,17 @@ msgstr "Importer un fichier Excel"
 msgid "Créer un agent"
 msgstr "Créer un agent"
 
+msgid "Rechercher un agent"
+msgstr "Rechercher un agent"
+
 msgid "Nom, identifiant ou localité"
 msgstr "Nom, identifiant ou localité"
 
-msgid "Rechercher un agent"
-msgstr "Rechercher un agent"
+msgid "dernière activité :"
+msgstr "dernière activité :"
+
+msgid "Les données de cet agent n'ont pas pu être lues."
+msgstr "Les données de cet agent n'ont pas pu être lues."
 
 msgid "Code agent"
 msgstr "Code agent"
@@ -1798,8 +1804,8 @@ msgstr "Code agent"
 msgid "Actif,Désactivé"
 msgstr "Actif,Désactivé"
 
-msgid "Les données de cet agent n'ont pas pu être lues."
-msgstr "Les données de cet agent n'ont pas pu être lues."
+msgid "Dernière photo envoyée"
+msgstr "Dernière photo envoyée"
 
 #, python-format
 msgid "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
@@ -1834,6 +1840,10 @@ msgstr "document(s)"
 
 msgid "✓ Terminée"
 msgstr "✓ Terminée"
+
+#, python-format
+msgid "Photo %(n)s : %(name)s"
+msgstr "Photo %(n)s : %(name)s"
 
 msgid "Terminée le"
 msgstr "Terminée le"
@@ -1936,6 +1946,12 @@ msgstr "Tous droits réservés"
 
 msgid "Version"
 msgstr "Version"
+
+msgid "Cacher le menu"
+msgstr "Cacher le menu"
+
+msgid "Afficher le menu"
+msgstr "Afficher le menu"
 
 msgid "Logout"
 msgstr "Se déconnecter"
@@ -2070,11 +2086,11 @@ msgstr "Seront aussi supprimées :"
 msgid "Aucun projet."
 msgstr "Aucun projet."
 
-msgid "Nom de la tâche"
-msgstr "Nom de la tâche"
-
 msgid "Rechercher une tâche"
 msgstr "Rechercher une tâche"
+
+msgid "Nom de la tâche"
+msgstr "Nom de la tâche"
 
 #, python-format
 msgid "%(n)s tâche"

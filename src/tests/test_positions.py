@@ -131,8 +131,8 @@ class MapTests(MaintenanceTestCase):
         self.assertEqual(
             (shown["NIKKI"]["progress"], shown["NIKKI"]["agents"]), (70, 3)
         )
-        self.assertEqual(shown["NIKKI"]["class"], "green1")
-        self.assertEqual(shown["BASSILA"]["class"], "green0")
+        self.assertEqual(shown["NIKKI"]["class"], "blue1")
+        self.assertEqual(shown["BASSILA"]["class"], "blue0")
         self.assertEqual(response.context["map"]["points"], [])
         # a comma would break the drawing
         self.assertNotRegex(response.content.decode(), r'(?:x|y|r|font-size)="-?\d+,')
@@ -166,4 +166,4 @@ class MapTests(MaintenanceTestCase):
         )
         self.assertEqual(MEASURES["inactive"].get_class(0), "red0")
         self.assertEqual(MEASURES["inactive"].get_class(9), "red4")
-        self.assertEqual(MEASURES["progress"].get_class(100), "green4")
+        self.assertEqual(MEASURES["progress"].get_class(100), "blue4")

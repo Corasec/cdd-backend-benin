@@ -36,5 +36,9 @@ CACHES["statistics"] = {  # noqa: F405
     "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
     "LOCATION": "statistics",
 }
+CACHES["thumbnails"] = {  # noqa: F405
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "thumbnails",
+}
 
 LOGGING["loggers"]["django"]["level"] = "CRITICAL"  # noqa: F405

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:24+0000\n"
+"POT-Creation-Date: 2026-12-31 19:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -650,7 +650,7 @@ msgid "Dernière activité"
 msgstr "Last activity"
 
 msgid "État"
-msgstr "State"
+msgstr "Status"
 
 msgid "Oui"
 msgstr "Yes"
@@ -1772,11 +1772,17 @@ msgstr "Import an Excel file"
 msgid "Créer un agent"
 msgstr "Create an agent"
 
+msgid "Rechercher un agent"
+msgstr "Search for an agent"
+
 msgid "Nom, identifiant ou localité"
 msgstr "Name, username or locality"
 
-msgid "Rechercher un agent"
-msgstr "Search for an agent"
+msgid "dernière activité :"
+msgstr "last activity:"
+
+msgid "Les données de cet agent n'ont pas pu être lues."
+msgstr "The data of this agent could not be read."
 
 msgid "Code agent"
 msgstr "Agent code"
@@ -1784,8 +1790,8 @@ msgstr "Agent code"
 msgid "Actif,Désactivé"
 msgstr "Active,Disabled"
 
-msgid "Les données de cet agent n'ont pas pu être lues."
-msgstr "The data of this agent could not be read."
+msgid "Dernière photo envoyée"
+msgstr "Last photo sent"
 
 #, python-format
 msgid "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
@@ -1820,6 +1826,10 @@ msgstr "document(s)"
 
 msgid "✓ Terminée"
 msgstr "✓ Completed"
+
+#, python-format
+msgid "Photo %(n)s : %(name)s"
+msgstr "Photo %(n)s: %(name)s"
 
 msgid "Terminée le"
 msgstr "Completed on"
@@ -1922,6 +1932,12 @@ msgstr "All rights reserved"
 
 msgid "Version"
 msgstr "Version"
+
+msgid "Cacher le menu"
+msgstr "Hide the menu"
+
+msgid "Afficher le menu"
+msgstr "Show the menu"
 
 msgid "Logout"
 msgstr "Logout"
@@ -2054,11 +2070,11 @@ msgstr "Will also be deleted:"
 msgid "Aucun projet."
 msgstr "No project."
 
-msgid "Nom de la tâche"
-msgstr "Name of the task"
-
 msgid "Rechercher une tâche"
 msgstr "Search for a task"
+
+msgid "Nom de la tâche"
+msgstr "Name of the task"
 
 #, python-format
 msgid "%(n)s tâche"

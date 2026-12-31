@@ -1,5 +1,9 @@
+import hashlib
+from itertools import filterfalse
+
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
+from django.core.cache import caches
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
@@ -7,6 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.cache import patch_cache_control
 from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
@@ -41,6 +46,7 @@ from django.core.files.storage import default_storage
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from botocore.exceptions import BotoCoreError, ClientError
+from attachments.images import make_thumbnail
 from attachments.utils import get_proof_of_work_key, is_photo
 from dashboard.templatetags.custom_tags import file_uri
 import logging
@@ -61,6 +67,14 @@ TASK_FILTER_FIELDS = [
     "activity_name",
     "administrative_levels",
 ]
+LAST_PHOTO_FIELDS = [
+    "attachments",
+    "completed",
+    "completed_date",
+    "administrative_level_id",
+    "administrative_level_name",
+]
+THUMBNAILS_BY_TASK = 4
 
 # proofs of work displayed in the browser (not `mimetypes`: it depends on the system)
 INLINE_CONTENT_TYPES = {
@@ -79,7 +93,7 @@ def has_file_not_sent(task):
     return any(map(statistics.is_not_sent, task.get("attachments") or []))
 
 
-def count_files(task):
+def get_files(task):
     """(photos, other files) that can be opened: received, and not empty."""
     uris = [
         uri
@@ -88,8 +102,29 @@ def count_files(task):
         for uri in [file_uri(attachment)]
         if uri
     ]
-    photos = sum(map(is_photo, uris))
-    return photos, len(uris) - photos
+    return list(filter(is_photo, uris)), list(filterfalse(is_photo, uris))
+
+
+def count_files(task):
+    photos, others = get_files(task)
+    return len(photos), len(others)
+
+
+def get_last_photo(tasks, level_ids):
+    """The photo of the last completed task that has one, for the top of the page."""
+    completed = [
+        (date, task)
+        for task in tasks
+        if task.get("type") == "task" and task.get("completed")
+        if str(task.get("administrative_level_id")) in level_ids
+        for date in [statistics.parse_date(task.get("completed_date"))]
+        if date
+    ]
+    for date, task in sorted(completed, key=lambda item: item[0], reverse=True):
+        photos, _ = get_files(task)
+        if photos:
+            return {"uri": photos[0], "task": task, "date": date}
+    return None
 
 
 TASK_STATUS_TESTS = {
@@ -230,7 +265,7 @@ class FacilitatorDetailView(
         last_months = activity.last_months()
         docs = self.facilitator_db.get_query_result(
             {"type": {"$in": ["facilitator", "phase", "activity", "task"]}},
-            fields=TASK_FILTER_FIELDS,
+            fields=TASK_FILTER_FIELDS + LAST_PHOTO_FIELDS,
             raw_result=True,
             limit=statistics.MAX_DOCUMENTS,
         )["docs"]
@@ -238,6 +273,7 @@ class FacilitatorDetailView(
             facilitator=self.obj,
             form=FilterTaskForm(agent=self.obj, docs=docs),
             data=data,
+            last_photo=get_last_photo(docs, statistics.assigned_level_ids(self.doc)),
             activity=activity,
             inactive_months=listing.get_inactive_months(activity, data.progress),
             zones=listing.get_zones(self.obj, data, statistics.get_levels()),
@@ -307,9 +343,12 @@ class FacilitatorTaskListView(
                 ),
                 "completed_date": statistics.parse_date(task.get("completed_date")),
                 "not_sent": has_file_not_sent(task),
-                "files": count_files(task),
+                "files": (len(photos), len(others)),
+                "thumbnails": photos[:THUMBNAILS_BY_TASK],
+                "more_photos": len(photos[THUMBNAILS_BY_TASK:]),
             }
             for task in self.get_tasks()
+            for photos, others in [get_files(task)]
         ]
         rows.sort(
             key=lambda row: (
@@ -484,10 +523,15 @@ def serve_minio_file(request, file_path):
 
     `file_path` is the url saved in the task document. Only the object key is used:
     the file is read from our bucket and the host of the url is never contacted.
+    With `?small=1`, a photo is served as a thumbnail.
     """
     key = get_proof_of_work_key(file_path)
     if not key:
         raise Http404
+    small = "small" in request.GET and is_photo(key)
+    cache_key = hashlib.sha256(key.encode()).hexdigest()
+    if small and (thumbnail := caches["thumbnails"].get(cache_key)):
+        return serve_thumbnail(thumbnail)
     try:
         stored_file = default_storage.open(key, "rb")
     except FileNotFoundError:
@@ -495,6 +539,14 @@ def serve_minio_file(request, file_path):
     except (BotoCoreError, ClientError):
         logger.exception("Storage error while reading a proof of work")
         return HttpResponse(status=502)
+
+    if small:
+        thumbnail = make_thumbnail(stored_file)
+        if thumbnail:
+            stored_file.close()
+            caches["thumbnails"].set(cache_key, thumbnail)
+            return serve_thumbnail(thumbnail)
+        stored_file.seek(0)  # not readable here: the browser may still show it
 
     extension = posixpath.splitext(key)[1].lower()
     # any other type (html, svg...) could run scripts on our domain: download only
@@ -505,3 +557,10 @@ def serve_minio_file(request, file_path):
         filename=posixpath.basename(key),
         content_type=content_type or "application/octet-stream",
     )
+
+
+def serve_thumbnail(content):
+    """A stored file never changes: a new version of a photo has another name."""
+    response = HttpResponse(content, content_type="image/jpeg")
+    patch_cache_control(response, private=True, max_age=60 * 60 * 24 * 7)
+    return response

@@ -6,7 +6,7 @@
         <input type="hidden" name="status" value="{{ request.GET.status }}">
         {% include "common/filter_fields.html" %}
     </form>
-    <div id="zone" data-results-box aria-live="polite"></div>
+    <div id="zone" class="blue" data-results-box aria-live="polite"></div>
 {% endblock %}
 
 {% block select2 %}
