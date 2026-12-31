@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:37+0000\n"
+"POT-Creation-Date: 2026-12-31 20:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1170,6 +1170,49 @@ msgstr ""
 
 msgid "{agent} : {wrong} remplacée par {right}"
 msgstr "{agent} : {wrong} remplacée par {right}"
+
+msgid "Copier le travail des agents dans MySQL"
+msgstr "Copier le travail des agents dans MySQL"
+
+msgid ""
+"Prépare la sortie de CouchDB : copie les localités, les formulaires, les tâches, les "
+"réponses et la liste des pièces. Signale aussi le travail reçu que le site ne montre "
+"pas. Rien n'est modifié dans CouchDB ni sur les téléphones."
+msgstr ""
+"Prépare la sortie de CouchDB : copie les localités, les formulaires, les tâches, les "
+"réponses et la liste des pièces. Signale aussi le travail reçu que le site ne montre "
+"pas. Rien n'est modifié dans CouchDB ni sur les téléphones."
+
+msgid "Copier dans MySQL"
+msgstr "Copier dans MySQL"
+
+msgid "élément(s) à copier"
+msgstr "élément(s) à copier"
+
+msgid "Formulaires"
+msgstr "Formulaires"
+
+msgid "{new} nouvelle(s), {changed} modifiée(s)"
+msgstr "{new} nouvelle(s), {changed} modifiée(s)"
+
+msgid ""
+"Tâches : {new} nouvelle(s), {changed} modifiée(s), {removed} retirée(s) de CouchDB. "
+"Pièces : {received} reçue(s), {phone} sur le téléphone."
+msgstr ""
+"Tâches : {new} nouvelle(s), {changed} modifiée(s), {removed} retirée(s) de CouchDB. "
+"Pièces : {received} reçue(s), {phone} sur le téléphone."
+
+msgid "Non copiée, absente du processus : « {name} »"
+msgstr "Non copiée, absente du processus : « {name} »"
+
+msgid "{count} réponse(s)"
+msgstr "{count} réponse(s)"
+
+msgid "tâche terminée"
+msgstr "tâche terminée"
+
+msgid "À examiner, {level} : « {name} », {parts}"
+msgstr "À examiner, {level} : « {name} », {parts}"
 
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Vide : tous les agents, sauf les comptes de test et de formation."
