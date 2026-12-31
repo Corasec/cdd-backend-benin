@@ -275,14 +275,6 @@ class DiagnosticsTests(StatisticsTestCase):
             self.assertEqual(self.ask().context["inactive"], {"three": 1, "six": 0})
             self.assertEqual(self.ask().context["not_sent"], 1)
 
-    def test_statistics_do_not_wait_for_the_map(self):
-        html = self.client.get(
-            reverse("dashboard:diagnostics:diagnostics")
-        ).content.decode()
-        # the map is only built when its box is opened
-        self.assertEqual(html.count("showMap"), 2)
-        self.assertIn('addEventListener("toggle", showMap', html)
-
     def test_page_says_when_figures_are_incomplete(self):
         broken = self.fc.no_sql_db_name
         read = statistics._read_agent

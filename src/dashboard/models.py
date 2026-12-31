@@ -71,3 +71,25 @@ class MaintenanceRun(models.Model):
     @property
     def useful_results(self):
         return [r for r in self.results if r["count"] or r.get("error")]
+
+
+class LevelPosition(models.Model):
+    """Position of a locality, kept out of the CouchDB base sent to the phones."""
+
+    APPROXIMATE, VALIDATED = "approximate", "validated"
+
+    id = models.BigAutoField(primary_key=True)
+    # administrative_id of the locality
+    level_id = models.CharField(max_length=32, unique=True)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    source = models.CharField(max_length=64)
+    status = models.CharField(
+        max_length=16,
+        default=APPROXIMATE,
+        choices=[(APPROXIMATE, "Approximative"), (VALIDATED, "Validée")],
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.level_id} ({self.latitude}, {self.longitude})"

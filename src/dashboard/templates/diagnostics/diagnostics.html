@@ -1,91 +1,15 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
 
-{% block extracss %}
-    <link href="{% static 'plugins/mapbox-gl-js/v2.6.1/mapbox-gl.css' %}" rel="stylesheet">
-{% endblock %}
-
 {% block content %}
     <form class="filters" data-results="#results" data-url="{% url 'dashboard:diagnostics:results' %}" data-address>
         <input type="hidden" name="year" value="{{ request.GET.year }}">
+        <input type="hidden" name="measure" value="{{ request.GET.measure }}">
         {% include "common/filter_fields.html" %}
     </form>
     <div id="results" data-results-box aria-live="polite"></div>
-    <details class="panel" id="map-box">
-        <summary>Carte des départements</summary>
-        <div id="map" class="mt-3" style="height: 500px;"></div>
-    </details>
 {% endblock %}
 
 {% block select2 %}
     <script src="{% static 'js/filters.js' %}"></script>
-    <script src="{% static 'plugins/mapbox-gl-js/v2.6.1/mapbox-gl.js' %}"></script>
-    <script>
-        // The map is optional: whatever happens here, the statistics stay available.
-        function showMap() {
-            const departements = [
-                ["Alibori", 2.9341, 11.118475],
-                ["Atacora", 1.54021, 10.732918],
-                ["Borgou", 2.726733, 9.873935],
-                ["Donga", 1.754443, 9.24592],
-            ];
-            const box = document.getElementById("map");
-            let loaded = false;
-
-            function mapUnavailable(error) {
-                console.warn("map unavailable", error);
-                box.className = "d-flex align-items-center justify-content-center text-muted";
-                box.textContent = "Carte indisponible sur ce navigateur ou avec cette connexion.";
-            }
-
-            try {
-                if (!mapboxgl.supported()) {
-                    return mapUnavailable("WebGL");
-                }
-                mapboxgl.accessToken = "{{ access_token|escapejs }}";
-                const map = new mapboxgl.Map({
-                    container: "map",
-                    style: "mapbox://styles/mapbox/streets-v11",
-                    center: ["{{ lng|escapejs }}", "{{ lat|escapejs }}"].map(Number),
-                    zoom: Number("{{ zoom|escapejs }}"),
-                });
-                map.on("error", function (event) {
-                    if (!loaded && !event.sourceId) {  // not for a single missing tile
-                        map.remove();
-                        loaded = true;  // one message is enough
-                        mapUnavailable(event.error);
-                    }
-                });
-                map.on("load", function () {
-                    loaded = true;
-                    map.addLayer(
-                        {
-                            "id": "country-boundaries",
-                            "source": {
-                                "type": "vector",
-                                "url": "mapbox://mapbox.country-boundaries-v1",
-                            },
-                            "source-layer": "country_boundaries",
-                            "type": "fill",
-                            "paint": {"fill-color": "#00FFFF", "fill-opacity": 0.2},
-                        },
-                        "country-label"
-                    );
-                    map.setFilter("country-boundaries", ["in", "iso_3166_1_alpha_3", "{{ country_iso_code|escapejs }}"]);
-                });
-                for (const [name, lng, lat] of departements) {
-                    const marker = document.createElement("div");
-                    marker.className = "marker";
-                    marker.title = name;
-                    marker.style.backgroundColor = "blue";
-                    marker.style.width = marker.style.height = "40px";
-                    marker.addEventListener("click", () => window.alert(name));
-                    new mapboxgl.Marker(marker).setLngLat([lng, lat]).addTo(map);
-                }
-            } catch (error) {
-                mapUnavailable(error);
-            }
-        }
-        document.getElementById("map-box").addEventListener("toggle", showMap, {once: true});
-    </script>
 {% endblock %}
