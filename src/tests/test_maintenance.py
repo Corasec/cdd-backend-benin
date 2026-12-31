@@ -210,6 +210,28 @@ class ReopenTasksTests(MaintenanceTestCase):
         self.assertEqual(missing_files(task, False), ["B (restée sur le téléphone)"])
         self.assertEqual(missing_files({}), [])
 
+    def test_optional_files_are_not_missing(self):
+        optional = [
+            "Si d'autres groupes, photo de leurs résultats ici",
+            "Télécharger la liste des membres du CDA si existant",
+            "Liste de présence jour 3 ",
+            "Fiche d’évaluation",
+            "Photo des résultats pour le groupe des minorités ethniques",
+        ]
+        required = ["Liste de présence jour 2", "Signature du PV", "Photo des CC"]
+        task = {"attachments": [file(name, None) for name in optional + required]}
+        self.assertEqual(
+            missing_files(task), [f"{name} (absente)" for name in required]
+        )
+        # added, but still on the phone
+        task = {"attachments": [file(optional[0], "file:///data/a.jpg")]}
+        self.assertEqual(len(missing_files(task)), 1)
+
+    def test_repeated_file_is_not_missing(self):
+        sent, empty = file("Photo", "https://s/a.jpg"), file("Photo", None)
+        self.assertEqual(missing_files({"attachments": [empty, sent]}), [])
+        self.assertEqual(len(missing_files({"attachments": [empty, empty]})), 1)
+
     def test_only_the_tasks_without_file(self):
         t1, t2, t3 = [
             t for t in self.agent_tasks(self.fc) if t["administrative_level_id"] == "13"

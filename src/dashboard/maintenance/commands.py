@@ -12,6 +12,7 @@ from datetime import datetime
 from django.contrib.auth.hashers import make_password
 from django.utils.translation import gettext, gettext_lazy
 
+from attachments.utils import is_optional
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
@@ -167,14 +168,23 @@ class CompleteTasks(AgentsCommand):
 def missing_files(task, absent=True):
     """The files of a completed task that the server never received.
 
-    `absent`: also the files which were never added, sometimes because they are optional.
+    `absent`: also the required files which were never added.
     """
-    missing = []
+    files = []
     for attachment in task.get("attachments") or []:
         file = (attachment or {}).get("attachment")
         uri = file.get("uri") if isinstance(file, dict) else None
-        if uri.startswith("file:") if uri else absent:
-            name = (attachment or {}).get("name") or gettext("pièce")
+        files.append(((attachment or {}).get("name"), uri))
+    # the app 1.0.0 sometimes repeats a file: one empty line does not mean it is absent
+    added = {name for name, uri in files if uri}
+    missing = []
+    for name, uri in dict.fromkeys(files):
+        if uri:
+            is_missing = uri.startswith("file:")
+        else:
+            is_missing = absent and name not in added and not is_optional(name)
+        if is_missing:
+            name = name or gettext("pièce")
             reason = gettext("restée sur le téléphone") if uri else gettext("absente")
             missing.append(f"{name} ({reason})")
     return missing
