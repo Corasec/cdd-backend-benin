@@ -17,7 +17,7 @@
         <div>
             {% if data.available %}
                 <div class="big">{{ data.progress.percentage|floatformat:"-1" }} %</div>
-                <p>{{ data.progress.completed }} tâches terminées sur {{ data.progress.total }}</p>
+                <p>{{ data.progress.completed }} tâches terminées sur {{ data.progress.total }}{% if data.progress.is_done %} <span class="label good">✓ Terminé</span>{% endif %}</p>
                 {% include "common/meter.html" with percentage=data.progress.percentage %}
             {% else %}
                 <p>Les données de cet agent n'ont pas pu être lues.</p>

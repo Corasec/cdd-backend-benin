@@ -25,6 +25,7 @@
                     <td class="full">{% if agent.progress is None %}Données non lues{% else %}{% include "common/progress_cell.html" with progress=agent.progress %}{% endif %}</td>
                     <td class="text-nowrap">{{ agent.last_day|ago }}{% if agent.last_day %}<small>{{ agent.last_day|date:"d/m/Y" }}</small>{% endif %}</td>
                     <td class="check">
+                        {% if agent.progress.is_done %}<span class="label good">✓ Terminé</span>{% endif %}
                         {% if agent.inactive_months %}<span class="label {% if agent.inactive_months >= 6 %}bad{% endif %}">{% if agent.last_day %}Inactif {{ agent.inactive_months }} mois{% else %}Jamais actif{% endif %}</span>{% endif %}
                         {% if agent.not_sent %}<span class="label bad">{{ agent.not_sent }} pièce{{ agent.not_sent|pluralize }} non envoyée{{ agent.not_sent|pluralize }}</span>{% endif %}
                         {% if not agent.active %}<span class="label">Compte désactivé</span>{% endif %}

@@ -71,6 +71,10 @@ class Progress(NamedTuple):
         return self.total - self.completed
 
     @property
+    def is_done(self):
+        return self.total > 0 and self.completed == self.total
+
+    @property
     def percentage(self):
         return round(self.completed * 100 / self.total, 2) if self.total else 0
 
