@@ -33,6 +33,7 @@ FIELDS = {
     "activities": gettext_lazy("Étapes supprimées avec"),
     "tasks": gettext_lazy("Tâches supprimées avec"),
     "summary": gettext_lazy("Choix"),
+    "taken": gettext_lazy("Repris de la version cachée"),
     PASSWORD: gettext_lazy("Mot de passe"),
 }
 ACCESS = {

@@ -1,13 +1,23 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
+from authentication.permissions import AdminPermissionRequiredMixin
+from dashboard import statistics
+from dashboard.agents import AgentError
 from dashboard.checks.checks import Checks
 from dashboard.excel import excel_response
 from dashboard.facilitators.listing import EXPORT_COLUMNS, export_row
 from dashboard.filters import LevelFilterForm
+from dashboard.history.record import save
 from dashboard.mixins import AJAXRequestMixin, PageMixin
+from dashboard.models import Change
+from fieldwork import versions
+from fieldwork.models import AgentTask, OtherVersion
 
 # {key: (title, explanation)}, in the order of the page; the key is an attribute of Checks
 LISTS = {
@@ -37,6 +47,14 @@ LISTS = {
         gettext_lazy(
             "Ces photos et documents n'ont jamais été envoyés : ils sont perdus si "
             "le téléphone est perdu ou l'application désinstallée."
+        ),
+    ),
+    "hidden": (
+        gettext_lazy("Versions cachées"),
+        gettext_lazy(
+            "Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. "
+            "L'autre contient quelque chose de plus. La liste date de la dernière "
+            "copie dans MySQL (Entretien)."
         ),
     ),
 }
@@ -87,7 +105,7 @@ class ChecksResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateVi
 
 
 class ChecksExportView(LoginRequiredMixin, generic.View):
-    """The four lists, one by sheet, with the filters of the page."""
+    """The lists, one by sheet, with the filters of the page."""
 
     def get(self, request):
         checks = get_checks(request.GET)
@@ -123,12 +141,105 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
             ),
             "inactive": (EXPORT_COLUMNS, map(export_row, checks.inactive)),
             "not_sent": (EXPORT_COLUMNS, map(export_row, checks.not_sent)),
+            "hidden": (
+                [
+                    *agent,
+                    gettext("Localité"),
+                    gettext("Tâche"),
+                    gettext("Pièces"),
+                    gettext("Réponses"),
+                    gettext("Terminée"),
+                ],
+                [
+                    [
+                        *agent_cells(row.agent),
+                        row.level.name,
+                        row.task.task.name,
+                        ", ".join(row.files),
+                        row.answers,
+                        gettext("Oui") if row.completed else gettext("Non"),
+                    ]
+                    for row in checks.hidden
+                ],
+            ),
         }
         return excel_response(
             gettext("a-verifier"),
             [(LISTS[key][0], *rows[key]) for key in LISTS],
             checks.unavailable,
         )
+
+
+class VersionsMixin(AdminPermissionRequiredMixin):
+    """One task of an agent, and its hidden versions."""
+
+    def get_task(self):
+        tasks = AgentTask.objects.select_related("agent", "task", "version")
+        task = get_object_or_404(tasks, pk=self.kwargs["pk"], removed=False)
+        level = statistics.get_levels().get(task.level_id)
+        task.level_name = level.name if level else task.level_id
+        return task
+
+    def record(self, task, value):
+        name = f"{task.task.name}, {task.level_name}, {task.agent.username}"
+        values = [["taken", None, value]]
+        save(self.request.user, Change.UPDATE, "task", task.pk, name, values)
+
+
+class VersionsView(PageMixin, VersionsMixin, generic.TemplateView):
+    """The two versions side by side; the choice is only written in MySQL."""
+
+    template_name = "checks/versions.html"
+    title = gettext_lazy("Versions cachées")
+    active_level1 = "checks"
+
+    @property
+    def breadcrumb(self):
+        return [
+            {"url": reverse("dashboard:checks:list"), "title": gettext("À vérifier")},
+            {"url": "", "title": self.title},
+        ]
+
+    def get_context_data(self, **kwargs):
+        task = self.get_task()
+        return super().get_context_data(
+            task=task,
+            questions=versions.get_questions(task),
+            decided=task.other_versions.filter(status=OtherVersion.REVIEWED).exists(),
+            **kwargs,
+        )
+
+    def post(self, request, pk):
+        task = self.get_task()
+        if request.POST.get("rev") != task.couch_rev:
+            messages.error(
+                request,
+                gettext("La tâche a changé entre-temps. Vérifiez à nouveau."),
+                extra_tags="danger",
+            )
+            return redirect("dashboard:checks:versions", pk)
+        try:
+            taken = versions.decide(task, request.POST)
+        except AgentError as error:
+            messages.error(request, str(error), extra_tags="danger")
+            return redirect("dashboard:checks:versions", pk)
+        names = [q.name or gettext("tâche terminée") for q in taken]
+        self.record(task, ", ".join(names) or gettext("rien"))
+        messages.success(request, gettext("Votre choix est enregistré."))
+        return redirect(f"{reverse('dashboard:checks:list')}?list=hidden")
+
+
+class VersionsCancelView(VersionsMixin, generic.View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        task = self.get_task()
+        try:
+            versions.cancel(task)
+            self.record(task, gettext("choix annulé"))
+        except AgentError as error:
+            messages.error(request, str(error), extra_tags="danger")
+        return redirect("dashboard:checks:versions", pk)
 
 
 def place_cells(place):

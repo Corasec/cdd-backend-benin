@@ -5,6 +5,7 @@ only treats what has changed. What disappears from CouchDB is marked, never dele
 """
 
 from collections import Counter
+from copy import deepcopy
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
@@ -144,6 +145,65 @@ def get_work(doc):
     return work
 
 
+def apply_choices(doc, choices, contents):
+    """The document with what a person took from the hidden versions.
+
+    `contents`: {id: content of a version}. The phone has the last word: a choice is
+    ignored if the agent has changed the same thing since.
+    """
+    doc = {**doc, "form_response": deepcopy(doc.get("form_response") or [])}
+    doc["attachments"] = list(doc.get("attachments") or [])
+    for choice in choices:
+        other = contents.get(choice["version"])
+        if other is not None:
+            APPLY[choice["kind"]](doc, other, choice)
+    return doc
+
+
+def _apply_answer(doc, other, choice):
+    number, field = choice["key"].split("/", 1)
+    number, pages = int(number), doc["form_response"]
+    while len(pages) <= number:
+        pages.append({})
+    if not isinstance(pages[number], dict):
+        pages[number] = {}
+    if pages[number].get(field) == choice["instead"]:
+        pages[number][field] = other["form_response"][number][field]
+
+
+def _apply_file(doc, other, choice):
+    taken = next(
+        attachment
+        for position, attachment in get_attachments(other)
+        if read_file(position, attachment).path == choice["path"]
+    )
+    same_name = [
+        (position, read_file(position, attachment).status)
+        for position, attachment in get_attachments(doc)
+        if get_name(attachment) == choice["key"]
+    ]
+    if any(status == AgentFile.RECEIVED for _, status in same_name):
+        return
+    if same_name:
+        doc["attachments"][same_name[0][0]] = taken
+    else:
+        doc["attachments"].append(taken)
+
+
+def _apply_completed(doc, other, choice):
+    date = get_date(doc.get("last_updated"))
+    if (date and date.timestamp()) == choice["instead"]:
+        doc["completed"] = True
+        doc["completed_date"] = other.get("completed_date")
+
+
+APPLY = {
+    "answer": _apply_answer,
+    "file": _apply_file,
+    "completed": _apply_completed,
+}
+
+
 class Forms:
     """The known versions of the forms, completed with the ones found in documents."""
 
@@ -264,23 +324,31 @@ class AgentCopy:
                 self.new.append(task)
             elif task.couch_rev != doc["_rev"] or task.removed:
                 self.changed.append(task)
+            shown = self.get_shown(task, doc)
             if task.couch_rev != doc["_rev"] or task.removed:
-                self.fill(task, doc)
-            self.plan_conflicts(task, doc)
+                self.fill(task, doc, shown)
+            self.plan_conflicts(task, shown)
         for key, task in self.known.items():
             if key not in seen and not task.removed:
                 task.removed = True
                 self.removed.append(task)
 
-    def fill(self, task, doc):
+    def get_shown(self, task, doc):
+        if not task.choices:
+            return doc
+        versions = self.other_versions.get(task.pk, {}).values()
+        return apply_choices(doc, task.choices, {v.pk: v.content for v in versions})
+
+    def fill(self, task, doc, shown):
+        """`shown`: the document with the choices made between its versions."""
         task.version = self.forms.get(doc)
-        task.answers = doc.get("form_response") or []
-        task.completed = bool(doc.get("completed"))
-        task.completed_at = get_date(doc.get("completed_date"))
+        task.answers = shown.get("form_response") or []
+        task.completed = bool(shown.get("completed"))
+        task.completed_at = get_date(shown.get("completed_date"))
         task.changed_at = get_date(doc.get("last_updated"))
         task.removed = False
         task.couch_id, task.couch_rev = doc["_id"], doc["_rev"]
-        for position, attachment in get_attachments(doc):
+        for position, attachment in get_attachments(shown):
             file = read_file(position, attachment)
             file.agent_task = task
             self.files.append(file)

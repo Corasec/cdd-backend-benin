@@ -149,6 +149,8 @@ class AgentTask(models.Model):
     completed_at = models.DateTimeField(null=True)
     # written by the phone, with its own clock
     changed_at = models.DateTimeField(null=True)
+    # what a person took from the hidden versions, see fieldwork.versions
+    choices = models.JSONField(default=list)
     # no longer in the database of the agent: kept here, never deleted
     removed = models.BooleanField(default=False)
     couch_id = models.CharField(max_length=64, blank=True)
