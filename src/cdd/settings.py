@@ -178,13 +178,10 @@ DATE_INPUT_FORMATS = [
 
 STATIC_URL = "static/"
 
+# filled by collectstatic: our own files are in dashboard/static
 STATIC_ROOT = BASE_DIR / "static/"
 
-STATICFILES_DIRS = [
-    # BASE_DIR / "static",
-    BASE_DIR
-    / "dashboard/static",
-]
+STATICFILES_DIRS = [BASE_DIR / "dashboard/static"]
 
 MAX_UPLOAD_SIZE = 100 * 1024 * 1024  # 100MB
 

@@ -37,6 +37,8 @@ media/
 **/ENV/
 
 # Fichiers générés
+# collectstatic les recrée à chaque démarrage
+static/
 **/__pycache__
 **/*.py[cod]
 **/.pytest_cache

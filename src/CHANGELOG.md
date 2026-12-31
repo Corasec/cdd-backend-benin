@@ -15,6 +15,8 @@ List of features add to the project
 - « Monter » et « Descendre » n'agissent que dans la même phase ou la même étape.
 - Nouvelle page « Évolution par zone » : avancement du département au village, tâches de chaque localité et agent affecté ; localités sans agent ou avec plusieurs agents signalées.
 - Code, gabarits et scripts inutilisés retirés ; une page de création de tâche déjà hors service aussi.
+- Icône du site : dessin lisible dans un onglet, présente aussi pour les photos, les PDF et les pages d'erreur.
+- Fichiers statiques entièrement renouvelés à chaque démarrage, et retirés du dépôt et de l'image.
 
 ## v1.3.0 - 2026-12-29
 

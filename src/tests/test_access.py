@@ -1,5 +1,6 @@
 import re
 
+from django.contrib.staticfiles import finders
 from django.test import Client
 from django.urls import get_resolver, reverse
 from django.urls.resolvers import URLResolver
@@ -208,3 +209,18 @@ class EveryPageTests(ProjectTestCase):
                 self.assertEqual(response.status_code, expected)
                 opened += 1
         self.assertGreater(opened, 35)
+
+
+class IconTests(ProjectTestCase):
+    def test_icon_without_a_page(self):
+        response = self.client.get("/favicon.ico")
+        self.assertRedirects(
+            response, "/static/images/icon.ico", fetch_redirect_response=False
+        )
+        self.assertTrue(finders.find("images/icon.ico"))
+
+    def test_icon_of_the_pages(self):
+        for url in ("/fr/", "/fr/inconnu/"):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertIn('href="/static/images/icon.ico"', html)
