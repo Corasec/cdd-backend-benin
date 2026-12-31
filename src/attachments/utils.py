@@ -4,6 +4,14 @@ from urllib.parse import unquote, urlsplit
 
 PROOF_OF_WORK_DIRECTORY = "proof_of_work/"
 
+OPTIONAL_FILES = {
+    "télécharger la liste des membres du cda si existant",
+    "liste de présence jour 3",
+    # the app 1.0.0 can hide it: it uses the wrong numbers of this task as positions
+    "fiche d'évaluation",
+    "photo des résultats pour le groupe des minorités ethniques",
+}
+
 
 def get_proof_of_work_key(url):
     """Return the storage key of a proof of work from its saved url, or None."""
@@ -13,6 +21,16 @@ def get_proof_of_work_key(url):
     if not separator or not name or ".." in name.split("/"):
         return None
     return PROOF_OF_WORK_DIRECTORY + name
+
+
+def is_optional(name):
+    """Whether an agent may complete a task without this file.
+
+    The process does not say it: every file is required, except the ones asked with a
+    condition ("Si...") and these ones.
+    """
+    name = " ".join(str(name or "").replace("’", "'").casefold().split())
+    return name.startswith("si ") or name in OPTIONAL_FILES
 
 
 def get_available_key(storage, file_name):
