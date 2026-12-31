@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
@@ -368,8 +370,17 @@ def import_template(request):
 @require_POST
 def import_agent(request):
     """Save one agent of the preview: the page calls it for each of them."""
+    password = request.POST.get("password", "")
+    if password:
+        try:
+            validate_password(password)
+        except ValidationError as error:
+            # the same for every agent: the page stops there
+            return JsonResponse(
+                {"error": " ".join(error.messages), "stop": True}, status=400
+            )
     try:
-        return JsonResponse(imports.save(request.POST.get("token", "")))
+        return JsonResponse(imports.save(request.POST.get("token", ""), password))
     except AgentError as error:
         return JsonResponse({"error": str(error)}, status=400)
 

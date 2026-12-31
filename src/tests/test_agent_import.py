@@ -43,9 +43,9 @@ class ImportTests(AgentPagesTestCase):
     def plan(self, rows, **kwargs):
         return {e["name"]: e for e in self.preview(rows, **kwargs).context["plan"]}
 
-    def save(self, entry):
+    def save(self, entry, **data):
         url = reverse("dashboard:facilitators:import_agent")
-        return self.client.post(url, {"token": entry["token"]})
+        return self.client.post(url, {"token": entry["token"], **data})
 
     def test_preview_writes_nothing(self):
         before = {name: len(db) for name, db in self.couch.items()}
@@ -78,6 +78,23 @@ class ImportTests(AgentPagesTestCase):
         # the same preview sent twice does not create a second account
         self.assertEqual(self.save(entry).status_code, 400)
         self.assertEqual(Facilitator.objects.count(), 5)
+
+    def test_same_password_for_every_account(self):
+        plan = self.plan([[*GAH, "SABI Orou", "M", ""], [*TASSO, "DOSSA Eve", "F", ""]])
+        response = self.save(plan["SABI Orou"], password="123")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["stop"])
+        self.assertEqual(Facilitator.objects.count(), 4)
+        for entry in plan.values():
+            result = self.save(entry, password="Zk4-tulipe").json()
+            agent = Facilitator.objects.get(username=result["username"])
+            self.assertTrue(check_password("Zk4-tulipe", agent.password))
+            self.assertNotIn("Zk4", agent.password)
+        # an existing agent keeps its own password
+        before = Facilitator.objects.get(username="SABI_Orou").password
+        entry = self.plan([[*PARTAGO, "SABI Orou", "M", ""]])["SABI Orou"]
+        self.save(entry, password="Autre-9-mot")
+        self.assertEqual(Facilitator.objects.get(username="SABI_Orou").password, before)
 
     def test_same_name_in_another_commune_is_not_taken(self):
         for id, name, type_, parent in [

@@ -308,8 +308,12 @@ def make_password():
     return word + "".join(secrets.choice(digits) for _ in range(4))
 
 
-def save(token):
-    """Save one agent of the preview. Returns what the page shows."""
+def save(token, password=""):
+    """Save one agent of the preview. Returns what the page shows.
+
+    `password`: the one chosen for every new account, or a different one for each
+    account when it is empty. It is never saved in clear.
+    """
     try:
         data = signing.loads(token, salt=SALT, max_age=PREVIEW_VALIDITY)
     except signing.BadSignature as error:
@@ -339,7 +343,7 @@ def save(token):
 
     if Facilitator.objects.filter(username=data["username"]).exists():
         raise AgentError(f"L'identifiant {data['username']} est déjà utilisé.")
-    password = make_password()
+    password = password or make_password()
     create_agent(
         {
             **{key: data[key] for key in ("name", "username", "sex", "phone", "role")},
