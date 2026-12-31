@@ -8,7 +8,7 @@
     <p>{{ task.level_name }}, <a href="{% url 'dashboard:facilitators:detail' task.agent.no_sql_db_name %}">{{ task.agent.fullname|default:task.agent.username }}</a></p>
     {% if questions %}
         <p>{% translate "Pour chaque ligne, choisissez la version à garder. Une réponse est reprise en entier : rien n'est mélangé. En cas de doute, appelez l'agent." %}</p>
-        <p>{% translate "Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent pas. Le site le montrera quand il lira MySQL." %}</p>
+        <p>{% translate "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent." %}</p>
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="rev" value="{{ task.couch_rev }}">

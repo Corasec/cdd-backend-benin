@@ -104,12 +104,12 @@ class ChecksTests(StatisticsTestCase):
 
     def test_incomplete_figures_are_announced(self):
         broken = self.fc.no_sql_db_name
-        read = statistics._read_agent
+        read = statistics._read_agents
 
-        def read_agent(client, name):
-            return statistics.UNAVAILABLE if name == broken else read(client, name)
+        def read_agents(agents):
+            return {k: v for k, v in read(agents).items() if k != broken}
 
-        with mock.patch.object(statistics, "_read_agent", read_agent):
+        with mock.patch.object(statistics, "_read_agents", read_agents):
             self.assertContains(self.get(), "Les données de 1 agent(s)")
             workbook = self.export()
         self.assertEqual(len(workbook.worksheets), 6)

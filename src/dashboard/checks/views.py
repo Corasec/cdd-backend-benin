@@ -53,8 +53,7 @@ LISTS = {
         gettext_lazy("Versions cachées"),
         gettext_lazy(
             "Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. "
-            "L'autre contient quelque chose de plus. La liste date de la dernière "
-            "copie dans MySQL (Entretien)."
+            "L'autre contient quelque chose de plus."
         ),
     ),
 }

@@ -174,8 +174,9 @@ class ProcessPagesTests(ProjectTestCase):
             ],
         )
         self.assertContains(response, "Photo de la séance")
-        del self.design[self.tasks[0].couch_id]
-        self.assertContains(self.client.get(url), "absente de CouchDB")
+        self.client.copy = None
+        self.tasks[0].versions.all().delete()
+        self.assertContains(self.client.get(url), "pas encore copiés")
 
     def test_filters_of_the_tasks(self):
         def names(**params):

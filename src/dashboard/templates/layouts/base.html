@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n custom_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 
 <!DOCTYPE html>
@@ -59,6 +59,7 @@
                 {% block content %}{% endblock %}
                 {% block content-footer %}{% endblock %}
                 {% block modals %}{% endblock %}
+                {% if user.is_authenticated %}{% copy_state %}{% endif %}
             </div>
             <!-- /.container-fluid -->
         </section>

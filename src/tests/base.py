@@ -3,24 +3,41 @@ from unittest import mock
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group, User
 from django.core.cache import caches
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.utils import translation
 
 from authentication.models import Facilitator
 from dashboard import agents
+from fieldwork.models import AgentRecord, AgentTask
+from fieldwork.couchdb import copy_levels
+from fieldwork.sync import copy_all
 from process_manager.models import Activity, FormField, FormType, Phase, Project, Task
 from tests.fakes import FakeCloudantDocument, FakeCouchDB, MemoryStorage
 
 
 def sync_tasks(**filters):
     """What the button of the dashboard does for every agent, with the updates."""
+    copy_levels(write=True)
     for agent in Facilitator.objects.filter(**filters):
         levels = agents.get_agent_doc(agent)["administrative_levels"]
         agents.plan_tasks(agent, levels, update=True).write()
 
 
+class CopyingClient(Client):
+    """Before each page, does what cron does every few minutes."""
+
+    copy = None
+
+    def request(self, **request):
+        if self.copy:
+            self.copy()
+        return super().request(**request)
+
+
 class ProjectTestCase(TestCase):
     """Test case with a small process design and no access to real services."""
+
+    client_class = CopyingClient
 
     def setUp(self):
         self.couch = FakeCouchDB()
@@ -37,7 +54,15 @@ class ProjectTestCase(TestCase):
         caches["statistics"].clear()
         caches["thumbnails"].clear()
         translation.activate("fr")
+        self.client.copy = self.copy_work
         self.addCleanup(translation.deactivate)
+
+    def copy_work(self):
+        """Copy CouchDB to MySQL. The tests change the documents without changing their
+        revision: everything is read again."""
+        AgentTask.objects.update(couch_rev="")
+        AgentRecord.objects.update(couch_sequence="")
+        copy_all()
 
     def create_process(self):
         self.project = Project(name="COSO", description="d")

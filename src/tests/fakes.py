@@ -136,6 +136,23 @@ class FakeDatabase(dict):
 
 
 class FakeCouchDB(dict):
+    def __init__(self):
+        super().__init__()
+        self.r_session = mock.Mock(post=self.dbs_info)
+
+    def dbs_info(self, url, json):
+        """The state of the databases, different after any change of their contents."""
+        assert url.endswith("/_dbs_info"), url
+        rows = [
+            (
+                {"key": name, "info": {"update_seq": repr(self[name])}}
+                if name in self
+                else {"key": name, "error": "not_found"}
+            )
+            for name in json["keys"]
+        ]
+        return mock.Mock(json=lambda: rows)
+
     def __missing__(self, name):
         self[name] = FakeDatabase()
         return self[name]

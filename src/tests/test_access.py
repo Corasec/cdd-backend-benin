@@ -243,6 +243,8 @@ class EveryPageTests(ProjectTestCase):
         version = FormVersion.objects.create(
             task=self.tasks[0], content='{"form": [], "files": []}'
         )
+        self.client.copy()
+        self.client.copy = None
         objects["checks"] = AgentTask.objects.create(
             agent=objects["facilitators"],
             task=self.tasks[0],

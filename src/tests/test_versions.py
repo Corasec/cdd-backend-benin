@@ -3,7 +3,7 @@
 from django.urls import reverse
 
 from dashboard.models import Change
-from fieldwork.couchdb import AgentCopy
+from fieldwork.couchdb import AgentCopy, copy_levels
 from fieldwork.models import AgentFile, AgentRecord, AgentTask, OtherVersion
 from tests.test_fieldwork import SENT, CopyTestCase
 
@@ -15,6 +15,7 @@ class VersionsTests(CopyTestCase):
     def setUp(self):
         super().setUp()
         self.login(admin=True)
+        copy_levels(write=True)
         self.doc = next(
             d for d in self.db.values() if d["type"] == "task" and not d["completed"]
         )

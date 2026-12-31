@@ -46,6 +46,24 @@ même et le journal affiche `ATTENTION` ; le démarrage suivant essaie de nouvea
 `app/data/nginx/nginx.conf` est un modèle : remplacer `<DATABASE_SERVER_IP>` par l'adresse du serveur
 qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un serveur en service.
 
+### Copie du travail des agents dans MySQL
+
+Le site lit MySQL ; l'application mobile 1.0.0 écrit dans CouchDB. Une commande copie ce qui a changé. La lancer une
+première fois après la mise à jour :
+
+```bash
+docker compose exec dango-app python manage.py copy_couchdb
+```
+
+Puis l'ajouter au cron du serveur (`crontab -e`), toutes les 10 minutes, avec le dossier de `docker-compose.yaml` :
+
+```
+*/10 * * * * cd <DOSSIER> && docker compose exec -T dango-app python manage.py copy_couchdb > /dev/null 2>&1
+```
+
+Deux copies ne tournent jamais ensemble. Si la copie s'arrête, les pages du site l'indiquent après une heure. Retirer
+cette ligne quand plus aucun téléphone n'utilise la 1.0.0.
+
 ### Accès à CouchDB
 
 `/couchdb/` ne laisse passer que ce qu'utilise l'application mobile 1.0.0 : la connexion et les bases

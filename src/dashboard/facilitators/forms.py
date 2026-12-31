@@ -45,28 +45,17 @@ class FilterTaskForm(forms.Form):
     task = cascade_field("task")
     status = forms.ChoiceField(label=gettext_lazy("Statut"), choices=TASK_STATUS)
 
-    def __init__(self, *args, agent, docs, **kwargs):
-        """`docs`: the documents of the agent; its tasks are filtered by name."""
+    def __init__(self, *args, agent, tasks, level_ids, **kwargs):
+        """`tasks`: the documents of the agent (fieldwork.documents), chosen by name."""
         super().__init__(*args, **kwargs)
-        by_type = {"facilitator": [], "phase": [], "activity": [], "task": []}
-        for doc in docs:
-            by_type.get(doc["type"], []).append(doc)
-
-        phases = {doc["_id"]: doc for doc in by_type["phase"]}
-        phase_orders = {doc["name"]: doc["order"] for doc in by_type["phase"]}
         # {(name, name of the parent): place in the list}
-        activities = {}
-        for doc in by_type["activity"]:
-            phase = phases.get(doc["phase_id"], {})
-            key = (doc["name"], phase.get("name", ""))
-            activities[key] = (phase.get("order", 0), doc["order"])
-        tasks = {}
-        for doc in by_type["task"]:
-            activity = (doc["activity_name"], doc["phase_name"])
-            place = activities.get(
-                activity, (phase_orders.get(doc["phase_name"], 0), 0)
-            )
-            tasks[doc["name"], doc["activity_name"]] = place + (doc["order"],)
+        phases, activities, names = {}, {}, {}
+        for task in tasks:
+            phase, activity = task["phase_name"], task["activity_name"]
+            place = (task["phase_order"], task["activity_order"], task["order"])
+            phases[phase] = place[:1]
+            activities[activity, phase] = place[:2]
+            names[task["name"], activity] = place
 
         def links(places):
             return [
@@ -77,23 +66,18 @@ class FilterTaskForm(forms.Form):
         set_cascade(
             self,
             {
-                "phase": [
-                    (name, name, "")
-                    for name in sorted(phase_orders, key=phase_orders.get)
-                ],
+                "phase": [(name, name, "") for name in sorted(phases, key=phases.get)],
                 "activity": links(activities),
-                "task": links(tasks),
+                "task": links(names),
             },
             PROCESS_LABELS,
         )
 
         levels = get_levels()
         assigned = {
-            level["id"]: level["name"]
-            for doc in by_type["facilitator"][:1]
-            for level in doc["administrative_levels"]
-            if str(level["id"]) in levels
-            and levels[str(level["id"])].type == LEVEL_OF_ROLE.get(agent.role)
+            id: levels[id].name
+            for id in level_ids
+            if id in levels and levels[id].type == LEVEL_OF_ROLE.get(agent.role)
         }
         self.fields["administrative_level"].choices = [
             ("", get_all_label(agent.role))

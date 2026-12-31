@@ -16,7 +16,7 @@
             <div><dt>{% translate 'Responsable' %}</dt><dd>{{ element.manager_role }}</dd></div>
         </dl>
     </div>
-    {% if missing %}<div class="alert alert-warning">{% translate 'Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être lus.' %}</div>{% endif %}
+    {% if missing %}<div class="alert alert-warning">{% translate 'Le formulaire et les pièces de cette tâche ne sont pas encore copiés dans MySQL.' %}</div>{% endif %}
     <div class="panel-grid">
         <div class="panel w7">
             <h2>{% translate 'Formulaire' %}</h2>

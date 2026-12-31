@@ -363,3 +363,6 @@ b, strong { font-weight: 600; }
 .versions fieldset { margin: 10px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--track); }
 .versions > div { min-width: 0; overflow-wrap: anywhere; }
 .versions img { max-width: 100%; max-height: 12rem; }
+
+/* time of the last copy, at the end of every page */
+.copied { margin: 1.5rem 0 0; color: var(--soft); font-size: .85rem; }

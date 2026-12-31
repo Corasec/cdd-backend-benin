@@ -11,8 +11,8 @@ from django.utils.translation import gettext
 
 from dashboard.agents import AgentError
 from dashboard.utils import structure_the_words
+from fieldwork import sync
 from fieldwork.couchdb import (
-    AgentCopy,
     get_answers,
     get_date,
 )
@@ -199,7 +199,7 @@ def decide(task, answers):
         AgentTask.objects.filter(pk=task.pk).update(
             choices=kept + choices, couch_rev=""
         )
-        AgentCopy(task.agent).write()
+        sync.copy_agent(task.agent)
     return names
 
 
@@ -211,7 +211,7 @@ def cancel(task):
         task.other_versions.filter(status=OtherVersion.REVIEWED).update(
             status=OtherVersion.TO_REVIEW
         )
-        AgentCopy(task.agent).write()
+        sync.copy_agent(task.agent)
 
 
 def check_source(task):

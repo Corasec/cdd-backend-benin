@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:24+0000\n"
+"POT-Creation-Date: 2026-12-31 20:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -338,12 +338,10 @@ msgstr "Versions cachées"
 
 msgid ""
 "Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. L'autre "
-"contient quelque chose de plus. La liste date de la dernière copie dans MySQL "
-"(Entretien)."
+"contient quelque chose de plus."
 msgstr ""
 "Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. L'autre "
-"contient quelque chose de plus. La liste date de la dernière copie dans MySQL "
-"(Entretien)."
+"contient quelque chose de plus."
 
 msgid "À vérifier"
 msgstr "À vérifier"
@@ -1431,6 +1429,9 @@ msgstr "étape(s)"
 msgid "tâche(s)"
 msgstr "tâche(s)"
 
+msgid "Suppression refusée : des agents ont déjà travaillé sur ces tâches."
+msgstr "Suppression refusée : des agents ont déjà travaillé sur ces tâches."
+
 msgid "Ce nom est déjà utilisé."
 msgstr "Ce nom est déjà utilisé."
 
@@ -1582,12 +1583,8 @@ msgstr ""
 "Pour chaque ligne, choisissez la version à garder. Une réponse est reprise en entier :"
 " rien n'est mélangé. En cas de doute, appelez l'agent."
 
-msgid ""
-"Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent "
-"pas. Le site le montrera quand il lira MySQL."
-msgstr ""
-"Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent "
-"pas. Le site le montrera quand il lira MySQL."
+msgid "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent."
+msgstr "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent."
 
 msgid "Tâche terminée"
 msgstr "Tâche terminée"
@@ -1643,6 +1640,31 @@ msgid ""
 msgstr ""
 "Nous suivons ces erreurs automatiquement, mais si le problème persiste, n'hésitez pas "
 "à nous contacter.En attendant, essayez d'actualiser."
+
+msgid ""
+"Le travail des agents n'a pas encore été copié dans MySQL : les chiffres sont "
+"incomplets."
+msgstr ""
+"Le travail des agents n'a pas encore été copié dans MySQL : les chiffres sont "
+"incomplets."
+
+#, python-format
+msgid ""
+"La copie automatique est arrêtée : le travail envoyé par les agents depuis le %(date)s"
+" n'est pas affiché. Prévenez l'administrateur."
+msgstr ""
+"La copie automatique est arrêtée : le travail envoyé par les agents depuis le %(date)s"
+" n'est pas affiché. Prévenez l'administrateur."
+
+#, python-format
+msgid "Travail des agents à jour le %(date)s."
+msgstr "Travail des agents à jour le %(date)s."
+
+#, python-format
+msgid ""
+"Le travail récent de %(n)s agent(s) n'a pas pu être copié. Prévenez l'administrateur."
+msgstr ""
+"Le travail récent de %(n)s agent(s) n'a pas pu être copié. Prévenez l'administrateur."
 
 msgid "Effacer les filtres"
 msgstr "Effacer les filtres"
@@ -2221,12 +2243,9 @@ msgid_plural "%(n)s tâches"
 msgstr[0] "%(n)s tâche"
 msgstr[1] "%(n)s tâches"
 
-msgid ""
-"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
-"lus."
+msgid "Le formulaire et les pièces de cette tâche ne sont pas encore copiés dans MySQL."
 msgstr ""
-"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
-"lus."
+"Le formulaire et les pièces de cette tâche ne sont pas encore copiés dans MySQL."
 
 msgid "Formulaire"
 msgstr "Formulaire"
@@ -2277,10 +2296,6 @@ msgstr "Tâches de %(name)s"
 
 msgid "Agent affecté"
 msgstr "Agent affecté"
-
-#, python-format
-msgid "Tâche %(id)s (absente du modèle)"
-msgstr "Tâche %(id)s (absente du modèle)"
 
 msgid "Non terminée"
 msgstr "Non terminée"

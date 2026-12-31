@@ -6,7 +6,6 @@ only treats what has changed. What disappears from CouchDB is marked, never dele
 
 from collections import Counter
 from copy import deepcopy
-from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.utils import timezone
@@ -25,8 +24,6 @@ from fieldwork.models import (
 from no_sql_client import NoSQLClient
 from process_manager.models import Task
 
-# the phones write their own time, without its zone
-PHONE_ZONE = ZoneInfo("Africa/Porto-Novo")
 WORK_FIELDS = [
     "form_response",
     "attachments",
@@ -48,7 +45,7 @@ TASK_FIELDS = [
 
 def get_date(value):
     date = statistics.parse_date(value)
-    return date and date.replace(tzinfo=PHONE_ZONE)
+    return date and date.replace(tzinfo=statistics.PHONE_ZONE)
 
 
 def get_attachments(doc):
@@ -232,12 +229,26 @@ class Forms:
         self.new = []
 
 
+def read_levels():
+    docs = NoSQLClient().read_all("administrative_levels")
+    return [
+        statistics.Level(
+            str(doc["administrative_id"]),
+            doc.get("name") or "",
+            doc.get("administrative_level") or "",
+            str(doc.get("parent_id") or ""),
+        )
+        for doc in docs
+        if doc.get("type") == "administrative_level" and doc.get("administrative_id")
+    ]
+
+
 def copy_levels(write):
     """The numbers of localities created, and changed."""
-    statistics.forget_agent("levels")
     known = Level.objects.in_bulk()
     new, changed = [], []
-    for item in statistics.get_levels().values():
+    items = read_levels()
+    for item in items:
         level = Level(
             id=item.id, name=item.name, type=item.type, parent_id=item.parent_id
         )
@@ -250,6 +261,13 @@ def copy_levels(write):
         with transaction.atomic():
             Level.objects.bulk_create(new)
             Level.objects.bulk_update(changed, ["name", "type", "parent_id"])
+            if items:
+                # an empty answer is a failure, not the end of all the localities
+                ids = {item.id for item in items}
+                Level.objects.filter(
+                    pk__in=[id for id in known if id not in ids]
+                ).delete()
+        statistics.forget_agent("levels")
     return len(new), len(changed)
 
 
@@ -461,7 +479,7 @@ class AgentCopy:
         AgentFile.objects.bulk_create(self.files, batch_size=500)
 
     def write_profile(self):
-        for field in ("name", "sex", "phone"):
+        for field in ("name", "sex", "phone", "email"):
             setattr(self.record, field, str(self.profile.get(field) or ""))
         self.record.copied_at = timezone.now()
         self.record.save()

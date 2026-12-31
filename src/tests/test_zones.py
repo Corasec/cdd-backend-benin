@@ -133,13 +133,6 @@ class ZoneProgressTests(StatisticsTestCase):
             url = reverse("dashboard:zones:detail", args=[level_id])
             self.assertEqual(self.client.get(url).status_code, 404)
 
-    def test_task_missing_from_the_process(self):
-        self.tasks[0].id = 987
-        self.add_tasks(self.fc, "13", [1], "2025-9-5 8:3:12")
-        self.assertContains(self.get("13"), "Tâche 987 (absente du modèle)")
-
     def test_incomplete_figures_are_announced(self):
-        with mock.patch.object(
-            statistics, "_read_agent", return_value=statistics.UNAVAILABLE
-        ):
+        with mock.patch.object(statistics, "_read_agents", return_value={}):
             self.assertContains(self.get(), "Les données de 3 agent(s)")

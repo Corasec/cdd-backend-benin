@@ -10,8 +10,12 @@ List of features add to the project
 - Photos : miniatures dans la liste des tâches et dernière photo envoyée en haut de la fiche de l'agent. Un clic ouvre
   la photo d'origine, qui n'est pas modifiée.
 - Entretien : « Copier le travail des agents dans MySQL », première étape de la sortie de CouchDB. Copie relançable, dans
-  un seul sens, avec essai ; signale le travail reçu que le site ne montre pas. Le site lit encore CouchDB.
+  un seul sens, avec essai ; signale le travail reçu que le site ne montre pas.
   Nouvelles tables (`fieldwork`), créées au démarrage.
+- Le site lit le travail des agents dans MySQL. **À faire au déploiement** : lancer une fois `copy_couchdb`, puis l'ajouter
+  au cron (voir `docker/README.md`). L'heure de la dernière copie est affichée en bas des pages, avec une alerte après une
+  heure. Un changement fait sur le site est visible tout de suite. L'application 1.0.0 utilise toujours CouchDB.
+- Processus : un élément sur lequel des agents ont déjà travaillé ne peut plus être supprimé.
 - « À vérifier » : liste « Versions cachées » des tâches reçues en deux versions. Une page les compare et garde le choix
   dans MySQL ; le choix s'annule, et un travail plus récent de l'agent passe toujours avant.
 - Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».

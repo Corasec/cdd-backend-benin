@@ -15,10 +15,12 @@ from django.utils.translation import gettext
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard import statistics
+from fieldwork import sync
 from no_sql_client import NoSQLClient
 from process_manager.attachments import merge_attachments
 from process_manager.models import Activity, Task
 
+MAX_DOCUMENTS = 1_000_000  # without a limit, CouchDB returns 25 documents
 logger = logging.getLogger(__name__)
 
 # where each role works
@@ -67,7 +69,7 @@ def find_documents(db, types):
     return db.get_query_result(
         {"type": {"$in": types}},
         raw_result=True,
-        limit=statistics.MAX_DOCUMENTS,
+        limit=MAX_DOCUMENTS,
     )["docs"]
 
 
@@ -276,6 +278,7 @@ def create_agent(data, training_mode=False):
             },
         )
         create_tasks(agent, data["administrative_levels"])
+        sync.refresh_agent(agent)
     except Exception:
         agent.delete(no_sql_db=agent.no_sql_db_name)
         raise
@@ -340,5 +343,5 @@ def update_agent(agent, agent_doc, data):
     if data["password"]:
         agent.password = make_password(data["password"])
     agent.simple_save()
-    statistics.forget_agent(agent.no_sql_db_name)
+    sync.refresh_agent(agent)
     return created

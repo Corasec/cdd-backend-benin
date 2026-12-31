@@ -30,6 +30,7 @@ from dashboard.geo import places
 from dashboard.maintenance import forms
 from dashboard.models import LevelPosition
 from dashboard.transfer import plan_correction, plan_transfer
+from fieldwork import sync
 from fieldwork.couchdb import AgentCopy, copy_forms, copy_levels
 from fieldwork.models import AgentFile
 from no_sql_client import NoSQLClient, pop_failures
@@ -163,7 +164,7 @@ class CompleteTasks(AgentsCommand):
             )
         if write:
             plan.write()
-            statistics.forget_agent(agent.no_sql_db_name)
+            sync.refresh_agent(agent)
         return len(lines), lines
 
 
@@ -252,7 +253,7 @@ class ReopenTasks(AgentsCommand):
                 lines.append(f"{names[level_id]} : « {task['name']} », {files}")
         if write:
             TaskPlan(db, [], changed).write()
-            statistics.forget_agent(agent.no_sql_db_name)
+            sync.refresh_agent(agent)
         return len(lines), lines
 
 
@@ -362,6 +363,7 @@ class RepairForms(Command):
                 lines.append(f"{level} : « {task['name']} », {text}")
         if write:
             TaskPlan(db, [], changed).write()
+            sync.refresh_agent(agent)
         return len(lines), lines
 
     def repair_models(self, write):
@@ -387,6 +389,7 @@ class RepairForms(Command):
             TaskPlan(db, [], changed).write()
             # not save(): it would also write the whole document
             Task.objects.bulk_update(rows, ["form"])
+            sync.refresh_forms()
         return len(lines), lines
 
 
@@ -722,9 +725,7 @@ class CopyWork(Command):
         agent = Facilitator.objects.filter(pk=target).first()
         if agent is None:
             raise AgentError(gettext("Cet agent n'existe plus."))
-        copy = AgentCopy(agent)
-        if write:
-            copy.write()
+        copy = sync.copy_agent(agent) if write else AgentCopy(agent)
         return copy.changes, self.describe(copy)
 
     def describe(self, copy):

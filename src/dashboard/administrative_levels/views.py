@@ -10,7 +10,7 @@ class GetChoicesForNextAdministrativeLevelView(
 ):
     def get(self, request, *args, **kwargs):
         levels = get_levels()
-        children = levels.children(request.GET.get("parent_id"))
+        children = levels.children(request.GET.get("parent_id", ""))
         if (
             children
             and request.GET.get("exclude_lower_level")
