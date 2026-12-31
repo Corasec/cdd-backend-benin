@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:39+0000\n"
+"POT-Creation-Date: 2026-12-31 11:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -224,6 +224,19 @@ msgstr "This agent has already worked: the role can no longer change."
 
 msgid "Email"
 msgstr "Email"
+
+msgid "Mot de passe actuel"
+msgstr "Current password"
+
+msgid "Mon mot de passe"
+msgstr "My password"
+
+msgid ""
+"Votre mot de passe est changé. Les autres appareils connectés à ce compte sont "
+"déconnectés."
+msgstr ""
+"Your password has been changed. The other devices signed in to this account are signed"
+" out."
 
 msgid "Localités sans agent"
 msgstr "Localities without an agent"

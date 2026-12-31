@@ -55,7 +55,8 @@ def record(user, action, obj, before=None, after=None, new_password=False):
         values.append([PASSWORD, None, True])
     if not values and action in (Change.UPDATE, Change.MOVE):
         return
-    save(user, action, KIND_OF_MODEL[type(obj)], obj.pk, get_name(obj), values)
+    # not type(obj): `request.user` is wrapped in another class
+    save(user, action, KIND_OF_MODEL[obj._meta.model], obj.pk, get_name(obj), values)
 
 
 def record_agent(user, action, agent, before=None, new_password=False):
