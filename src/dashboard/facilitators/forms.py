@@ -228,6 +228,17 @@ class UpdateFacilitatorForm(AgentForm):
         return data
 
 
+class ImportAgentsForm(forms.Form):
+    role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE, initial=AGENT_ROLE.FC)
+    file = forms.FileField(label="Fichier Excel (.xlsx)")
+
+    def clean_file(self):
+        file = self.cleaned_data["file"]
+        if file.size > 2 * 1024 * 1024:
+            raise ValidationError("Ce fichier dépasse 2 Mo.")
+        return file
+
+
 class FilterFacilitatorForm(forms.Form):
     departement = forms.ChoiceField()
     commune = forms.ChoiceField()

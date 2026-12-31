@@ -9,27 +9,37 @@ from django.views import generic
 
 from process_manager.models import Phase, Activity
 from authentication.models import Facilitator
+from dashboard.facilitators import imports
 from dashboard.facilitators.forms import (
+    ImportAgentsForm,
     FacilitatorForm,
     FilterTaskForm,
     UpdateFacilitatorForm,
     FilterFacilitatorForm,
 )
 from dashboard import statistics
-from dashboard.agents import AgentError, create_agent, update_agent
+from dashboard.agents import (
+    LEVEL_OF_ROLE,
+    AgentError,
+    create_agent,
+    update_agent,
+)
 from dashboard.activity import bars, get_activities
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from no_sql_client import NoSQLClient
 from authentication.permissions import (
     AdminPermissionRequiredMixin,
+    admin_required,
 )
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from django.core.files.storage import default_storage
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
+from django.views.decorators.http import require_POST
 from botocore.exceptions import BotoCoreError, ClientError
 from attachments.utils import get_proof_of_work_key
 import logging
 import posixpath
+from collections import Counter
 
 logger = logging.getLogger(__name__)
 
@@ -301,6 +311,67 @@ class CreateFacilitatorFormView(
             return self.form_invalid(form)
         messages.success(self.request, f"Agent {agent.username} créé avec ses tâches.")
         return super().form_valid(form)
+
+
+class ImportAgentsView(
+    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
+):
+    """The file, then the preview of what would be created. Writes nothing."""
+
+    template_name = "facilitators/import.html"
+    title = "Importer des agents"
+    active_level1 = "facilitators"
+    form_class = ImportAgentsForm
+    breadcrumb = [
+        {
+            "url": reverse_lazy("dashboard:facilitators:list"),
+            "title": gettext_lazy("Facilitators"),
+        },
+        {"url": "", "title": title},
+    ]
+
+    def form_valid(self, form):
+        role = form.cleaned_data["role"]
+        try:
+            rows = imports.read_rows(form.cleaned_data["file"], role)
+        except imports.FileError as error:
+            form.add_error("file", str(error))
+            return self.form_invalid(form)
+        plan = imports.read_plan(rows, role)
+        return self.render_to_response(
+            self.get_context_data(
+                form=form,
+                plan=plan,
+                role=role,
+                counts=Counter(entry["status"] for entry in plan),
+                to_save=sum(1 for entry in plan if "token" in entry),
+            )
+        )
+
+
+@admin_required
+def import_template(request):
+    """The Excel file to fill in, with the columns needed by the role."""
+    role = request.GET.get("role")
+    if role not in LEVEL_OF_ROLE:
+        raise Http404
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument"
+        ".spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = f'attachment; filename="agents-{role}.xlsx"'
+    imports.template(role).save(response)
+    return response
+
+
+@admin_required
+@require_POST
+def import_agent(request):
+    """Save one agent of the preview: the page calls it for each of them."""
+    try:
+        return JsonResponse(imports.save(request.POST.get("token", "")))
+    except AgentError as error:
+        return JsonResponse({"error": str(error)}, status=400)
 
 
 class UpdateFacilitatorView(

@@ -70,6 +70,19 @@ class RestrictedActionsTests(ProjectTestCase):
                 obj.refresh_from_db()
         self.assertEqual(self.phase.order, 1)
 
+    def test_every_writing_page_is_for_administrators(self):
+        self.create_facilitator()
+        self.login()
+        words = re.compile("create|update|delete|import|move", re.I)
+        routes = [r for r in dashboard_routes() if words.search(r[0].split(":")[-1])]
+        self.assertGreater(len(routes), 20)
+        for name, kwargs in routes:
+            for method in ("get", "post"):
+                with self.subTest(name=name, method=method):
+                    url = reverse(name, kwargs=kwargs)
+                    response = getattr(self.client, method)(url)
+                    self.assertEqual(response.status_code, 404)
+
     def test_non_admin_can_read_details(self):
         self.login()
         for name, obj in [
@@ -195,7 +208,7 @@ class EveryPageTests(ProjectTestCase):
             _, app, page = name.split(":") if name.count(":") == 2 else (0, "", name)
             if "logout" in name or "Move" in page:
                 continue
-            if page in ("serve_minio_file", "delete_form_field"):
+            if page in ("serve_minio_file", "delete_form_field", "import_agent"):
                 continue
             for key, value in kwargs.items():
                 obj = parents.get(page, objects.get(app))
@@ -203,6 +216,8 @@ class EveryPageTests(ProjectTestCase):
             query = {}
             if page == "get_tasks_diagnostics_view":
                 query = {"type": "phase", "sql_id": self.phase.pk}
+            elif page == "import_template":
+                query = {"role": "FC"}
             with self.subTest(name=name):
                 response = self.client.get(reverse(name, kwargs=kwargs), query, **AJAX)
                 expected = 302 if page == "login" else 200
