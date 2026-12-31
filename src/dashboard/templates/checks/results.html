@@ -34,7 +34,8 @@
                             <td>
                                 {% for share in place.shares %}
                                     <div><a href="{% url 'dashboard:facilitators:detail' share.agent.no_sql_db_name %}">{{ share.agent.fullname|default:share.agent.username }}</a> ({{ share.agent.role }})
-                                        <small>{% blocktranslate with done=share.progress.completed total=share.progress.total %}{{ done }} tâches terminées sur {{ total }}{% endblocktranslate %}, {% translate 'dernier travail :' %} {{ share.last_work|date:"d/m/Y"|default:"-" }}</small></div>
+                                        <small>{% blocktranslate with done=share.progress.completed total=share.progress.total %}{{ done }} tâches terminées sur {{ total }}{% endblocktranslate %}, {% translate 'dernier travail :' %} {{ share.last_work|date:"d/m/Y"|default:"-" }}</small>
+                                        {% if share.namesake %}<span class="label bad">{% blocktranslate with name=share.namesake %}Homonyme probable : {{ name }}{% endblocktranslate %}</span>{% elif can_write %}<small><a href="{% url 'dashboard:maintenance:start' 'transferer-localite' %}?source={{ share.agent.pk }}&amp;level={{ place.level.id }}">{% translate 'Transférer' %}</a></small>{% endif %}</div>
                                 {% endfor %}
                             </td>
                         {% endif %}

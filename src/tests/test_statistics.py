@@ -448,7 +448,9 @@ class AgentPagesTests(StatisticsTestCase):
         self.assertEqual(
             context["activity"].last_work, datetime(2025, 10, 12, 18, 30, 2)
         )
-        self.assertEqual(context["levels"], [("TASSO", (1, 3)), ("GAH", (3, 3))])
+        self.assertEqual(
+            context["levels"], [("TASSO", (1, 3), "14"), ("GAH", (3, 3), "13")]
+        )
         self.assertEqual(context["zones"], ["NIKKI (BORGOU)"])
         self.assertContains(response, "Octobre 2025")
         # the bars need a dot, whatever the language of the page

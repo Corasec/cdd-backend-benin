@@ -21,8 +21,9 @@ LISTS = {
     "shared": (
         gettext_lazy("Localités avec plusieurs agents"),
         gettext_lazy(
-            "Leurs tâches sont comptées une fois par agent. Gardez l'agent qui y "
-            "travaille et retirez la localité à l'autre."
+            "Leurs tâches sont comptées une fois par agent. Vérifiez d'abord qu'il ne "
+            "s'agit pas d'une localité du même nom, puis transférez la localité à "
+            "l'agent qui la garde."
         ),
     ),
     "inactive": (
@@ -100,6 +101,7 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
             gettext("Tâches terminées"),
             gettext("Tâches"),
             gettext("Dernier travail"),
+            gettext("Homonyme probable"),
         ]
         agent = [gettext("Agent"), gettext("Identifiant"), gettext("Rôle")]
         rows = {
@@ -113,6 +115,7 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
                         share.progress.completed,
                         share.progress.total,
                         share.last_work and share.last_work.date(),
+                        share.namesake,
                     ]
                     for p in checks.shared
                     for share in p.shares

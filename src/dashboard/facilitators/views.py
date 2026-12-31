@@ -233,12 +233,16 @@ class FacilitatorDetailView(
         )
 
     def get_progress_by_level(self, data):
-        """[(name, Progress)] of the localities with tasks, the least advanced first."""
+        """[(name, Progress, id)] of the localities with tasks, the least advanced first."""
         tasks = defaultdict(list)
         for task in data.tasks:
             tasks[task.level_id].append(task)
         result = [
-            (level.get("name"), statistics.Progress.of(tasks[str(level.get("id"))]))
+            (
+                level.get("name"),
+                statistics.Progress.of(tasks[str(level.get("id"))]),
+                str(level.get("id")),
+            )
             for level in self.doc["administrative_levels"]
             if str(level.get("id")) in tasks
         ]

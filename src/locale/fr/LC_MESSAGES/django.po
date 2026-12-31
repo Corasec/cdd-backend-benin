@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:18+0000\n"
+"POT-Creation-Date: 2026-12-31 11:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -238,11 +238,11 @@ msgid "Localités avec plusieurs agents"
 msgstr "Localités avec plusieurs agents"
 
 msgid ""
-"Leurs tâches sont comptées une fois par agent. Gardez l'agent qui y travaille et "
-"retirez la localité à l'autre."
+"Leurs tâches sont comptées une fois par agent. Vérifiez d'abord qu'il ne s'agit pas "
+"d'une localité du même nom, puis transférez la localité à l'agent qui la garde."
 msgstr ""
-"Leurs tâches sont comptées une fois par agent. Gardez l'agent qui y travaille et "
-"retirez la localité à l'autre."
+"Leurs tâches sont comptées une fois par agent. Vérifiez d'abord qu'il ne s'agit pas "
+"d'une localité du même nom, puis transférez la localité à l'agent qui la garde."
 
 msgid "Agents sans activité"
 msgstr "Agents sans activité"
@@ -277,6 +277,9 @@ msgstr "Tâches"
 
 msgid "Dernier travail"
 msgstr "Dernier travail"
+
+msgid "Homonyme probable"
+msgstr "Homonyme probable"
 
 msgid "Agent"
 msgstr "Agent"
@@ -989,6 +992,31 @@ msgstr "localité(s) sans position"
 msgid "trouvée, à enregistrer avec « Remplir les positions »"
 msgstr "trouvée, à enregistrer avec « Remplir les positions »"
 
+msgid "Transférer une localité"
+msgstr "Transférer une localité"
+
+msgid ""
+"Donne une localité d'un agent à un autre avec le travail déjà fait : réponses, pièces "
+"envoyées, tâches terminées et dates. Si le nouvel agent a déjà la localité, les tâches"
+" qu'il a commencées ne changent pas. Rien n'est effacé chez l'ancien agent."
+msgstr ""
+"Donne une localité d'un agent à un autre avec le travail déjà fait : réponses, pièces "
+"envoyées, tâches terminées et dates. Si le nouvel agent a déjà la localité, les tâches"
+" qu'il a commencées ne changent pas. Rien n'est effacé chez l'ancien agent."
+
+msgid "Transférer la localité"
+msgstr "Transférer la localité"
+
+msgid ""
+"Le travail que l'ancien agent n'a pas encore synchronisé ne sera pas repris, et il ne "
+"pourra plus envoyer de pièces pour cette localité. Appelez-le avant."
+msgstr ""
+"Le travail que l'ancien agent n'a pas encore synchronisé ne sera pas repris, et il ne "
+"pourra plus envoyer de pièces pour cette localité. Appelez-le avant."
+
+msgid "De {source} à {target}"
+msgstr "De {source} à {target}"
+
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Vide : tous les agents, sauf les comptes de test et de formation."
 
@@ -1030,6 +1058,38 @@ msgstr "Corriger aussi les tâches déjà terminées"
 
 msgid "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
 msgstr "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
+
+msgid "Agent actuel"
+msgstr "Agent actuel"
+
+msgid "Nouvel agent"
+msgstr "Nouvel agent"
+
+msgid "Il doit avoir le même rôle et un compte actif."
+msgstr "Il doit avoir le même rôle et un compte actif."
+
+msgid "Continuer sans les pièces non envoyées"
+msgstr "Continuer sans les pièces non envoyées"
+
+msgid ""
+"Seulement si l'ancien agent ne peut plus les envoyer, par exemple si son téléphone est"
+" perdu."
+msgstr ""
+"Seulement si l'ancien agent ne peut plus les envoyer, par exemple si son téléphone est"
+" perdu."
+
+msgid "Cette localité n'est pas confiée à cet agent."
+msgstr "Cette localité n'est pas confiée à cet agent."
+
+msgid "Choisissez un autre agent, avec le même rôle."
+msgstr "Choisissez un autre agent, avec le même rôle."
+
+msgid ""
+"Pas de transfert entre un agent et un compte de test : le travail sortirait des "
+"statistiques, ou y entrerait."
+msgstr ""
+"Pas de transfert entre un agent et un compte de test : le travail sortirait des "
+"statistiques, ou y entrerait."
 
 msgid "Même rôle et mêmes localités que"
 msgstr "Même rôle et mêmes localités que"
@@ -1196,6 +1256,13 @@ msgstr "%(done)s tâches terminées sur %(total)s"
 
 msgid "dernier travail :"
 msgstr "dernier travail :"
+
+#, python-format
+msgid "Homonyme probable : %(name)s"
+msgstr "Homonyme probable : %(name)s"
+
+msgid "Transférer"
+msgstr "Transférer"
 
 msgid "BAD REQUEST"
 msgstr "MAUVAISE DEMANDE"
@@ -1861,6 +1928,41 @@ msgstr "il y a {value} mois"
 
 msgid "il y a {value} ans"
 msgstr "il y a {value} ans"
+
+msgid "Cette localité n'est plus confiée à cet agent."
+msgstr "Cette localité n'est plus confiée à cet agent."
+
+msgid ""
+"{n} pièce(s) jamais envoyée(s) par {agent} dans cette localité. Demandez-lui de les "
+"envoyer, ou refaites un essai avec « Continuer sans les pièces non envoyées »."
+msgstr ""
+"{n} pièce(s) jamais envoyée(s) par {agent} dans cette localité. Demandez-lui de les "
+"envoyer, ou refaites un essai avec « Continuer sans les pièces non envoyées »."
+
+msgid "{agent} n'aura plus aucune localité."
+msgstr "{agent} n'aura plus aucune localité."
+
+msgid ""
+"{agent} semble avoir reçu {level} par erreur, à la place de {namesake} : ce n'est pas "
+"le même travail. Corrigez d'abord cette attribution."
+msgstr ""
+"{agent} semble avoir reçu {level} par erreur, à la place de {namesake} : ce n'est pas "
+"le même travail. Corrigez d'abord cette attribution."
+
+msgid "Dernier travail reçu de {agent} dans cette localité : {day}"
+msgstr "Dernier travail reçu de {agent} dans cette localité : {day}"
+
+msgid "{n} tâche(s) reprise(s), dont {done} terminée(s)"
+msgstr "{n} tâche(s) reprise(s), dont {done} terminée(s)"
+
+msgid "Déjà commencée par {agent}, gardée telle quelle : {task}"
+msgstr "Déjà commencée par {agent}, gardée telle quelle : {task}"
+
+msgid "Absente du processus, non reprise : {task}"
+msgstr "Absente du processus, non reprise : {task}"
+
+msgid "{n} pièce(s) non envoyée(s), à refaire : {task}"
+msgstr "{n} pièce(s) non envoyée(s), à refaire : {task}"
 
 msgid "sans agent"
 msgstr "sans agent"

@@ -6,7 +6,7 @@ from typing import NamedTuple, Optional
 
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
-from dashboard.coverage import ROLE_IN_CHARGE, get_agents_in_charge
+from dashboard.coverage import ROLE_IN_CHARGE, find_namesake, get_agents_in_charge
 from dashboard.facilitators import listing
 
 
@@ -16,6 +16,7 @@ class Share(NamedTuple):
     agent: object
     progress: statistics.Progress
     last_work: Optional[object]
+    namesake: Optional[str]  # probably given by mistake instead of this one
 
 
 class Place(NamedTuple):
@@ -83,4 +84,11 @@ class Checks:
     def get_share(self, agent, level):
         tasks = self.tasks[agent.no_sql_db_name, level.id]
         dates = [t.last_updated for t in tasks if t.last_updated]
-        return Share(agent, statistics.Progress.of(tasks), max(dates, default=None))
+        ids = self.data[agent.no_sql_db_name].level_ids
+        namesake = find_namesake(level, ids, self.levels)
+        return Share(
+            agent,
+            statistics.Progress.of(tasks),
+            max(dates, default=None),
+            self.levels.full_name(namesake) if namesake else None,
+        )
