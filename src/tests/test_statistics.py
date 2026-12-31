@@ -261,6 +261,7 @@ class DiagnosticsTests(StatisticsTestCase):
                     ("inactive3", context["inactive"]["three"]),
                     ("inactive6", context["inactive"]["six"]),
                     ("low", context["low"]),
+                    ("done", context["finished"]),
                 ]:
                     with self.subTest(params=params, state=state):
                         url = context["links"][state]
@@ -271,7 +272,7 @@ class DiagnosticsTests(StatisticsTestCase):
                             **AJAX,
                         )
                         self.assertEqual(page.context["page"].paginator.count, number)
-            self.assertEqual(self.ask().context["inactive"], {"three": 2, "six": 0})
+            self.assertEqual(self.ask().context["inactive"], {"three": 1, "six": 0})
             self.assertEqual(self.ask().context["not_sent"], 1)
 
     def test_statistics_do_not_wait_for_the_map(self):
@@ -356,12 +357,12 @@ class AgentPagesTests(StatisticsTestCase):
         self.add_file(self.fc, "file:///data/photo.jpg")
         self.add_file(self.sc, "https://storage/photo.jpg")
         for day, three, six in [
-            (date(2026, 1, 1), {"NEUF", "CHABI_C"}, {"NEUF"}),
-            (date(2026, 1, 3), {"NEUF", "CHABI_C", "BIO_B"}, {"NEUF"}),
+            (date(2026, 1, 1), {"NEUF"}, {"NEUF"}),
+            (date(2026, 1, 3), {"NEUF", "BIO_B"}, {"NEUF"}),
             (
                 date(2026, 4, 5),
-                {"NEUF", "CHABI_C", "BIO_B", "ALI_A"},
-                {"NEUF", "CHABI_C", "BIO_B"},
+                {"NEUF", "BIO_B", "ALI_A"},
+                {"NEUF", "BIO_B"},
             ),
         ]:
             with self.subTest(day=day):
@@ -369,6 +370,19 @@ class AgentPagesTests(StatisticsTestCase):
                     self.assertEqual(set(self.agents(state="inactive3")), three)
                     self.assertEqual(set(self.agents(state="inactive6")), six)
         self.assertEqual(set(self.agents(state="not_sent")), {"ALI_A"})
+
+    def test_agent_who_has_finished_is_not_inactive(self):
+        day = date(2027, 1, 1)
+        with mock.patch("dashboard.activity.local_today", return_value=day):
+            response = self.ask_list(village="", role="SC")
+            self.assertContains(response, "✓ Terminé")
+            self.assertNotContains(response, "Inactif 6 mois")
+            url = reverse(
+                "dashboard:facilitators:detail", args=[self.sc.no_sql_db_name]
+            )
+            response = self.client.get(url)
+            self.assertContains(response, "✓ Terminé")
+            self.assertNotContains(response, "Aucune activité depuis")
 
     def test_list_order_and_pages(self):
         for sort, expected in [

@@ -35,7 +35,7 @@ STATES = {
     ),
     "done": (
         "Terminé",
-        lambda a: not a.is_test and a.progress and a.progress.percentage == 100,
+        lambda a: not a.is_test and a.progress and a.progress.is_done,
     ),
     "test": ("Comptes de test", lambda a: a.is_test),
 }
@@ -66,13 +66,18 @@ COLUMNS = [
     ("levels", "Localités"),
     ("progress", "Progression"),
     ("activity", "Dernière activité"),
-    ("", "À vérifier"),
+    ("", "État"),
 ]
 DEFAULT_SORT = "-activity"
 
 
-def get_inactive_months(activity):
-    """0, or the largest limit without any activity."""
+def get_inactive_months(activity, progress):
+    """0, or the largest limit without any activity.
+
+    An agent who has completed everything has nothing left to do: never inactive.
+    """
+    if progress.is_done:
+        return 0
     return max((m for m in INACTIVE_MONTHS if activity.is_inactive(m)), default=0)
 
 
@@ -136,7 +141,9 @@ def get_agents(role="", level_id=None, search="", **modes):
         activity = activities[agent.no_sql_db_name]
         agent.last_day = activity.last_day
         agent.inactive_months = (
-            get_inactive_months(activity) if agent_data.available else 0
+            get_inactive_months(activity, agent_data.progress)
+            if agent_data.available
+            else 0
         )
         agent.progress = agent_data.progress if agent_data.available else None
         agent.not_sent = agent_data.not_sent

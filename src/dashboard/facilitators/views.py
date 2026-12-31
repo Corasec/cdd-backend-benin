@@ -190,7 +190,7 @@ class FacilitatorDetailView(
             form=FilterTaskForm(agent=self.obj, docs=docs),
             data=data,
             activity=activity,
-            inactive_months=listing.get_inactive_months(activity),
+            inactive_months=listing.get_inactive_months(activity, data.progress),
             zones=listing.get_zones(self.obj, data, statistics.get_levels()),
             levels=self.get_progress_by_level(data),
             charts=[

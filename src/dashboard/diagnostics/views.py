@@ -99,13 +99,14 @@ class DiagnosticsResultsView(
             nbr_agents=len(agents),
             nbr_villages=self.count_villages(pairs, levels, zone_ids),
             recent=self.count_recent(activities),
-            inactive=self.count_inactive(activities),
+            inactive=self.count_inactive(activities, data),
+            finished=sum(1 for name in activities if data[name].progress.is_done),
             low=sum(map(listing.is_low, progress.values())),
             not_sent=sum(task.not_sent for _, task in pairs),
             links=self.get_links(form),
             groups=self.get_groups(pairs, levels, zone),
             bands=self.get_bands(progress.values()),
-            done=sum(1 for p in progress.values() if p.percentage == 100),
+            done=sum(1 for p in progress.values() if p.is_done),
             months=list(reversed(months)),
             **self.get_chart(dict(months)),
             **kwargs,
@@ -142,8 +143,11 @@ class DiagnosticsResultsView(
         return sum(1 for a in activities.values() if a.last_day and a.last_day >= limit)
 
     @staticmethod
-    def count_inactive(activities):
-        months = [listing.get_inactive_months(a) for a in activities.values()]
+    def count_inactive(activities, data):
+        months = [
+            listing.get_inactive_months(activity, data[name].progress)
+            for name, activity in activities.items()
+        ]
         return {
             "three": sum(1 for count in months if count >= 3),
             "six": sum(1 for count in months if count >= 6),
