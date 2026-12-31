@@ -4,6 +4,8 @@ List of features add to the project
 
 ## Prochaine version
 
+- API en lecture seule pour le portail de développement local : localités, processus, travail des agents. Variable
+  facultative `EXPORT_API_KEY` ; sans elle, l'API est fermée.
 - Les pages ne sont plus gardées par un serveur intermédiaire : une liste pouvait montrer un état ancien après une
   modification. Même règle pour CouchDB dans le modèle nginx (à reporter sur le serveur).
 

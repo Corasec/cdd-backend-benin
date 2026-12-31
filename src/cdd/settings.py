@@ -224,6 +224,10 @@ NO_SQL_PASS = env("NO_SQL_PASS")
 NO_SQL_URL = env("NO_SQL_URL")
 
 
+# Key of the sites which read the work of the agents (LDP), see fieldwork/export.py.
+# Optional variable: without it, nothing is given.
+EXPORT_API_KEY = env("EXPORT_API_KEY", default="")
+
 REST_FRAMEWORK = {
     # https://github.com/tfranzel/drf-spectacular
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",

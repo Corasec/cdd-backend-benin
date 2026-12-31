@@ -41,6 +41,7 @@ urlpatterns = [
     path("set-language/", set_language, name="set_language"),
     path("attachments/", include("attachments.urls")),
     path("authentication/", include("authentication.urls")),
+    path("api/export/v1/", include("fieldwork.urls")),
 ]
 
 urlpatterns += i18n_patterns(
