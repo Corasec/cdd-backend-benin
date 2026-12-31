@@ -1,347 +1,46 @@
-{% load static i18n custom_tags %}
-
-
-
-{% include "facilitators/activity.html" %}
-
-<div class="card">
-    <div class="card-body table-responsive">
-        <table id="table" class="table">
-            <thead>
-            <tr>
-                <th>{% translate 'N°' %}</th>
-                <th>{% translate 'Niveau administratif' %}</th>
-                <th>{% translate 'Completed' %}</th>
-                <th>{% translate 'Uncompleted' %}</th>
-                <th>{% translate 'Percentage' %}</th>
-            </tr>
-            </thead>
-            <tbody>
-                {% for infos in administrative_levels_with_infos %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>{{ infos.name }}</td>
-                    <td>{{ infos.total_tasks_completed }}</td>
-                    <td>{{ infos.total_tasks_uncompleted }}</td>
-                    <td>{{ infos.percentage_tasks_completed|floatformat:"2" }}%</td>
-                </tr>
-                {% endfor %}
-                {% if administrative_levels_with_infos|length > 1 %}
-                <tr>
-                    <td colspan="2"><b>Total</b></td>
-                    <td><b>{{ total_tasks_completed }}</b></td>
-                    <td><b>{{ total_tasks_uncompleted }}</b></td>
-                    <td><b>{{ percentage_tasks_completed|floatformat:"2" }}%</b></td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-
-{% for task in tasks %}
-    <div class="card-item" data-toggle="modal" data-target="#card-item-task-{{ forloop.counter }}" style="cursor: pointer;" >
-        <div class="row">
-            <div class="col-sm-7">
-                <div class="phase-title">
-                    <span style="color: white;" class="btn {% if task.completed %}badge-completed{% else %}badge-pending{% endif %}">{{ task.phase_order }}.{{ task.activity_order }}.{{ task.order }}</span> {{ task.name }}
-                </div>
-                <div class="phase-title mt-3 mb-2">
-                    {{ task.administrative_level_name }}, {% translate 'Phase' %}: {{ task.phase_name }},
-                    {% translate 'Activity' %}: {{ task.activity_name }}
-                </div>
-                <div class="border-separator"></div>
-                
-                <div class="text-bold-family mt-2 mb-2">
-                    {% if task.attachments|length != 0 %}
-                        {% translate "Attachments" %}
-                    {% else %}
-                        {% translate "No attachments" %}
-                    {% endif %}
-                </div>
-                
+{% load custom_tags %}
+{% for row in rows %}
+    {% with task=row.task %}
+    <details class="task">
+        <summary>
+            <span class="sub">{{ row.number|join:"." }}</span>
+            <span>{{ task.name }}<span class="sub">{{ task.administrative_level_name }}, {{ task.activity_name }}</span></span>
+            <span>
+                {% if row.not_sent %}<span class="label bad">Pièce non envoyée</span>{% endif %}
+                {% if task.completed %}<span class="label good">✓ Terminée</span>{% else %}<span class="label">À faire</span>{% endif %}
+            </span>
+        </summary>
+        <div class="detail">
+            <dl>
+                <dt>Phase</dt><dd>{{ task.phase_name }}</dd>
+                <dt>Terminée le</dt><dd>{{ row.completed_date|date:"d/m/Y H:i"|default:"-" }}</dd>
+            </dl>
+            {% for fields in task|structureTheFieldsLabels %}
+                {% for field in fields.values %}{% include "facilitators/form_field.html" %}{% endfor %}
+            {% endfor %}
+            <ul class="files">
                 {% for attachment in task.attachments %}
-                    {% if attachment.cloud_url %}
-                        <a class="link-attachment mt-2" href="{{ attachment.cloud_url }}"
-                           target="_blank">
-                            <i class="fas fa-paperclip mr-2"></i>
-                            {{ attachment.name }}
-                        </a>
-                    {% else %}
-                        <i class="fas fa-paperclip mr-2"></i>
-                        {{ attachment.name }}
-                    {% endif %}
-                {% endfor %}
-            </div>
-            <div class="col-sm-3">
-                <div class="badge-closed-at">
-                    <i class="far fa-calendar-alt text-warning"></i>
-                    {% translate 'Completed on' %}:
-                    {{ task.completed_date|default:'-' }}
-                </div>
-                <div class="badge-closed-at mt-1">
-                    {% if task.completed and task.attachments %}
-                        <i class="fas fa-check success-color"></i>
-                    {% elif task.completed and not task.attachments %}
-                        <i class="fas fa-exclamation-triangle warning-color"></i>
-                    {% else %}
-                        <i class="fas fa-clock gray-color"></i>
-                    {% endif %}
-                    {% translate 'Proof of completion' %}
-                </div>
-            </div>
-            <div class="col-sm-2 text-right">
-                {% if task.completed %}
-                    <div class="status-badge badge-completed">
-                        {% translate 'Completed' %}
-                    </div>
-                {% else %}
-                    <div class="status-badge badge-pending">
-                        {% translate 'Pending' %}
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-
-    <!-- Modal  modal-dialog-centered -->
-    <div class="modal fade" id="card-item-task-{{ forloop.counter }}" tabindex="-1" role="dialog"
-        aria-labelledby="UploadTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-            <div class="modal-content">
-
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    {{ task.name }} 
-                </h5>
-                <div class="col-sm-2 text-right">
-                {% if task.completed %}
-                    <div class="status-badge badge-completed">
-                        {% translate 'Completed' %}
-                    </div>
-                {% else %}
-                    <div class="status-badge badge-pending">
-                        {% translate 'Pending' %}
-                    </div>
-                {% endif %}
-            </div>
-
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="card">
-                <div class="card-body">
-                
-
-                    {% with task|structureTheFieldsLabels as liste %}
-                    {% for fields in liste %}
-                        {% for field, dicts in fields.items %}
-                            {% if dicts.value|checkType:'dict' %}
-                                <div class="fieldset"><fieldset>
-                                    <legend>{{ dicts.name }}</legend>
-                                    <div class="content">
-                                    {% for k, v in dicts.value.items %}
-                                        {% if v.value|checkType:'dict' %}
-                                        <div><fieldset>
-                                            <legend>{{ v.name }}</legend>
-                                            <div class="content">
-                                                {% for k1, v1 in v.value.items %}
-                                                    {% if v1.value|checkType:'dict' %}
-                                                    <div><fieldset>
-                                                        <legend>{{ v1.name }}</legend>
-                                                        <div class="content">
-                                                        {% for k2, v2 in v1.value.items %}
-                                                            <div class="form-group row">
-                                                                <label class="col-sm-3 col-form-label">{{ v2.name }}</label>
-                                                                <div class="col-sm-9">
-                                                                    <input type="text" readonly value="{% if v2.value is True %}OUI{% elif v2.value is False %}NON{% elif v2.value %}{{ v2.value }}{% else %}-{% endif %}" class="form-control" />
-                                                                </div>
-                                                                <div class="clearfix"></div>
-                                                            </div>
-                                                        {% endfor %}
-                                                        </div>
-                                                    </fieldset></div>
-                                                    {% elif v1.value|checkType:'list' %}
-                                                    <div class="fieldset"><fieldset>
-                                                        <legend>{{ v1.name }}</legend>
-                                                        <div class="content">
-                                                        {% for item2 in v1.value %}
-                                                        <div><fieldset>
-                                                            <legend>{{ forloop.counter }}</legend>
-                                                            <div class="content">
-                                                            {% for field2, dicts2 in item2.items %}
-                                                                <div class="form-group row">
-                                                                    <label class="col-sm-3 col-form-label">{{ dicts2.name|structureTheWords }}</label>
-                                                                    <div class="col-sm-9">
-                                                                        <input type="text" readonly value="{% if dicts2.value is True %}OUI{% elif dicts2.value is False %}NON{% elif dicts2.value %}{{ dicts2.value }}{% else %}-{% endif %}" class="form-control" />
-                                                                    </div>
-                                                                    <div class="clearfix"></div>
-                                                                </div>
-                                                            {% endfor %}
-                                                            </div>
-                                                        </fieldset></div>
-                                                        {% endfor %}
-                                                        </div>
-                                                    </fieldset></div>
-                                                    {% else %}
-                                                    <div class="form-group row">
-                                                        <label class="col-sm-3 col-form-label">{{ v1.name }}</label>
-                                                        <div class="col-sm-9">
-                                                            <input type="text" readonly value="{% if v1.value is True %}OUI{% elif v1.value is False %}NON{% elif v1.value %}{{ v1.value }}{% else %}-{% endif %}" class="form-control" />
-                                                        </div>
-                                                        <div class="clearfix"></div>
-                                                    </div>
-                                                    {% endif %}
-                                                {% endfor %}
-                                            </div>
-                                        </fieldset></div>
-                                        {% elif v.value|checkType:'list' %}
-                                        <div class="fieldset"><fieldset>
-                                            <legend>{{ v.name }}</legend>
-                                            <div class="content">
-                                            {% for item0 in v.value %}
-                                                <div><fieldset>
-                                                    <legend>{{ forloop.counter }}</legend>
-                                                    <div class="content">
-                                                    {% for field0, dicts0 in item0.items %}
-                                                        <div class="form-group row">
-                                                            <label class="col-sm-3 col-form-label">{{ dicts0.name|structureTheWords }}</label>
-                                                            <div class="col-sm-9">
-                                                                <input type="text" readonly value="{% if dicts0.value is True %}OUI{% elif dicts0.value is False %}NON{% elif dicts0.value %}{{ dicts0.value }}{% else %}-{% endif %}" class="form-control" />
-                                                            </div>
-                                                            <div class="clearfix"></div>
-                                                        </div>
-                                                    {% endfor %}
-                                                    </div>
-                                                </fieldset></div>
-                                            {% endfor %}
-                                            </div>
-                                        </fieldset></div>
-                                        {% else %}
-                                        <div class="form-group row">
-                                            <label class="col-sm-3 col-form-label">{{ v.name }}</label>
-                                            <div class="col-sm-9">
-                                                <input type="text" readonly value="{% if v.value is True %}OUI{% elif v.value is False %}NON{% elif v.value %}{{ v.value }}{% else %}-{% endif %}" class="form-control" />
-                                            </div>
-                                            <div class="clearfix"></div>
-                                        </div>
-                                        {% endif %}
-                                            
-                                    {% endfor %}
-                                    </div>
-                                </fieldset></div>
-                            {% elif dicts.value|checkType:'list' %}
-                                <div class="fieldset"><fieldset>
-                                    <legend>{{ dicts.name }}</legend>
-                                    <div class="content">
-                                    {% for item in dicts.value %}
-                                        <div><fieldset>
-                                            <legend>{{ forloop.counter }}</legend>
-                                            <div class="content">
-                                            {% for field1, dicts1 in item.items %}
-                                                <div class="form-group row">
-                                                    <label class="col-sm-3 col-form-label">{{ dicts1.name|structureTheWords }}</label>
-                                                    <div class="col-sm-9">
-                                                        <input type="text" readonly value="{% if dicts1.value is True %}OUI{% elif dicts1.value is False %}NON{% elif dicts1.value %}{{ dicts1.value }}{% else %}-{% endif %}" class="form-control" />
-                                                    </div>
-                                                    <div class="clearfix"></div>
-                                                </div>
-                                            {% endfor %}
-                                            </div>
-                                        </fieldset></div>
-                                    {% endfor %}
-                                    </div>
-                                </fieldset></div>
-                            {% else %}
-                            <div class="form-group row">
-                                <label class="col-sm-3 col-form-label">{{ dicts.name }}</label>
-                                <div class="col-sm-9">
-                                    <input type="text" readonly value="{% if dicts.value is True %}OUI{% elif dicts.value is False %}NON{% elif dicts.value %}{{ dicts.value }}{% else %}-{% endif %}" class="form-control" />
-                                </div>
-                                <div class="clearfix"></div>
-                            </div>
-                            {% endif %}
-                        {% endfor %}
-                    {% endfor %}
+                    {% with uri=attachment|file_uri %}
+                    <li>
+                        <span class="sub">{{ attachment.name }}</span>
+                        {% if attachment|not_sent %}
+                            <span class="label bad">Restée sur le téléphone</span>
+                        {% elif not uri %}
+                            <span class="label">Pièce absente</span>
+                        {% else %}
+                            {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
+                            <a href="{{ url }}" target="_blank" rel="noopener">{% if ".pdf" in uri %}<i class="fa fa-file-pdf"></i> Ouvrir le PDF{% else %}<img src="{{ url }}" alt="{{ attachment.name }}" loading="lazy">{% endif %}</a>
+                        {% endif %}
+                    </li>
                     {% endwith %}
-
-
-                    
-
-                    {% if task.attachments %}
-                    {% for attach in task.attachments %}
-                        <div class="form-group row">
-                            <label class="col-sm-3 col-form-label">{{ attach.name }}</label>
-                            <div class="col-sm-9 attach-file">
-                                {% if attach.attachment.uri %}
-                                    {% if "file:///data" in attach.attachment.uri %}
-                                        <p><i class="fas fa-paperclip mr-2"></i>{% translate 'Not synchronized' %}</p>
-                                    {% elif ".pdf" in attach.attachment.uri %}
-                                        <a href="{% url 'dashboard:facilitators:serve_minio_file' attach.attachment.uri|imgAWSS3Filter %}" target="_blank">
-                                        <div id="pdf-container-{{ forloop.counter }}" style="max-height: 300px; overflow: auto;"></div>
-                                        </a>
-                                        <script>
-                                            const pdfUrl{{ forloop.counter }} = "{% url 'dashboard:facilitators:serve_minio_file' attach.attachment.uri|imgAWSS3Filter %}";
-                                            const container{{ forloop.counter }} = document.getElementById('pdf-container-{{ forloop.counter }}');
-
-                                            // Initialize PDF.js
-                                            pdfjsLib.getDocument(pdfUrl{{ forloop.counter }}).promise.then(function(pdf) {
-                                                const numPages = pdf.numPages;
-                                                for (let pageNumber = 1; pageNumber <= numPages; pageNumber++) {
-                                                    pdf.getPage(pageNumber).then(function(page) {
-                                                        const scale = 0.75;  // You can change this value
-                                                        const viewport = page.getViewport({ scale });
-                                                        const canvas = document.createElement('canvas');
-                                                        const context = canvas.getContext('2d');
-                                                        canvas.height = viewport.height;
-                                                        canvas.width = viewport.width;
-                                                        page.render({ canvasContext: context, viewport: viewport });
-                                                        container{{ forloop.counter }}.appendChild(canvas);
-                                                    });
-                                                }
-                                            });
-                                        </script>
-                                        <a href="{% url 'dashboard:facilitators:serve_minio_file' attach.attachment.uri|imgAWSS3Filter %}" target="_blank">Télécharger</a>
-                                    {% else %}
-                                        <a href="{% url 'dashboard:facilitators:serve_minio_file' attach.attachment.uri|imgAWSS3Filter %}" target="_blank">
-                                            <img src="{% url 'dashboard:facilitators:serve_minio_file' attach.attachment.uri|imgAWSS3Filter %}" width="200" height="200" />
-                                        </a>
-                                    {% endif %}
-                                {% else %}
-                                    <p><i class="fas fa-paperclip mr-2"></i>{% translate 'Not present' %}</p>
-                                {% endif %}
-                            </div>
-                            <div class="clearfix"></div>
-                        </div>
-                    {% endfor %}
-
-                    {% endif %}
-
-                </div>
-            </div>
-
-            </div>
+                {% empty %}
+                    <li class="sub">Aucune pièce jointe</li>
+                {% endfor %}
+            </ul>
         </div>
-    </div>
-    <!-- End Modal attach.attachment.uri|imgAWSS3Filter-->
-
+    </details>
+    {% endwith %}
 {% empty %}
-    <div class="text-center">
-        {% translate 'No tasks found' %}
-    </div>
+    <p>Aucune tâche ne correspond à ces filtres.</p>
 {% endfor %}
-
-
-
-<script>
-    try{
-        total_tasks = parseInt("{{ total_tasks }}");
-    }catch(e){
-        console.log(e);
-    }
-    
-</script>
+{% include "common/pager.html" with name="tâche" %}

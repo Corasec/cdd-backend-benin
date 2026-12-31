@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
@@ -11,7 +12,7 @@ from django.views import generic
 
 from process_manager.models import Phase, Activity
 from authentication.models import Facilitator
-from dashboard.facilitators import imports
+from dashboard.facilitators import imports, listing
 from dashboard.facilitators.forms import (
     ImportAgentsForm,
     FacilitatorForm,
@@ -33,7 +34,6 @@ from authentication.permissions import (
     AdminPermissionRequiredMixin,
     admin_required,
 )
-from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from django.core.files.storage import default_storage
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
@@ -41,15 +41,22 @@ from botocore.exceptions import BotoCoreError, ClientError
 from attachments.utils import get_proof_of_work_key
 import logging
 import posixpath
-from collections import Counter
+from collections import Counter, defaultdict
 
 logger = logging.getLogger(__name__)
 
-LEVEL_FIELDS = ("village", "arrondissement", "commune", "departement")
-COVERED_LEVELS = (
-    ADMINISTRATIVE_LEVEL_TYPE.VILLAGE,
-    ADMINISTRATIVE_LEVEL_TYPE.ARRONDISSEMENT,
-)
+AGENTS_BY_PAGE = 20
+TASKS_BY_PAGE = 15
+TASK_FILTER_FIELDS = [
+    "_id",
+    "type",
+    "name",
+    "order",
+    "phase_id",
+    "phase_name",
+    "activity_name",
+    "administrative_levels",
+]
 
 # proofs of work displayed in the browser (not `mimetypes`: it depends on the system)
 INLINE_CONTENT_TYPES = {
@@ -64,33 +71,32 @@ INLINE_CONTENT_TYPES = {
 }
 
 
-def get_agent_activity(agent):
-    """Activity of one agent, always up to date (for its own page)."""
-    data = {agent.no_sql_db_name: statistics.read_agent(agent)}
-    return get_activities([agent], data)[agent.no_sql_db_name]
+def has_file_not_sent(task):
+    return any(map(statistics.is_not_sent, task.get("attachments") or []))
 
 
-class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.ListView):
-    model = Facilitator
-    queryset = Facilitator.objects.all()
+TASK_STATUS_TESTS = {
+    "completed": lambda task: task.get("completed"),
+    "remaining": lambda task: not task.get("completed"),
+    "not_sent": has_file_not_sent,
+}
+
+
+class FacilitatorListView(PageMixin, LoginRequiredMixin, generic.TemplateView):
+    """The filters; the list itself is loaded by the browser."""
+
     template_name = "facilitators/list.html"
-    context_object_name = "facilitators"
     title = gettext_lazy("Facilitators")
     active_level1 = "facilitators"
-    breadcrumb = [
-        {"url": "", "title": title},
-    ]
-
-    def get_queryset(self):
-        return super().get_queryset()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["form"] = FilterFacilitatorForm()
-        context["is_training"] = bool(self.request.GET.get("training", "0") != "0")
-        context["is_develop"] = bool(self.request.GET.get("develop", "0") != "0")
-
-        return context
+        params = self.request.GET
+        return super().get_context_data(
+            form=FilterFacilitatorForm(initial=params.dict()),
+            is_training=params.get("training", "0") != "0",
+            is_develop=params.get("develop", "0") != "0",
+            **kwargs,
+        )
 
 
 class FacilitatorMixin:
@@ -117,58 +123,36 @@ class FacilitatorMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class FacilitatorListTableView(LoginRequiredMixin, generic.ListView):
+class FacilitatorListTableView(LoginRequiredMixin, generic.TemplateView):
     template_name = "facilitators/facilitator_list.html"
-    context_object_name = "facilitators"
-
-    def get_results(self):
-        params = self.request.GET
-        facilitators = Facilitator.objects.filter(
-            develop_mode=params.get("is_develop") == "True",
-            training_mode=params.get("is_training") == "True",
-        )
-        if params.get("id_role"):
-            facilitators = facilitators.filter(role=params["id_role"])
-        facilitators = list(facilitators)
-        data = statistics.get_agents_data(facilitators)
-
-        # only one locality is selected at a time
-        level_id = next(
-            (
-                params[f"id_{field}"]
-                for field in LEVEL_FIELDS
-                if params.get(f"id_{field}")
-            ),
-            None,
-        )
-        if level_id:
-            levels = statistics.get_levels()
-            # an agent also has the parents of its localities: only the levels
-            # where the agents work tell who covers the zone
-            zone = {
-                id
-                for id in levels.zone(level_id)
-                if id in levels and levels[id].type in COVERED_LEVELS
-            }
-            facilitators = [
-                f for f in facilitators if zone & data[f.no_sql_db_name].level_ids
-            ]
-
-        activities = get_activities(facilitators, data)
-        for facilitator in facilitators:
-            agent = data[facilitator.no_sql_db_name]
-            facilitator.last_day = activities[facilitator.no_sql_db_name].last_day
-            facilitator.task_completion_status = (
-                agent.progress.percentage if agent.available else None
-            )
-        return facilitators
-
-    def get_queryset(self):
-        return self.get_results()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        return context
+        params = self.request.GET
+        form = FilterFacilitatorForm(params)
+        if not form.is_valid():
+            raise Http404
+        test_mode = {
+            "develop_mode": params.get("is_develop") == "True",
+            "training_mode": params.get("is_training") == "True",
+        }
+        agents = listing.get_agents(
+            role=form.cleaned_data["role"],
+            level_id=form.level_id,
+            search=params.get("q", ""),
+            **test_mode,
+        )
+        state = params.get("state", "")
+        states = listing.count_states(agents, state)
+        sort = params.get("sort", "")
+        agents = listing.sort_agents(listing.filter_state(agents, state), sort)
+        page = Paginator(agents, AGENTS_BY_PAGE).get_page(params.get("page"))
+        return super().get_context_data(
+            facilitators=page.object_list,
+            page=page,
+            states=states,
+            columns=listing.get_columns(sort),
+            **kwargs,
+        )
 
 
 class FacilitatorDetailView(
@@ -176,9 +160,8 @@ class FacilitatorDetailView(
 ):
     template_name = "facilitators/profile.html"
     context_object_name = "facilitator_doc"
-    title = gettext_lazy("Facilitator Profile")
+    title = "Fiche de l'agent"
     active_level1 = "facilitators"
-    model = Facilitator
     breadcrumb = [
         {
             "url": reverse_lazy("dashboard:facilitators:list"),
@@ -187,28 +170,56 @@ class FacilitatorDetailView(
         {"url": "", "title": title},
     ]
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["facilitator"] = self.obj
-        context["form"] = FilterTaskForm(
-            initial={"facilitator_db_name": self.facilitator_db_name}
-        )
-
-        context["activity"] = get_agent_activity(self.obj)
-
-        return context
-
     def get_object(self, queryset=None):
         return self.doc
 
+    def get_context_data(self, **kwargs):
+        data = statistics.read_agent(self.obj)
+        activity = get_activities([self.obj], {self.facilitator_db_name: data})[
+            self.facilitator_db_name
+        ]
+        last_months = activity.last_months()
+        docs = self.facilitator_db.get_query_result(
+            {"type": {"$in": ["facilitator", "phase", "activity", "task"]}},
+            fields=TASK_FILTER_FIELDS,
+            raw_result=True,
+            limit=statistics.MAX_DOCUMENTS,
+        )["docs"]
+        return super().get_context_data(
+            facilitator=self.obj,
+            form=FilterTaskForm(agent=self.obj, docs=docs),
+            data=data,
+            activity=activity,
+            inactive_months=listing.get_inactive_months(activity),
+            zones=listing.get_zones(self.obj, data, statistics.get_levels()),
+            levels=self.get_progress_by_level(data),
+            charts=[
+                ("Tâches terminées par mois", bars(last_months, "completed")),
+                ("Jours actifs par mois", bars(last_months, "days")),
+            ],
+            months=list(reversed(activity.months.items())),
+            **kwargs,
+        )
+
+    def get_progress_by_level(self, data):
+        """[(name, Progress)] of the localities with tasks, the least advanced first."""
+        tasks = defaultdict(list)
+        for task in data.tasks:
+            tasks[task.level_id].append(task)
+        result = [
+            (level.get("name"), statistics.Progress.of(tasks[str(level.get("id"))]))
+            for level in self.doc["administrative_levels"]
+            if str(level.get("id")) in tasks
+        ]
+        return sorted(result, key=lambda item: (item[1].percentage, item[0] or ""))
+
 
 class FacilitatorTaskListView(
-    FacilitatorMixin, AJAXRequestMixin, LoginRequiredMixin, generic.ListView
+    FacilitatorMixin, AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
 ):
     template_name = "facilitators/task_list.html"
-    context_object_name = "tasks"
 
-    def get_results(self):
+    def get_tasks(self):
         """The tasks of the localities given to the agent, with the asked filters."""
         selector = {"type": "task"}
         for param, field in [
@@ -223,64 +234,37 @@ class FacilitatorTaskListView(
         docs = self.facilitator_db.get_query_result(
             selector, raw_result=True, limit=statistics.MAX_DOCUMENTS
         )["docs"]
+        keep = TASK_STATUS_TESTS.get(self.request.GET.get("status"), lambda task: True)
         return [
-            doc for doc in docs if str(doc.get("administrative_level_id")) in level_ids
+            task
+            for task in docs
+            if str(task.get("administrative_level_id")) in level_ids and keep(task)
         ]
-
-    def get_queryset(self):
-        index = int(self.request.GET.get("index") or 0)
-        offset = int(self.request.GET.get("offset") or 10)
-        phases = dict(Phase.objects.values_list("name", "order"))
-        activities = dict(Activity.objects.values_list("name", "order"))
-        self.results = self.get_results()
-        for task in self.results:
-            task["phase_order"] = phases.get(task["phase_name"], 0)
-            task["activity_order"] = activities.get(task["activity_name"], 0)
-        return sorted(
-            self.results,
-            key=lambda task: (
-                task["phase_order"],
-                task["activity_order"],
-                task["order"],
-            ),
-        )[index : index + offset]
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        def summary(tasks):
-            progress = statistics.Progress(
-                sum(1 for task in tasks if task.get("completed")), len(tasks)
-            )
-            return {
-                "total_tasks_completed": progress.completed,
-                "total_tasks_uncompleted": progress.remaining,
-                "percentage_tasks_completed": progress.percentage,
+        phases = dict(Phase.objects.values_list("name", "order"))
+        activities = dict(Activity.objects.values_list("name", "order"))
+        rows = [
+            {
+                "task": task,
+                "number": (
+                    phases.get(task["phase_name"], 0),
+                    activities.get(task["activity_name"], 0),
+                    task["order"],
+                ),
+                "completed_date": statistics.parse_date(task.get("completed_date")),
+                "not_sent": has_file_not_sent(task),
             }
-
-        by_level = {}
-        for level in self.doc["administrative_levels"]:
-            tasks = [
-                task
-                for task in self.results
-                if str(task.get("administrative_level_id")) == str(level.get("id"))
-            ]
-            if tasks:
-                by_level[level.get("id")] = {
-                    "name": level.get("name"),
-                    **summary(tasks),
-                }
-        context.update(summary(self.results))
-        context["total_tasks"] = len(self.results)
-        context["administrative_levels_with_infos"] = list(by_level.values())
-        activity = get_agent_activity(self.obj)
-        last_months = activity.last_months()
-        context["charts"] = [
-            ("Tâches terminées", bars(last_months, "completed")),
-            ("Jours actifs", bars(last_months, "days")),
+            for task in self.get_tasks()
         ]
-        context["months"] = list(reversed(activity.months.items()))
-        return context
+        rows.sort(
+            key=lambda row: (
+                row["number"],
+                row["task"].get("administrative_level_name") or "",
+            )
+        )
+        page = Paginator(rows, TASKS_BY_PAGE).get_page(self.request.GET.get("page"))
+        return super().get_context_data(rows=page.object_list, page=page, **kwargs)
 
 
 class CreateFacilitatorFormView(

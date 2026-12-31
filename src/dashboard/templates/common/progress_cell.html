@@ -1,0 +1,1 @@
+{% if progress.total %}<div class="progress-cell">{% include "common/meter.html" with percentage=progress.percentage %}<span>{{ progress.percentage|floatformat:"-1" }} %</span></div>{% if counts %}<small>{{ progress.completed }} / {{ progress.total }}</small>{% endif %}{% else %}-{% endif %}

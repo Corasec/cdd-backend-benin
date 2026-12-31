@@ -1,263 +1,64 @@
 {% extends 'layouts/base.html' %}
-{% load bootstrap4 static i18n %}
+{% load static custom_tags %}
 
 {% block content %}
-
-<style>
-    .fieldset {
-        border: solid 2px gray;
-        margin-bottom: 10px !important;
-    }
-    .fieldset fieldset .content {
-        width: 95% !important;
-    }
-    .fieldset fieldset .content:last-of-type {
-        margin-left: auto;
-    }
-    fieldset {
-    background-color: #eeeeee;
-    }
-
-    legend {
-    background-color: gray;
-    color: white;
-    padding: 5px 10px;
-    }
-
-    input {
-    margin: 5px;
-    }
-
-    .attach-file a {
-        float: right !important;
-        margin-right: 45px !important;
-    }
-    .attach-file p {
-        margin-left: 15px !important;
-        margin-top: 8px !important;
-    }
-</style>
-
-
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-8">
-                            {% translate 'Facilitator not assigned' as not_assigned %}
-                            <div class="profile-header">
-                                <span {% if not facilitator_doc %}class="text-warning"{% endif %} id="name">
-                                    {{ facilitator_doc.name|default:not_assigned }}
-                                </span>
-                            </div>
-
-                            <p class="mt-2 lh14 text-gray-light">
-                                {% translate 'Tel' %}: <span id="phone">{{ facilitator_doc.phone }}</span>
-                                <br>
-                                {% translate 'Email' %}: <span id="email">{{ facilitator_doc.email }}</span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="banner">
+        <div>
+            <h1 id="name">{{ facilitator_doc.name|default:facilitator.username }}</h1>
+            <p>{{ facilitator.get_role_display|default:facilitator.role }}{% if zones %}, {{ zones|join:", " }}{% endif %}</p>
+            <dl>
+                <div><dt>Identifiant</dt><dd>{{ facilitator.username }}</dd></div>
+                <div><dt>Téléphone</dt><dd id="phone">{{ facilitator_doc.phone|default:"-" }}</dd></div>
+                <div><dt>E-mail</dt><dd id="email">{{ facilitator_doc.email|default:"-" }}</dd></div>
+                <div><dt>Code agent</dt><dd id="facilitator_code">{{ facilitator.code }}</dd></div>
+                <div><dt>Compte</dt><dd>{{ facilitator.active|yesno:"Actif,Désactivé" }}</dd></div>
+            </dl>
         </div>
-        <div class="col-md-4 display-flex flex-flow-column">
-            <div class="card">
-                <div class="card-body">
-                    <span class="text-bold-family fs17">{% translate 'Last Activity' %}:</span>
-                    <span class="text-bold-family fs17">{{ activity.last_day|date:"d/m/Y"|default:"-" }}</span>
-                    <div class="mt-2 text-gray-light">
-                        Travail sur une tâche : {{ activity.last_work|date:"d/m/Y H:i"|default:"-" }}<br>
-                        Connexion ou ouverture de l'application : {{ activity.last_connection|date:"d/m/Y"|default:"-" }}
-                    </div>
-                </div>
+        <div>
+            {% if data.available %}
+                <div class="big">{{ data.progress.percentage|floatformat:"-1" }} %</div>
+                <p>{{ data.progress.completed }} tâches terminées sur {{ data.progress.total }}</p>
+                {% include "common/meter.html" with percentage=data.progress.percentage %}
+            {% else %}
+                <p>Les données de cet agent n'ont pas pu être lues.</p>
+            {% endif %}
+            {% if can_write %}<a href="{% url 'dashboard:facilitators:update' facilitator.pk %}" class="btn btn-light mt-3">Éditer</a>{% endif %}
+        </div>
+    </section>
+
+    {% if data.available %}
+        {% if inactive_months or data.not_sent %}
+            <div class="panel">
+                <h2><span class="label bad">À vérifier</span></h2>
+                {% if inactive_months %}<p class="mb-1">{% if activity.last_day %}Aucune activité depuis plus de {{ inactive_months }} mois (dernière : {{ activity.last_day|date:"d/m/Y" }}).{% else %}Aucune activité connue.{% endif %}</p>{% endif %}
+                {% if data.not_sent %}<p class="mb-0">{{ data.not_sent }} pièce{{ data.not_sent|pluralize }} jointe{{ data.not_sent|pluralize }} encore sur le téléphone, jamais envoyée{{ data.not_sent|pluralize }}.</p>{% endif %}
             </div>
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="text-bold-family fs17">{% translate 'Facilitator Code' %}</div>
-                    <div class="facilitator-code mt-3" id="facilitator_code">{{ facilitator.code }}</div>
-                </div>
-            </div>
+        {% endif %}
+        {% include "facilitators/activity.html" %}
+    {% endif %}
+
+    <div class="panel-grid">
+        <div class="panel w5">
+            <h2>Progression par localité</h2>
+            <ul class="progress-rows long">
+                {% for name, progress in levels %}
+                    <li><span>{{ name }}</span>{% include "common/progress_cell.html" %}<span>{{ progress.completed }} / {{ progress.total }}</span></li>
+                {% empty %}
+                    <li>Aucune tâche.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="panel w7">
+            <h2>Tâches</h2>
+            <form class="filters" data-results="#task-list" data-url="{% url 'dashboard:facilitators:task_list' facilitator.no_sql_db_name %}">
+                <input type="hidden" name="page">
+                {% include "common/filter_fields.html" %}
+            </form>
+            <div id="task-list" data-results-box aria-live="polite"></div>
         </div>
     </div>
-    <hr />
-    <div class="row">
-        <div class="col-12">
-            <div class="card transparent">
-                <div class="card-body">
-                    <div class="row tasks-filter">
-                        <div class="col-2 text-left">
-                            <div class="fs28 lh35 text-primary text-bold-family mb-4" style="font-size: 16px !important;">
-                                {% translate 'Task List' %}<br>
-                            </div>
-                        </div>
-                        <div class="col-10 border-left">
-                            <div class="row">
-                                <div class="col-sm-6 col-md-4 col-lg-2">
-                                    <label class="label-align">{% translate 'Filter by' %}</label>
-                                </div>
-                                <div class="col-sm-6 col-md-4 col-lg-3">
-                                    {% bootstrap_field form.administrative_level show_label=False %}
-                                </div>
-                                <div class="col-sm-6 col-md-4 col-lg-2">
-                                    {% bootstrap_field form.phase show_label=False %}
-                                </div>
-                                <div class="col-sm-6 col-md-4 col-lg-2">
-                                    {% bootstrap_field form.activity show_label=False %}
-                                </div>
-                                <div class="col-sm-6 col-md-4 col-lg-2">
-                                    {% bootstrap_field form.task show_label=False %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <a class="btn fs12 text-bold-family text-primary pull-right p-0"
-                       id="clear_all_filters">
-                        {% translate "Clear all filters" %}
-                    </a>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body table-responsive">
-
-                    <div id="task-list">
-
-
-                    </div>
-                    
-                    <div class="text-right">
-                        <a id="previous" class="btn text-primary hidden">
-                            <i class="fa fa-chevron-left fs20 align-middle"></i>
-                        </a>
-                        <div id="current-page" class="d-inline-block fs14 text-regular-family ml-4 mr-4"></div>
-                        <a id="next" class="btn text-primary ">
-                            <i class="fa fa-chevron-right fs20 align-middle"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="overlay" id="spin">
-                    <i class="fas fa-2x fa-sync-alt fa-spin"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-{% endblock content %}
-
-
-{% block javascript %}
-    {{ block.super }}
-
-    <script type="text/javascript">
-        let spin = $('#spin');
-        let index = 0;
-        const offset = 10;
-        let previous = $('#previous');
-        let next = $('#next');
-        let tasks = $('#task-list');
-        var total_tasks = parseInt("{{ total_tasks }}");
-        let current_page = $('#current-page');
-        let administrative_level = $('#id_administrative_level');
-        let phase = $('#id_phase');
-        let activity = $('#id_activity');
-        let task = $('#id_task');
-
-        function loadTasks() {
-            spin.show();
-            $.ajax({
-                type: "GET",
-                url: "{% url 'dashboard:facilitators:task_list'  facilitator.no_sql_db_name %}",
-                data: {
-                    index: index,
-                    offset: offset,
-                    administrative_level: administrative_level.val(),
-                    phase: phase.val(),
-                    activity: activity.val(),
-                    task: task.val()
-                },
-                success: function (response) {
-                    spin.hide();
-                    if (index - offset >= 0) {
-                        previous.show();
-                    } else {
-                        previous.hide();
-                    }
-
-                    if (index + offset >= total_tasks) {
-                        next.hide();
-                    } else {
-                        next.show();
-                    }
-                    tasks.html(response);
-                    if (response.trim()) {
-                        current_page.html(Math.floor(index / offset) + 1 + " / " + Math.ceil(total_tasks / offset));
-                    } else {
-                        current_page.html("")
-                    }
-                },
-                error: function (data) {
-                    spin.hide();
-                    alert(error_server_message + "Error " + data.status);
-                    current_page.html("");
-                }
-            });
-        }
-
-        loadTasks();
-
-
-        previous.click(function () {
-            index -= offset;
-            loadTasks();
-        });
-
-        next.click(function () {
-            index += offset;
-            loadTasks();
-        });
-
-
-        $('.tasks-filter input').on('change keyup', function () {
-            if (!$(this).val()) {
-                loadTasks();
-            }
-        });
-
-        $('.tasks-filter select').on('change', function () {
-            loadTasks();
-        });
-
-        $("#clear_all_filters").on("click", function () {
-            $('.tasks-filter input').val('');
-            $('.tasks-filter select').val(null).trigger('change.select2');
-            loadTasks();
-        });
-
-    </script>
 {% endblock %}
 
 {% block select2 %}
-    <script type="text/javascript">
-        $("#id_administrative_level").select2({
-            placeholder: "{% translate 'Niveau administratif' %}",
-            allowClear: true
-        });
-        $("#id_phase").select2({
-            placeholder: "{% translate 'Phase' %}",
-            allowClear: true,
-        });
-        $("#id_activity").select2({
-            placeholder: "{% translate 'Activity' %}",
-            allowClear: true,
-        });
-         $("#id_task").select2({
-            placeholder: "{% translate 'Task' %}",
-            allowClear: true,
-        });
-
-        $('b[role="presentation"]').hide();
-        $('.select2-selection__arrow').append(
-            '<i class="fas fa-chevron-circle-down text-primary" style="margin-top:12px;"></i>');
-
-    </script>
-{% endblock select2 %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

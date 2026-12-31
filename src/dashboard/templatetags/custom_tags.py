@@ -2,8 +2,9 @@ import json
 
 from django import template
 
+from authentication.activity import local_today
 from authentication.permissions import role_name
-from dashboard.statistics import get_levels
+from dashboard.statistics import get_levels, is_not_sent
 from dashboard.utils import structure_the_words as utils_structure_the_words
 
 register = template.Library()
@@ -251,17 +252,6 @@ def structure_the_words(word):
     return utils_structure_the_words(word)
 
 
-@register.filter(name="imgAWSS3Filter")
-def img_aws_s3_filter(uri):
-    return uri.split("?")[0]
-
-
-@register.filter(name="docAWSS3Filter")
-def doc_aws_s3_filter(uri):
-    new_uri = uri.replace("https://", "")
-    return new_uri
-
-
 @register.filter(name="role_name")
 def role_name_filter(user):
     return role_name(user)
@@ -285,3 +275,33 @@ def selected_levels(value):
         for level in value or []
         if isinstance(level, dict) and "id" in level
     ]
+
+
+@register.filter
+def ago(day):
+    """Time since a day, in words."""
+    if not day:
+        return "jamais"
+    days = (local_today() - day).days
+    if days <= 0:
+        return "aujourd'hui"
+    if days == 1:
+        return "hier"
+    if days < 60:
+        return f"il y a {days} jours"
+    if days < 730:
+        return f"il y a {days // 30} mois"
+    return f"il y a {days // 365} ans"
+
+
+@register.filter
+def not_sent(attachment):
+    return is_not_sent(attachment)
+
+
+@register.filter
+def file_uri(attachment):
+    """The address of the file without its signature, or an empty text."""
+    file = attachment.get("attachment")
+    uri = file.get("uri") if isinstance(file, dict) else None
+    return str(uri or "").split("?")[0]

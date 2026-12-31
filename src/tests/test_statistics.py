@@ -109,6 +109,16 @@ class StatisticsTestCase(ProjectTestCase):
                 }
             )
 
+    def add_file(self, agent, uri):
+        """A file on the first completed task of the agent."""
+        docs = self.couch[agent.no_sql_db_name].values()
+        doc = next(d for d in docs if d["type"] == "task" and d["completed"])
+        doc["attachments"] = [
+            *doc["attachments"],
+            {"name": "PV", "attachment": {"uri": uri}},
+        ]
+        return doc
+
 
 class AgentDataTests(StatisticsTestCase):
     def test_only_tasks_of_the_localities_given_to_the_agent(self):
@@ -167,83 +177,110 @@ class DiagnosticsTests(StatisticsTestCase):
         super().setUp()
         self.login()
 
-    def ask(self, field, value, status=200):
+    def ask(self, status=200, **params):
         response = self.client.get(
-            reverse("dashboard:diagnostics:get_tasks_diagnostics_view"),
-            {"type": field, "sql_id": value},
-            **AJAX,
+            reverse("dashboard:diagnostics:results"), params, **AJAX
         )
         self.assertEqual(response.status_code, status)
-        return response.json() if status == 200 else None
+        return response
 
-    def counts(self, row):
+    def groups(self, **params):
         return {
-            k: (row[k]["completed"], row[k]["total"]) for k in ("fc", "sc", "total")
+            group["name"]: tuple(tuple(group[k]) for k in ("fc", "sc", "total"))
+            for group in self.ask(**params).context["groups"]
         }
 
-    def test_zone_separates_fc_and_sc(self):
-        for field, value in [("departement", "10"), ("arrondissement", "12")]:
-            with self.subTest(field=field):
-                data = self.ask(field, value)
-                self.assertEqual(
-                    self.counts(data["rows"][0]),
-                    {"fc": (6, 9), "sc": (1, 1), "total": (7, 10)},
-                )
-                self.assertEqual(data["nbr_villages"], 3)
-                self.assertEqual(data["nbr_facilitators"], 3)
-
-    def test_village(self):
-        data = self.ask("village", "15")
-        self.assertEqual(data["rows"][0]["name"], "SANSI")
-        self.assertEqual(data["rows"][0]["total"]["percentage"], 66.67)
-
-    def test_phase_activity_and_task_count_every_village(self):
-        expected = {
-            ("phase", self.phase.pk): {"BORGOU": (7, 10), "DONGA": (0, 3)},
-            ("activity", self.activities[0].pk): {"BORGOU": (6, 7), "DONGA": (0, 2)},
-            ("activity", self.activities[1].pk): {"BORGOU": (1, 3), "DONGA": (0, 1)},
-            ("task", self.tasks[0].pk): {"BORGOU": (4, 4), "DONGA": (0, 1)},
-            ("phase", self.phase2.pk): {"BORGOU": (0, 0), "DONGA": (0, 0)},
-        }
-        for (field, value), rows in expected.items():
-            with self.subTest(field=field, value=value):
-                data = self.ask(field, value)
-                self.assertEqual(
-                    {r["name"]: self.counts(r)["total"] for r in data["rows"]}, rows
-                )
-        self.assertEqual(self.ask("phase", self.phase.pk)["nbr_villages"], 4)
-
-    def test_wrong_parameters(self):
-        for field, value in [
-            ("village", "99"),
-            ("task", "x"),
-            ("x", "1"),
-            ("task", ""),
+    def test_groups_are_the_localities_just_below(self):
+        nikki = ((6, 9), (1, 1), (7, 10))
+        for params, expected in [
+            ({}, {"BORGOU": nikki, "DONGA": ((0, 3), (0, 0), (0, 3))}),
+            ({"departement": "10"}, {"NIKKI": nikki}),
+            ({"departement": "10", "commune": "11"}, {"OUENOU": nikki}),
+            (
+                # the work of the SC belongs to the arrondissement itself
+                {"arrondissement": "12"},
+                {
+                    "GAH": ((3, 3), (0, 0), (3, 3)),
+                    "TASSO": ((1, 3), (0, 0), (1, 3)),
+                    "SANSI": ((2, 3), (0, 0), (2, 3)),
+                    "OUENOU (arrondissement)": ((0, 0), (1, 1), (1, 1)),
+                },
+            ),
+            ({"village": "15"}, {"SANSI (village)": ((2, 3), (0, 0), (2, 3))}),
         ]:
-            with self.subTest(field=field, value=value):
-                self.ask(field, value, status=404)
+            with self.subTest(params=params):
+                self.assertEqual(self.groups(**params), expected)
 
-    def test_page(self):
-        response = self.client.get(reverse("dashboard:diagnostics:diagnostics"))
+    def test_filters_on_the_tasks(self):
+        for params, borgou, donga in [
+            ({"phase": self.phase.pk}, (7, 10), (0, 3)),
+            ({"activity": self.activities[0].pk}, (6, 7), (0, 2)),
+            ({"activity": self.activities[1].pk}, (1, 3), (0, 1)),
+            ({"task": self.tasks[0].pk}, (4, 4), (0, 1)),
+            ({"phase": self.phase2.pk}, (0, 0), (0, 0)),
+        ]:
+            with self.subTest(params=params):
+                groups = self.groups(**params)
+                self.assertEqual(groups["BORGOU"][2], borgou)
+                self.assertEqual(groups["DONGA"][2], donga)
+
+    def test_zone_and_tasks_together(self):
+        context = self.ask(arrondissement="12", task=self.tasks[0].pk).context
+        self.assertEqual(context["summary"]["total"], (4, 4))
+        self.assertEqual((context["nbr_agents"], context["nbr_villages"]), (3, 3))
+
+    def test_unknown_values(self):
+        for params in [{"village": "99"}, {"task": "x"}, {"phase": "999"}]:
+            with self.subTest(params=params):
+                self.ask(status=404, **params)
+
+    def test_figures(self):
+        response = self.ask(year="2025")
         context = response.context
-        self.assertEqual((context["total_fc"], context["total_sc"]), (2, 1))
-        self.assertEqual(context["percent_le_30"], 0)
-        self.assertEqual(context["percent_in_30_50"], 1)
-        self.assertEqual(context["percent_in_50_80"], 1)
-        self.assertEqual(context["percent_at_100"], 1)
-        months = dict(context["monthly_activity"])
-        self.assertEqual(months[date(2025, 9, 1)], {"total": 2, "FC_M.": 1, "SC_M.": 1})
-        self.assertContains(response, "octobre 2025")
+        self.assertEqual(context["roles"], {"FC": 2, "SC": 1})
+        self.assertEqual([b["count"] for b in context["bands"]], [0, 1, 1, 1])
+        self.assertEqual((context["low"], context["done"]), (0, 1))
+        months = dict(context["months"])
+        september = months[date(2025, 9, 1)]
+        self.assertEqual(
+            (september["total"], september["FC_M."], september["SC_M."]), (2, 1, 1)
+        )
+        self.assertContains(response, "Octobre 2025")
         self.assertNotContains(response, "chiffres sont incomplets")
+        column = context["columns"][8]
+        self.assertEqual(column["month"], date(2025, 9, 1))
+        self.assertEqual(column["parts"], [("fc", "FC", 1, 50), ("sc", "SC", 1, 50)])
+
+    def test_figures_are_the_ones_of_the_list_behind_them(self):
+        today = date(2026, 1, 8)
+        self.add_file(self.fc, "file:///data/photo.jpg")
+        with mock.patch("dashboard.activity.local_today", return_value=today):
+            for params in [{}, {"departement": "10"}, {"village": "23"}]:
+                context = self.ask(**params).context
+                for state, number in [
+                    ("inactive3", context["inactive"]["three"]),
+                    ("inactive6", context["inactive"]["six"]),
+                    ("low", context["low"]),
+                ]:
+                    with self.subTest(params=params, state=state):
+                        url = context["links"][state]
+                        query = url.partition("?")[2]
+                        page = self.client.get(
+                            reverse("dashboard:facilitators:facilitators_list")
+                            + f"?{query}",
+                            **AJAX,
+                        )
+                        self.assertEqual(page.context["page"].paginator.count, number)
+            self.assertEqual(self.ask().context["inactive"], {"three": 2, "six": 0})
+            self.assertEqual(self.ask().context["not_sent"], 1)
 
     def test_statistics_do_not_wait_for_the_map(self):
         html = self.client.get(
             reverse("dashboard:diagnostics:diagnostics")
         ).content.decode()
-        # hidden from the start: only a request for statistics shows it
-        self.assertIn('id="statistics-spin" style="display: none;"', html)
-        map_script = html[html.index("function showMap()") : html.index("showMap();\n")]
-        self.assertNotIn("statistics_spin", map_script)
+        # the map is only built when its box is opened
+        self.assertEqual(html.count("showMap"), 2)
+        self.assertIn('addEventListener("toggle", showMap', html)
 
     def test_page_says_when_figures_are_incomplete(self):
         broken = self.fc.no_sql_db_name
@@ -253,8 +290,25 @@ class DiagnosticsTests(StatisticsTestCase):
             return statistics.UNAVAILABLE if name == broken else read(client, name)
 
         with mock.patch.object(statistics, "_read_agent", read_agent):
-            response = self.client.get(reverse("dashboard:diagnostics:diagnostics"))
-        self.assertContains(response, "Les données de 1 agent(s)")
+            self.assertContains(self.ask(), "Les données de 1 agent(s)")
+
+
+class CascadeTests(StatisticsTestCase):
+    def test_each_choice_knows_its_parent(self):
+        self.login()
+        for name in ("diagnostics:diagnostics", "facilitators:list"):
+            html = self.client.get(reverse(f"dashboard:{name}")).content.decode()
+            self.assertInHTML('<option value="13" data-parent="12">GAH</option>', html)
+            self.assertInHTML(
+                '<option value="21" data-parent="20">BASSILA</option>', html
+            )
+        html = self.client.get(reverse("dashboard:diagnostics:diagnostics"))
+        task = self.tasks[2]
+        self.assertContains(
+            html,
+            f'<option value="{task.pk}" data-parent="{task.activity_id}">T3</option>',
+            html=True,
+        )
 
 
 class AgentPagesTests(StatisticsTestCase):
@@ -262,65 +316,137 @@ class AgentPagesTests(StatisticsTestCase):
         super().setUp()
         self.login(admin=True)
 
-    def agents(self, **params):
-        response = self.client.get(
+    def ask_list(self, **params):
+        return self.client.get(
             reverse("dashboard:facilitators:facilitators_list"), params, **AJAX
         )
+
+    def agents(self, **params):
         return {
-            f.username: f.task_completion_status
-            for f in response.context["facilitators"]
+            agent.username: agent.progress.percentage
+            for agent in self.ask_list(**params).context["facilitators"]
         }
 
     def test_list(self):
         self.assertEqual(
-            self.agents(),
-            {"ALI_A": 66.67, "BIO_B": 33.33, "CHABI_C": 100, "testFC": 0},
+            self.agents(), {"ALI_A": 66.67, "BIO_B": 33.33, "CHABI_C": 100}
         )
+        self.assertEqual(self.agents(state="test"), {"testFC": 0})
 
     def test_list_filters(self):
         for params, expected in [
-            ({"id_village": "15"}, {"BIO_B"}),
-            ({"id_village": "23"}, {"BIO_B"}),
-            ({"id_departement": "20"}, {"BIO_B"}),
-            ({"id_arrondissement": "12", "id_role": "SC"}, {"CHABI_C"}),
-            ({"id_role": "SC"}, {"CHABI_C"}),
+            ({"village": "15"}, {"BIO_B"}),
+            ({"village": "23"}, {"BIO_B"}),
+            ({"departement": "20"}, {"BIO_B"}),
+            ({"departement": "10", "village": "13"}, {"ALI_A"}),
+            ({"arrondissement": "12", "role": "SC"}, {"CHABI_C"}),
+            ({"role": "SC"}, {"CHABI_C"}),
+            ({"q": "bio"}, {"BIO_B"}),
+            ({"q": "tasso"}, {"ALI_A"}),
+            ({"q": "rien"}, set()),
+            ({"state": "done"}, {"CHABI_C"}),
+            ({"state": "low"}, set()),
             ({"is_training": "True"}, set()),
         ]:
             with self.subTest(params=params):
                 self.assertEqual(set(self.agents(**params)), expected)
 
+    def test_list_states(self):
+        self.create_agent("NEUF", "FC", "M. NEUF", ["14"])
+        self.add_file(self.fc, "file:///data/photo.jpg")
+        self.add_file(self.sc, "https://storage/photo.jpg")
+        for day, three, six in [
+            (date(2026, 1, 1), {"NEUF", "CHABI_C"}, {"NEUF"}),
+            (date(2026, 1, 3), {"NEUF", "CHABI_C", "BIO_B"}, {"NEUF"}),
+            (
+                date(2026, 4, 5),
+                {"NEUF", "CHABI_C", "BIO_B", "ALI_A"},
+                {"NEUF", "CHABI_C", "BIO_B"},
+            ),
+        ]:
+            with self.subTest(day=day):
+                with mock.patch("dashboard.activity.local_today", return_value=day):
+                    self.assertEqual(set(self.agents(state="inactive3")), three)
+                    self.assertEqual(set(self.agents(state="inactive6")), six)
+        self.assertEqual(set(self.agents(state="not_sent")), {"ALI_A"})
+
+    def test_list_order_and_pages(self):
+        for sort, expected in [
+            ("name", ["ALI_A", "BIO_B", "CHABI_C"]),
+            ("-name", ["CHABI_C", "BIO_B", "ALI_A"]),
+            ("progress", ["BIO_B", "ALI_A", "CHABI_C"]),
+            ("-activity", ["ALI_A", "BIO_B", "CHABI_C"]),
+            ("levels", ["CHABI_C", "ALI_A", "BIO_B"]),
+            ("x", ["ALI_A", "BIO_B", "CHABI_C"]),
+        ]:
+            with self.subTest(sort=sort):
+                self.assertEqual(list(self.agents(sort=sort)), expected)
+        with mock.patch("dashboard.facilitators.views.AGENTS_BY_PAGE", 2):
+            self.assertEqual(list(self.agents(sort="name", page=2)), ["CHABI_C"])
+
     def task_list(self, **params):
         url = reverse("dashboard:facilitators:task_list", args=[self.fc.no_sql_db_name])
         return self.client.get(url, params, **AJAX)
 
+    def count_tasks(self, **params):
+        return self.task_list(**params).context["page"].paginator.count
+
     def test_task_list_counts_only_what_is_given_to_the_agent(self):
-        response = self.task_list(index=0, offset=4)
-        self.assertEqual(response.context["total_tasks"], 6)
-        self.assertEqual(response.context["total_tasks_completed"], 4)
-        self.assertEqual(len(response.context["tasks"]), 4)
-        self.assertEqual(
-            {
-                i["name"]: (i["total_tasks_completed"], i["total_tasks_uncompleted"])
-                for i in response.context["administrative_levels_with_infos"]
-            },
-            {"GAH": (3, 0), "TASSO": (1, 2)},
-        )
-        self.assertContains(response, "Octobre 2025")
+        self.assertEqual(self.count_tasks(), 6)
+        with mock.patch("dashboard.facilitators.views.TASKS_BY_PAGE", 4):
+            self.assertEqual(len(self.task_list().context["rows"]), 4)
+            response = self.task_list(page=2)
+            self.assertEqual(len(response.context["rows"]), 2)
+            self.assertContains(response, "2 / 2")
 
     def test_task_list_filters(self):
-        self.assertEqual(
-            self.task_list(administrative_level="14").context["total_tasks"], 3
-        )
-        self.assertEqual(self.task_list(activity="A2").context["total_tasks"], 2)
-        # a village of another agent
-        self.assertEqual(
-            self.task_list(administrative_level="15").context["total_tasks"], 0
-        )
+        self.add_file(self.fc, "file:///data/photo.jpg")
+        for params, number in [
+            ({"administrative_level": "14"}, 3),
+            ({"activity": "A2"}, 2),
+            ({"phase": self.phase.name, "activity": "A2"}, 2),
+            ({"administrative_level": "15"}, 0),  # a village of another agent
+            ({"status": "completed"}, 4),
+            ({"status": "remaining"}, 2),
+            ({"status": "not_sent"}, 1),
+        ]:
+            with self.subTest(params=params):
+                self.assertEqual(self.count_tasks(**params), number)
 
-    def test_profile_shows_the_last_activity(self):
+    def test_task_shows_its_form_and_its_files(self):
+        self.add_file(self.fc, "https://storage/a/photo.jpg?signature=1")
+        doc = self.add_file(self.fc, "file:///data/photo.jpg")
+        doc["form"] = [
+            {
+                "options": {
+                    "fields": {
+                        "membres": {"label": "Membres du comité", "fields": {}},
+                    }
+                }
+            }
+        ]
+        doc["form_response"] = [
+            {"membres": [{"nomComplet": "Orou <b>", "present": True}]}
+        ]
+        response = self.task_list()
+        self.assertContains(response, "Membres du comité")
+        self.assertContains(response, "Orou &lt;b&gt;")
+        self.assertContains(response, "<dd>Oui</dd>")
+        self.assertContains(response, "Restée sur le téléphone")
+        self.assertNotContains(response, "signature=1")
+
+    def test_profile(self):
         url = reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
-        activity = self.client.get(url).context["activity"]
-        self.assertEqual(activity.last_work, datetime(2025, 10, 12, 18, 30, 2))
+        response = self.client.get(url)
+        context = response.context
+        self.assertEqual(
+            context["activity"].last_work, datetime(2025, 10, 12, 18, 30, 2)
+        )
+        self.assertEqual(context["levels"], [("TASSO", (1, 3)), ("GAH", (3, 3))])
+        self.assertEqual(context["zones"], ["NIKKI (BORGOU)"])
+        self.assertContains(response, "Octobre 2025")
+        # the bars need a dot, whatever the language of the page
+        self.assertContains(response, "width: 66.7%")
 
     def test_pages_never_write_to_couchdb(self):
         before = {
@@ -328,15 +454,10 @@ class AgentPagesTests(StatisticsTestCase):
         }
         self.task_list()
         self.agents()
-        self.client.get(reverse("dashboard:diagnostics:diagnostics"))
+        self.client.get(reverse("dashboard:diagnostics:results"), **AJAX)
         after = {
             name: {k: dict(v) for k, v in db.items()} for name, db in self.couch.items()
         }
-        for name in before:
-            docs = after[name].values()
-            for doc in docs:  # added in memory for the display only
-                for key in ("phase_order", "activity_order"):
-                    doc.pop(key, None)
         self.assertEqual({n: after[n] for n in before}, before)
         self.assertEqual([db.writes for db in self.couch.values() if db.writes], [])
 
@@ -454,6 +575,7 @@ class LocalityListTests(StatisticsTestCase):
                 "phase": ["Ph1", "Ph2"],
                 "activity": ["A1", "A2"],
                 "task": ["T1", "T2", "T3"],
+                "status": ["completed", "remaining", "not_sent"],
             },
         )
 

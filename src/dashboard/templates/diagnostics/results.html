@@ -1,0 +1,100 @@
+{% load custom_tags %}
+{% if unavailable %}
+    <div class="alert alert-warning">
+        Les données de {{ unavailable }} agent(s) n'ont pas pu être lues : les chiffres sont incomplets.
+    </div>
+{% endif %}
+<section class="banner">
+    <div>
+        <h1>{{ summary.total.percentage|floatformat:"-1" }} % des tâches sont terminées</h1>
+        <p>{{ summary.total.completed }} sur {{ summary.total.total }}, {% if zone %}{{ zone.name }} ({{ zone.type }}){% else %}tous les départements{% endif %}</p>
+        <dl>
+            <div><dt>Agents</dt><dd>{{ nbr_agents }}</dd></div>
+            {% for role, count in roles.items %}<div><dt>{{ role }}</dt><dd>{{ count }}</dd></div>{% endfor %}
+            <div><dt>Villages</dt><dd>{{ nbr_villages }}</dd></div>
+        </dl>
+    </div>
+    {% include "common/meter.html" with percentage=summary.total.percentage %}
+</section>
+
+<div class="figures">
+    <div><b>{{ recent }} / {{ nbr_agents }}</b>agents actifs ces 30 derniers jours</div>
+    <a href="{{ links.inactive3 }}"><b>{{ inactive.three }}</b>sans activité depuis 3 mois</a>
+    <a href="{{ links.inactive6 }}"><b>{{ inactive.six }}</b>sans activité depuis 6 mois</a>
+    {# the list of the agents has no filter on the tasks #}
+    {% if filtered %}<div>{% else %}<a href="{{ links.low }}">{% endif %}<b>{{ low }}</b>agents à 30 % ou moins{% if filtered %}</div>{% else %}</a>{% endif %}
+    {% if filtered %}<div>{% else %}<a href="{{ links.not_sent }}">{% endif %}<b>{{ not_sent }}</b>pièces restées sur un téléphone{% if filtered %}</div>{% else %}</a>{% endif %}
+</div>
+
+<div class="panel-grid">
+    <div class="panel w7">
+        <h2>Progression par localité</h2>
+        <div class="table-responsive">
+            <table class="list" id="groups">
+                <thead><tr><th>Localité</th><th>FC (villages)</th><th>SC (arrondissements)</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for group in groups %}
+                    <tr>
+                        <td>{% if group.level %}<button type="button" class="link" data-set="{{ group.field }}={{ group.level.id }}">{{ group.name }}</button>{% else %}{{ group.name }}{% endif %}</td>
+                        <td>{% include "common/progress_cell.html" with progress=group.fc counts=True %}</td>
+                        <td>{% include "common/progress_cell.html" with progress=group.sc counts=True %}</td>
+                        <td>{% include "common/progress_cell.html" with progress=group.total counts=True %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune tâche.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel w5">
+        <h2>Agents selon leur progression</h2>
+        <ul class="progress-rows">
+            {% for band in bands %}
+                <li><span>{{ band.label }}</span><span class="meter plain"><i style="width: {{ band.width }}%"></i></span><span>{{ band.count }}</span></li>
+            {% endfor %}
+        </ul>
+        <p class="sub mt-3 mb-0">Dont {{ done }} agent{{ done|pluralize }} à 100 %. La progression porte sur toutes les localités de l'agent.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Agents actifs par mois</h2>
+    <div class="chips">
+        <button type="button" data-set="year=" aria-pressed="{{ year|yesno:'false,true' }}">12 derniers mois</button>
+        {% for value in years %}
+            <button type="button" data-set="year={{ value }}" aria-pressed="{% if value == year %}true{% else %}false{% endif %}">{{ value }}</button>
+        {% endfor %}
+    </div>
+    <div class="key"><span><i></i>FC</span><span><i class="sc"></i>SC</span>{% if others %}<span><i class="other"></i>Autres</span>{% endif %}</div>
+    <ol class="months">
+        {% for column in columns %}
+            <li title="{{ column.month|date:"F Y"|capfirst }} : {% for key, label, count, height in column.parts %}{{ count }} {{ label }}{% if not forloop.last %}, {% endif %}{% empty %}aucun{% endfor %}">
+                <span class="plot">{% if column.total %}<span class="value">{{ column.total }}</span>{% endif %}{% for key, label, count, height in column.parts reversed %}<i class="{{ key }}" style="height: {{ height }}%"></i>{% endfor %}</span>
+                {% include "common/month.html" with month=column.month %}
+            </li>
+        {% endfor %}
+    </ol>
+    {% if months %}
+        <details class="mt-3">
+            <summary>Tableau de tous les mois, hommes et femmes</summary>
+            <div class="short-table">
+                <table class="list" id="months">
+                    <thead><tr><th>Mois</th><th>SC (masculin)</th><th>SC (féminin)</th><th>FC (masculin)</th><th>FC (féminin)</th><th>Total</th></tr></thead>
+                    <tbody>
+                    {% for month, count in months %}
+                        <tr>
+                            <td>{{ month|date:"F Y"|capfirst }}</td>
+                            <td>{{ count|get:"SC_M."|default:0 }}</td>
+                            <td>{{ count|get:"SC_Mme"|default:0 }}</td>
+                            <td>{{ count|get:"FC_M."|default:0 }}</td>
+                            <td>{{ count|get:"FC_Mme"|default:0 }}</td>
+                            <td>{{ count.total }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    {% endif %}
+</div>

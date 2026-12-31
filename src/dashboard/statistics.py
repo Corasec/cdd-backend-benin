@@ -28,6 +28,7 @@ FIELDS = [
     "completed",
     "completed_date",
     "last_updated",
+    "attachments",
 ]
 
 
@@ -37,6 +38,7 @@ class AgentTask(NamedTuple):
     completed: bool
     completed_date: Optional[datetime]
     last_updated: Optional[datetime]
+    not_sent: int = 0  # files still on the phone
 
 
 class AgentData(NamedTuple):
@@ -47,6 +49,10 @@ class AgentData(NamedTuple):
     @property
     def progress(self):
         return Progress.of(self.tasks)
+
+    @property
+    def not_sent(self):
+        return sum(task.not_sent for task in self.tasks)
 
 
 UNAVAILABLE = AgentData(frozenset(), (), available=False)
@@ -82,6 +88,15 @@ def parse_date(value):
         return datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
     except (TypeError, ValueError):
         return None
+
+
+def is_not_sent(attachment):
+    """The file is still at its place on the phone."""
+    if not isinstance(attachment, dict):
+        return False
+    file = attachment.get("attachment")
+    uri = file.get("uri") if isinstance(file, dict) else None
+    return str(uri or "").startswith("file:")
 
 
 def assigned_level_ids(agent_doc):
@@ -121,6 +136,7 @@ def _read_agent(client, db_name):
                 bool(doc.get("completed")),
                 parse_date(doc.get("completed_date")),
                 parse_date(doc.get("last_updated")),
+                sum(map(is_not_sent, doc.get("attachments") or [])),
             )
             for doc in docs
             # a locality given to another agent keeps its old tasks here

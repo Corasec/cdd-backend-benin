@@ -1,11 +1,14 @@
 from django import forms
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404
 from authentication.models import Facilitator
-from dashboard.statistics import MAX_DOCUMENTS, get_levels
-from dashboard.utils import strip_accents
-from no_sql_client import NoSQLClient
+from dashboard.filters import (
+    PROCESS_LABELS,
+    LevelFilterForm,
+    cascade_field,
+    set_cascade,
+)
+from dashboard.statistics import get_levels
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE, AGENT_ROLE_CH
 from dashboard.agents import (
     LEVEL_OF_ROLE,
@@ -14,62 +17,62 @@ from dashboard.agents import (
     working_level_ids,
 )
 
+TASK_STATUS = [
+    ("", "Tous les statuts"),
+    ("completed", "Terminées"),
+    ("remaining", "À faire"),
+    ("not_sent", "Pièce non envoyée"),
+]
+
 
 class FilterTaskForm(forms.Form):
-    administrative_level = forms.ChoiceField()
-    phase = forms.ChoiceField()
-    activity = forms.ChoiceField()
-    task = forms.ChoiceField()
+    administrative_level = forms.ChoiceField(label="Localité")
+    phase = cascade_field("phase")
+    activity = cascade_field("activity")
+    task = cascade_field("task")
+    status = forms.ChoiceField(label="Statut", choices=TASK_STATUS)
 
-    def __init__(self, *args, **kwargs):
-        facilitator_db_name = kwargs["initial"]["facilitator_db_name"]
+    def __init__(self, *args, agent, docs, **kwargs):
+        """`docs`: the documents of the agent; its tasks are filtered by name."""
         super().__init__(*args, **kwargs)
-        facilitator = get_object_or_404(Facilitator, no_sql_db_name=facilitator_db_name)
-
-        # the names come from the documents of the agent: the list is filtered with them
-        docs = (
-            NoSQLClient()
-            .get_db(facilitator_db_name)
-            .get_query_result(
-                {"type": {"$in": ["facilitator", "phase", "activity", "task"]}},
-                fields=[
-                    "_id",
-                    "type",
-                    "name",
-                    "order",
-                    "phase_id",
-                    "phase_name",
-                    "activity_name",
-                    "administrative_levels",
-                ],
-                raw_result=True,
-                limit=MAX_DOCUMENTS,
-            )["docs"]
-        )
         by_type = {"facilitator": [], "phase": [], "activity": [], "task": []}
         for doc in docs:
-            by_type[doc["type"]].append(doc)
+            by_type.get(doc["type"], []).append(doc)
 
-        phases = {doc["name"]: (doc["order"],) for doc in by_type["phase"]}
-        phase_orders = {doc["_id"]: (doc["order"],) for doc in by_type["phase"]}
-        activities = {
-            doc["name"]: phase_orders.get(doc["phase_id"], (0,)) + (doc["order"],)
-            for doc in by_type["activity"]
-        }
-        tasks = {
-            doc["name"]: phases.get(doc["phase_name"], (0,))
-            + activities.get(doc["activity_name"], (0, 0))[-1:]
-            + (doc["order"],)
-            for doc in by_type["task"]
-        }
-        for field, names in [
-            ("phase", phases),
-            ("activity", activities),
-            ("task", tasks),
-        ]:
-            self.fields[field].widget.choices = [("", "")] + [
-                (name, name) for name in sorted(names, key=names.get)
+        phases = {doc["_id"]: doc for doc in by_type["phase"]}
+        phase_orders = {doc["name"]: doc["order"] for doc in by_type["phase"]}
+        # {(name, name of the parent): place in the list}
+        activities = {}
+        for doc in by_type["activity"]:
+            phase = phases.get(doc["phase_id"], {})
+            key = (doc["name"], phase.get("name", ""))
+            activities[key] = (phase.get("order", 0), doc["order"])
+        tasks = {}
+        for doc in by_type["task"]:
+            activity = (doc["activity_name"], doc["phase_name"])
+            place = activities.get(
+                activity, (phase_orders.get(doc["phase_name"], 0), 0)
+            )
+            tasks[doc["name"], doc["activity_name"]] = place + (doc["order"],)
+
+        def links(places):
+            return [
+                (name, name, parent)
+                for name, parent in sorted(places, key=lambda key: places[key])
             ]
+
+        set_cascade(
+            self,
+            {
+                "phase": [
+                    (name, name, "")
+                    for name in sorted(phase_orders, key=phase_orders.get)
+                ],
+                "activity": links(activities),
+                "task": links(tasks),
+            },
+            PROCESS_LABELS,
+        )
 
         levels = get_levels()
         assigned = {
@@ -77,11 +80,11 @@ class FilterTaskForm(forms.Form):
             for doc in by_type["facilitator"][:1]
             for level in doc["administrative_levels"]
             if str(level["id"]) in levels
-            and levels[str(level["id"])].type == LEVEL_OF_ROLE.get(facilitator.role)
+            and levels[str(level["id"])].type == LEVEL_OF_ROLE.get(agent.role)
         }
-        self.fields["administrative_level"].widget.choices = [("", "")] + sorted(
-            assigned.items(), key=lambda item: item[1]
-        )
+        self.fields["administrative_level"].choices = [
+            ("", "Toutes les localités")
+        ] + sorted(assigned.items(), key=lambda item: item[1])
 
 
 def set_first_level(form):
@@ -239,19 +242,10 @@ class ImportAgentsForm(forms.Form):
         return file
 
 
-class FilterFacilitatorForm(forms.Form):
-    departement = forms.ChoiceField()
-    commune = forms.ChoiceField()
-    arrondissement = forms.ChoiceField()
-    village = forms.ChoiceField()
-    role = forms.ChoiceField()
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        levels = get_levels()
-        for level_type in ADMINISTRATIVE_LEVEL_TYPE.values:
-            field = self.fields[strip_accents(level_type)]
-            field.widget.choices = levels.choices(level_type)
-
-        self.fields["role"].widget.choices = AGENT_ROLE_CH
+class FilterFacilitatorForm(LevelFilterForm):
+    role = forms.ChoiceField(
+        required=False,
+        label="Rôle",
+        choices=[("", "Tous les rôles")]
+        + [(role, role) for role, _ in AGENT_ROLE_CH[1:]],
+    )

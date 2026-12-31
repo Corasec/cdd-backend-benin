@@ -55,11 +55,8 @@ class RolesTests(StatisticsTestCase):
         for name, url in self.routes():
             if WRITING.search(name):
                 continue
-            query = {}
-            if name.endswith("get_tasks_diagnostics_view"):
-                query = {"type": "phase", "sql_id": self.phase.pk}
             with self.subTest(name=name):
-                response = self.client.get(url, query, **AJAX)
+                response = self.client.get(url, **AJAX)
                 self.assertEqual(response.status_code, 200)
                 opened += 1
                 html = response.content.decode()

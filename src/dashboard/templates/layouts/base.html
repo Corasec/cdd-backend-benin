@@ -1,7 +1,7 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     {% include 'layouts/head.html' %}
     {% block extracss %}{% endblock %}
@@ -24,7 +24,7 @@
                     <!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            {% for item in breadcrumb %}
+                            {% if breadcrumb|length > 1 %}{% for item in breadcrumb %}
                                 {% if item.url %}
                                     <li class="breadcrumb-item">
                                         <a href="{{ item.url }}">{{ item.title }}</a>
@@ -34,9 +34,7 @@
                                         {{ item.title }}
                                     </li>
                                 {% endif %}
-                            {% empty %}
-                                <li class="breadcrumb-item active">{{ title }}</li>
-                            {% endfor %}
+                            {% endfor %}{% endif %}
                         </ol>
                     </div>
                     <!-- /.col -->

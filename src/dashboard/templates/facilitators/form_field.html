@@ -1,0 +1,23 @@
+{% load custom_tags %}
+{% if field.value|checkType:"dict" %}
+    <fieldset>
+        <legend>{{ field.name }}</legend>
+        {% for child in field.value.values %}{% include "facilitators/form_field.html" with field=child %}{% endfor %}
+    </fieldset>
+{% elif field.value|checkType:"list" %}
+    <fieldset>
+        <legend>{{ field.name }}</legend>
+        {% for item in field.value %}
+            {% if item|checkType:"dict" %}
+                <fieldset>
+                    <legend>{{ forloop.counter }}</legend>
+                    {% for child in item.values %}{% include "facilitators/form_field.html" with field=child %}{% endfor %}
+                </fieldset>
+            {% else %}
+                <div>{{ item }}</div>
+            {% endif %}
+        {% endfor %}
+    </fieldset>
+{% else %}
+    <dl><dt>{{ field.name }}</dt><dd>{% if field.value is True %}Oui{% elif field.value is False %}Non{% else %}{{ field.value|default:"-" }}{% endif %}</dd></dl>
+{% endif %}

@@ -1,180 +1,30 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n bootstrap4 custom_tags %}
+{% load static %}
 
 {% block content %}
-    <div class="row">
-        <div class="col-12">
-            
-            {% if can_write %}
-            <div class="float-right mb-3">
-                <a href="{% url 'dashboard:facilitators:import' %}"
-                class="btn btn-outline-primary btn-sm rounded-xl mr-2">
-                    <i class="fa fa-file-excel mr-2"></i>
-                    Importer un fichier Excel
-                </a>
-                <a href="{% url 'dashboard:facilitators:create' %}"
-                class="btn btn-primary btn-sm rounded-xl">
-                    <i class="fa fa-plus mr-2"></i>
-                    {% translate "Create Facilitator" %}
-                </a>
-            </div>
-            {% endif %}
-
-            <div class="clearfix"></div>
-             <div class="row facilitators-filter">
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    {% bootstrap_field form.departement show_label=False %}
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    {% bootstrap_field form.commune show_label=False %}
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    {% bootstrap_field form.arrondissement show_label=False %}
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    {% bootstrap_field form.village show_label=False %}
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    {% bootstrap_field form.role show_label=False %}
-                </div>
-                <div class="col-sm-6 col-md-4 col-lg-2">
-                    <a class="btn fs12 text-bold-family text-primary pull-right p-0" style="margin-top: 8px;"
-                       id="clear_all_filters">
-                        {% translate "Clear all filters" %}
-                    </a>
-                </div>
-            </div>
-            
-            <div class="input-group mb-3 search-bar">
-                <div class="input-group-prepend">
-                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                </div>
-                <input class="form-control" id="search" placeholder="{% translate 'Search by name' %}...">
-            </div>
-
-
-            <div class="card">
-                <div class="card-body table-responsive">
-                    <div id="facilitators-list"></div>
-                </div>
-                <div class="overlay" id="spin">
-                    <i class="fas fa-2x fa-sync-alt fa-spin"></i>
-                </div>
-            </div>
+    {% if can_write %}
+        <div class="text-right mb-3">
+            <a href="{% url 'dashboard:facilitators:import' %}" class="btn btn-outline-primary">Importer un fichier Excel</a>
+            <a href="{% url 'dashboard:facilitators:create' %}" class="btn btn-primary">Créer un agent</a>
         </div>
-    </div>
-{% endblock %}
+    {% endif %}
 
-{% block javascript %}
-    {{ block.super }}
-
-
-
-    <script type="text/javascript">
-        let ids = ["id_departement", "id_commune", "id_arrondissement", "id_village"]
-        var type_field = "";
-        let spin = $('#spin');
-        let facilitators = $('#facilitators-list');
-        let administrative_level = $('#id_administrative_level');
-        let id_departement = $('#id_departement');
-        let id_commune = $('#id_commune');
-        let id_arrondissement = $('#id_arrondissement');
-        let id_village = $('#id_village');
-        let id_role = $('#id_role');
-
-        function loadFacilitators(type_field="") {
-            spin.show();
-            $.ajax({
-                type: "GET",
-                url: "{% url 'dashboard:facilitators:facilitators_list' %}",
-                data: {
-                    id_departement: id_departement.val(),
-                    id_commune: id_commune.val(),
-                    id_arrondissement: id_arrondissement.val(),
-                    id_village: id_village.val(),
-                    id_role : id_role.val(),
-                    type_field: type_field,
-                    is_training: "{{ is_training }}",
-                    is_develop: "{{ is_develop }}"
-                },
-                success: function (response) {
-                    spin.hide();
-                    
-                    facilitators.html(response);
-                },
-                error: function (data) {
-                    spin.hide();
-                    alert(error_server_message + "Error " + data.status);
-                }
-            });
-        }
-
-        loadFacilitators();
-
-        $('.facilitators-filter input').on('change keyup', function () {
-            if (!$(this).val()) {
-                loadFacilitators();
-            }
-        });
-
-        $('.facilitators-filter select').on('change', function () {
-            type_field = "";
-            if($(this).attr('id') && $(this).val()){
-                type_field = $(this).attr('id').split('_')[1];
-                for(let i=0; i<ids.length; i++){
-                    if(!(ids[i]==$(this).attr('id'))){
-                        $("#"+ids[i]).val(null).trigger('change.select2');
-                    }
-                }
-            }
-            if (type_field == "" && $('#id_role').val()){
-                type_field = $('#id_role').attr('id').split('_')[1];
-                loadFacilitators(type_field);
-                console.log("enter role");
-            }else{
-                console.log("type_field: ", type_field);
-                loadFacilitators(type_field);
-            }
-            
-        });
-
-        $("#clear_all_filters").on("click", function () {
-            $('.facilitators-filter input').val('');
-            $('.facilitators-filter select').val(null).trigger('change.select2');
-            loadFacilitators();
-        });
-
-    </script>
-
-
+    <form class="filters" data-results="#agents" data-url="{% url 'dashboard:facilitators:facilitators_list' %}" data-address>
+        <input type="hidden" name="is_training" value="{{ is_training }}" data-private>
+        <input type="hidden" name="is_develop" value="{{ is_develop }}" data-private>
+        {% if is_training %}<input type="hidden" name="training" value="1" data-private>{% endif %}
+        {% if is_develop %}<input type="hidden" name="develop" value="1" data-private>{% endif %}
+        <input type="hidden" name="state" value="{{ request.GET.state }}">
+        <input type="hidden" name="sort" value="{{ request.GET.sort }}">
+        <input type="hidden" name="page" value="{{ request.GET.page }}">
+        <div class="wide">
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Nom, identifiant ou localité" aria-label="Rechercher un agent">
+        </div>
+        {% include "common/filter_fields.html" %}
+    </form>
+    <div id="agents" data-results-box aria-live="polite"></div>
 {% endblock %}
 
 {% block select2 %}
-    <script type="text/javascript">
-        $("#id_departement").select2({
-            placeholder: "{% translate 'Département' %}",
-            allowClear: true
-        });
-        $("#id_commune").select2({
-            placeholder: "{% translate 'Commune' %}",
-            allowClear: true,
-        });
-        $("#id_arrondissement").select2({
-            placeholder: "{% translate 'Arrondissement' %}",
-            allowClear: true,
-        });
-        $("#id_village").select2({
-            placeholder: "{% translate 'Village' %}",
-            allowClear: true,
-        });
-        $("#id_role").select2({
-            placeholder: "Role",
-            allowClear: true,
-        });
-
-        $('b[role="presentation"]').hide();
-        $('.select2-selection__arrow').append(
-            '<i class="fas fa-chevron-circle-down text-primary" style="margin-top:12px;"></i>');
-
-    </script>
-{% endblock select2 %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

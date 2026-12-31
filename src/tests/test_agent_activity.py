@@ -144,8 +144,8 @@ class ActivityPagesTests(ProjectTestCase):
             ("facilitators_list", []),
         ]:
             url = reverse(f"dashboard:facilitators:{name}", args=args)
-            data = {"is_training": "False", "is_develop": "False"}
+            data = {"state": "test"}  # its name makes it a test account
             self.assertContains(self.client.get(url, data), "09/03/2026")
-        url = reverse("dashboard:facilitators:task_list", args=[agent.no_sql_db_name])
+        url = reverse("dashboard:facilitators:detail", args=[agent.no_sql_db_name])
         response = self.client.get(url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertContains(response, "Mars 2026")
