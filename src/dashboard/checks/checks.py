@@ -39,11 +39,11 @@ class HiddenWork(NamedTuple):
     completed: bool
 
     @classmethod
-    def of(cls, task, levels):
+    def of(cls, task, levels, status):
         missing = [
             version.missing
             for version in task.other_versions.all()
-            if version.status == version.TO_REVIEW
+            if version.status == status
         ]
         return cls(
             task,
@@ -83,16 +83,20 @@ class Checks:
         places = self.get_places()
         self.uncovered = [p for p in places if not p.shares]
         self.shared = [p for p in places if len(p.shares) > 1]
-        self.hidden = self.get_hidden([agent.pk for agent in everyone])
+        ids = [agent.pk for agent in everyone]
+        self.hidden = self.get_hidden(ids, OtherVersion.TO_REVIEW)
+        waiting = {row.task.pk for row in self.hidden}
+        reviewed = self.get_hidden(ids, OtherVersion.REVIEWED)
+        self.reviewed = [row for row in reviewed if row.task.pk not in waiting]
 
-    def get_hidden(self, agent_ids):
+    def get_hidden(self, agent_ids, status):
         """The tasks with some work received that the dashboard does not show."""
         tasks = (
             AgentTask.objects.filter(
                 agent__in=agent_ids,
                 level_id__in=self.zone,
                 removed=False,
-                other_versions__status=OtherVersion.TO_REVIEW,
+                other_versions__status=status,
             )
             .distinct()
             .select_related("agent", "task")
@@ -101,7 +105,7 @@ class Checks:
             )
             .defer("answers", "task__form")
         )
-        rows = [HiddenWork.of(task, self.levels) for task in tasks]
+        rows = [HiddenWork.of(task, self.levels, status) for task in tasks]
         return sorted(
             rows, key=lambda row: (listing.get_sort_name(row.agent), row.level.name)
         )

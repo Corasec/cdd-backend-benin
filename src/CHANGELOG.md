@@ -6,6 +6,9 @@ List of features add to the project
 
 - Photos : un clic les affiche en grand sur la page, avec la photo précédente et la suivante de la même tâche. Un clic
   sur la photo l'agrandit encore. Les PDF s'ouvrent toujours dans un onglet.
+- Versions cachées : « Garder la version la plus récente » pour toute la liste, après une page de contrôle. Les tâches où
+  la plus récente contient moins de réponses sont à part et ne sont pas cochées. Les choix déjà faits se retrouvent sous
+  la liste, pour les revoir ou les annuler.
 - Modèle nginx : envois acceptés jusqu'à 100 Mo, comme Django. L'application 1.0.0 envoie ses photos en taille réelle.
 
 ## v1.5.0 - 2026-12-31

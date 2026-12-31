@@ -1,9 +1,12 @@
+import logging
+from itertools import groupby
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.translation import gettext, gettext_lazy
+from django.utils.translation import gettext, gettext_lazy, ngettext
 from django.views import generic
 
 from authentication.permissions import AdminPermissionRequiredMixin
@@ -18,6 +21,8 @@ from dashboard.mixins import AJAXRequestMixin, PageMixin
 from dashboard.models import Change
 from fieldwork import versions
 from fieldwork.models import AgentTask, OtherVersion
+
+logger = logging.getLogger(__name__)
 
 # {key: (title, explanation)}, in the order of the page; the key is an attribute of Checks
 LISTS = {
@@ -97,6 +102,7 @@ class ChecksResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateVi
             title=title,
             help_text=help_text,
             rows=getattr(checks, current),
+            reviewed=checks.reviewed,
             unavailable=checks.unavailable,
             query=self.request.GET.urlencode(),
             **kwargs,
@@ -169,6 +175,16 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
         )
 
 
+def get_names(questions):
+    names = [question.name or gettext("tâche terminée") for question in questions]
+    return ", ".join(names) or gettext("rien")
+
+
+def record_choice(user, task, level_name, value):
+    name = f"{task.task.name}, {level_name}, {task.agent.username}"
+    save(user, Change.UPDATE, "task", task.pk, name, [["taken", None, value]])
+
+
 class VersionsMixin(AdminPermissionRequiredMixin):
     """One task of an agent, and its hidden versions."""
 
@@ -180,9 +196,7 @@ class VersionsMixin(AdminPermissionRequiredMixin):
         return task
 
     def record(self, task, value):
-        name = f"{task.task.name}, {task.level_name}, {task.agent.username}"
-        values = [["taken", None, value]]
-        save(self.request.user, Change.UPDATE, "task", task.pk, name, values)
+        record_choice(self.request.user, task, task.level_name, value)
 
 
 class VersionsView(PageMixin, VersionsMixin, generic.TemplateView):
@@ -222,8 +236,7 @@ class VersionsView(PageMixin, VersionsMixin, generic.TemplateView):
         except AgentError as error:
             messages.error(request, str(error), extra_tags="danger")
             return redirect("dashboard:checks:versions", pk)
-        names = [q.name or gettext("tâche terminée") for q in taken]
-        self.record(task, ", ".join(names) or gettext("rien"))
+        self.record(task, get_names(taken))
         messages.success(request, gettext("Votre choix est enregistré."))
         return redirect(f"{reverse('dashboard:checks:list')}?list=hidden")
 
@@ -239,6 +252,99 @@ class VersionsCancelView(VersionsMixin, generic.View):
         except AgentError as error:
             messages.error(request, str(error), extra_tags="danger")
         return redirect("dashboard:checks:versions", pk)
+
+
+class RecentVersionsView(PageMixin, AdminPermissionRequiredMixin, generic.TemplateView):
+    """Keeps the most recent version for all the tasks of the list, with its filters.
+
+    The tasks where it has less answers are apart: a person has to tick them.
+    """
+
+    template_name = "checks/recent.html"
+    title = gettext_lazy("Garder la version la plus récente")
+    active_level1 = "checks"
+
+    @property
+    def breadcrumb(self):
+        return [
+            {"url": self.get_list_url(), "title": gettext("À vérifier")},
+            {"url": "", "title": self.title},
+        ]
+
+    def get_list_url(self):
+        query = self.request.GET.copy()
+        query["list"] = "hidden"
+        return f"{reverse('dashboard:checks:list')}?{query.urlencode()}"
+
+    def get_rows(self):
+        """[(line of the list, `Recent`)]"""
+        rows = get_checks(self.request.GET).hidden
+        tasks = AgentTask.objects.select_related("agent", "task", "version")
+        tasks = tasks.in_bulk([row.task.pk for row in rows])
+        return [
+            (row._replace(task=task), versions.get_recent(task))
+            for row in rows
+            if (task := tasks.get(row.task.pk))
+        ]
+
+    def get_context_data(self, **kwargs):
+        rows = self.get_rows()
+        return super().get_context_data(
+            simple=[row for row in rows if row[1].is_simple],
+            doubtful=[row for row in rows if not row[1].is_simple],
+            list_url=self.get_list_url(),
+            **kwargs,
+        )
+
+    def post(self, request):
+        # the revision seen: a task sent again since then has to be looked at again
+        chosen = set(request.POST.getlist("tasks"))
+        rows = [
+            r
+            for r in self.get_rows()
+            if f"{r[0].task.pk}:{r[0].task.couch_rev}" in chosen
+        ]
+        rows.sort(key=lambda row: row[0].task.agent_id)
+        done = 0
+        for _, group in groupby(rows, key=lambda row: row[0].task.agent_id):
+            done += self.decide(list(group))
+        if done:
+            text = ngettext(
+                "Votre choix est enregistré pour {n} tâche.",
+                "Votre choix est enregistré pour {n} tâches.",
+                done,
+            )
+            messages.success(request, text.format(n=done))
+        if not chosen:
+            messages.error(
+                request, gettext("Aucune tâche cochée."), extra_tags="danger"
+            )
+        elif done < len(chosen):
+            text = ngettext(
+                "{n} tâche n'a pas été traitée : elle a changé entre-temps, ou les données de l'agent n'ont pas pu être lues.",
+                "{n} tâches n'ont pas été traitées : elles ont changé entre-temps, ou les données des agents n'ont pas pu être lues.",
+                len(chosen) - done,
+            )
+            messages.error(
+                request, text.format(n=len(chosen) - done), extra_tags="danger"
+            )
+        return redirect(self.get_list_url())
+
+    def decide(self, rows):
+        """All the tasks of an agent, or none; returns how many are done."""
+        agent = rows[0][0].task.agent
+        try:
+            taken = versions.decide_all(
+                agent, [(r.task, recent.answers) for r, recent in rows]
+            )
+        except Exception:
+            logger.exception("Versions of agent %s not chosen", agent.pk)
+            return 0
+        for (row, _), questions in zip(rows, taken, strict=True):
+            record_choice(
+                self.request.user, row.task, row.level.name, get_names(questions)
+            )
+        return len(rows)
 
 
 def place_cells(place):

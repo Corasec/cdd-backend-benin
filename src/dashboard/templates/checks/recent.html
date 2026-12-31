@@ -1,0 +1,23 @@
+{% extends 'layouts/base.html' %}
+{% load custom_tags i18n %}
+
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        <section class="panel blue">
+            <h2>{% translate 'La plus récente est aussi remplie, ou plus' %} ({{ simple|length }})</h2>
+            <p>{% translate "Pour chaque réponse, la version la plus récente est gardée. Ce qui n'existe que dans une version est toujours repris." %}</p>
+            {% if simple %}{% include "checks/recent_rows.html" with rows=simple checked=True %}{% else %}<p>{% translate 'Rien à vérifier ici.' %}</p>{% endif %}
+        </section>
+        {% if doubtful %}
+            <section class="panel blue">
+                <h2>{% translate 'À comparer une par une' %} ({{ doubtful|length }})</h2>
+                <p>{% translate "Ici, une version plus ancienne contient plus de réponses, ou une date est inconnue. Ces tâches ne sont pas cochées : comparez-les d'abord." %}</p>
+                {% include "checks/recent_rows.html" with rows=doubtful checked=False %}
+            </section>
+        {% endif %}
+        <p>{% translate "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent." %} {% translate 'Chaque choix peut être annulé ensuite.' %}</p>
+        <button type="submit" class="btn btn-primary">{% translate 'Garder la plus récente pour les tâches cochées' %}</button>
+        <a href="{{ list_url }}" class="btn btn-link">{% translate 'Annuler' %}</a>
+    </form>
+{% endblock %}

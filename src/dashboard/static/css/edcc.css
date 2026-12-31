@@ -136,7 +136,9 @@ b, strong { font-weight: 600; }
 .bulk { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .bulk > span { flex: 1 1 200px; color: var(--soft); }
 .bulk .select2-container { flex: 0 1 280px; }
-.accounts input[type=checkbox] { width: 18px; height: 18px; }
+.accounts input[type=checkbox], .picks input[type=checkbox] { width: 18px; height: 18px; }
+.picks label { margin: 0; font-weight: 600; }
+.picks .less { color: var(--alert); }
 .accounts td:first-child, .accounts th:first-child { width: 40px; }
 /* tabs */
 .chips { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -267,6 +269,10 @@ body:has(.viewer[open]) { overflow: hidden; }
     .stack .check:empty { display: none; }
     .stack .full, .stack .check { grid-column: 1 / -1; }
     .stack .large-only { display: none; }
+    .stack.picks tr { grid-template-columns: 32px minmax(0, 1fr); }
+    .stack.picks td { grid-column: 2; text-align: left; }
+    .stack.picks td:first-child { grid-column: 1; }
+    .picks [data-label]::before { display: block; content: attr(data-label); color: var(--soft); font-size: 14px; }
     .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 16px 16px; }
     .panel { padding: 16px; }
     .main-header.navbar { padding: 0 6px; }

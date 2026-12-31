@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:34+0000\n"
+"POT-Creation-Date: 2026-12-31 21:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -389,20 +389,44 @@ msgstr "No"
 msgid "a-verifier"
 msgstr "to-check"
 
-msgid "La tâche a changé entre-temps. Vérifiez à nouveau."
-msgstr "The task has changed in the meantime. Please check again."
-
 msgid "tâche terminée"
 msgstr "task completed"
 
 msgid "rien"
 msgstr "nothing"
 
+msgid "La tâche a changé entre-temps. Vérifiez à nouveau."
+msgstr "The task has changed in the meantime. Please check again."
+
 msgid "Votre choix est enregistré."
 msgstr "Your choice is saved."
 
 msgid "choix annulé"
 msgstr "choice cancelled"
+
+msgid "Garder la version la plus récente"
+msgstr "Keep the most recent version"
+
+msgid "Votre choix est enregistré pour {n} tâche."
+msgid_plural "Votre choix est enregistré pour {n} tâches."
+msgstr[0] "Your choice is saved for {n} task."
+msgstr[1] "Your choice is saved for {n} tasks."
+
+msgid "Aucune tâche cochée."
+msgstr "No task ticked."
+
+msgid ""
+"{n} tâche n'a pas été traitée : elle a changé entre-temps, ou les données de l'agent "
+"n'ont pas pu être lues."
+msgid_plural ""
+"{n} tâches n'ont pas été traitées : elles ont changé entre-temps, ou les données des "
+"agents n'ont pas pu être lues."
+msgstr[0] ""
+"{n} task was not processed: it has changed in the meantime, or the data of the agent "
+"could not be read."
+msgstr[1] ""
+"{n} tasks were not processed: they have changed in the meantime, or the data of the "
+"agents could not be read."
 
 #, no-python-format
 msgid "30 % ou moins"
@@ -1516,6 +1540,53 @@ msgstr "COSO project"
 msgid "Suivi du développement conduit par les communautés"
 msgstr "Monitoring of community-driven development"
 
+msgid "La plus récente est aussi remplie, ou plus"
+msgstr "The most recent is as complete, or more"
+
+msgid ""
+"Pour chaque réponse, la version la plus récente est gardée. Ce qui n'existe que dans "
+"une version est toujours repris."
+msgstr ""
+"For each answer, the most recent version is kept. What exists in one version only is "
+"always taken."
+
+msgid "Rien à vérifier ici."
+msgstr "Nothing to check here."
+
+msgid "À comparer une par une"
+msgstr "To compare one by one"
+
+msgid ""
+"Ici, une version plus ancienne contient plus de réponses, ou une date est inconnue. "
+"Ces tâches ne sont pas cochées : comparez-les d'abord."
+msgstr ""
+"Here, an older version has more answers, or a date is unknown. These tasks are not "
+"ticked: compare them first."
+
+msgid "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent."
+msgstr "The site will show your choice. Nothing changes on the phone of the agent."
+
+msgid "Chaque choix peut être annulé ensuite."
+msgstr "Each choice can be cancelled later."
+
+msgid "Garder la plus récente pour les tâches cochées"
+msgstr "Keep the most recent for the ticked tasks"
+
+msgid "Gardé du site"
+msgstr "Kept from the site"
+
+msgid "Moins de réponses que dans une autre version"
+msgstr "Fewer answers than in another version"
+
+msgid "tâche non terminée"
+msgstr "task not completed"
+
+msgid "Date inconnue"
+msgstr "Unknown date"
+
+msgid "Comparer"
+msgstr "Compare"
+
 #, python-format
 msgid ""
 "Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
@@ -1524,8 +1595,8 @@ msgstr "The data of %(n)s agent(s) could not be read: the figures are incomplete
 msgid "Exporter ces listes (Excel)"
 msgstr "Export these lists (Excel)"
 
-msgid "Rien à vérifier ici."
-msgstr "Nothing to check here."
+msgid "Garder la version la plus récente…"
+msgstr "Keep the most recent version…"
 
 msgid "Agents et travail dans la localité"
 msgstr "Agents and work in the locality"
@@ -1556,8 +1627,8 @@ msgid_plural "%(n)s réponses"
 msgstr[0] "%(n)s answer"
 msgstr[1] "%(n)s answers"
 
-msgid "Comparer"
-msgstr "Compare"
+msgid "Choix déjà faits"
+msgstr "Choices already made"
 
 msgid "Ouvrir le PDF"
 msgstr "Open the PDF"
@@ -1571,9 +1642,6 @@ msgid ""
 msgstr ""
 "For each line, choose the version to keep. An answer is taken as a whole: nothing is "
 "mixed. If in doubt, call the agent."
-
-msgid "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent."
-msgstr "The site will show your choice. Nothing changes on the phone of the agent."
 
 msgid "Tâche terminée"
 msgstr "Task completed"
