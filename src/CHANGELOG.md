@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## Prochaine version
+## v1.6.0 - 2027-01-01
 
 - API en lecture seule pour le portail de développement local : localités, processus, travail des agents. Variable
   facultative `EXPORT_API_KEY` ; sans elle, l'API est fermée.
