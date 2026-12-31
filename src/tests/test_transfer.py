@@ -1,9 +1,11 @@
 from unittest import mock
 
+from django.core.cache import caches
 from django.urls import reverse
 
 from dashboard import statistics
 from dashboard.agents import create_tasks, get_agent_doc
+from dashboard.maintenance.forms import level_choices
 from dashboard.models import MaintenanceRun
 from tests.fakes import FakeDatabase
 from tests.test_maintenance import MaintenanceTestCase, file
@@ -181,7 +183,32 @@ class TransferTests(MaintenanceTestCase):
         self.assertContains(page, link)
         url = reverse("dashboard:maintenance:start", args=[KEY])
         page = self.client.get(url, {"source": self.fc.pk, "level": "14"})
-        self.assertContains(page, '<option value="14" selected>TASSO (NIKKI)</option>')
+        self.assertContains(
+            page, '<option value="14" selected>TASSO (village, NIKKI)</option>'
+        )
+
+    def test_level_is_shown_with_the_name(self):
+        """A village often has the same name as its arrondissement."""
+        self.couch["administrative_levels"].create_document(
+            {
+                "type": "administrative_level",
+                "administrative_id": "16",
+                "name": "OUENOU",
+                "administrative_level": "village",
+                "parent_id": "12",
+            }
+        )
+        caches["statistics"].clear()
+        names = dict(level_choices())
+        self.assertEqual(names["12"], "OUENOU (arrondissement, NIKKI)")
+        self.assertEqual(names["16"], "OUENOU (village, NIKKI)")
+        self.assertEqual(names["11"], "NIKKI (commune)")
+        page = self.client.get(
+            reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
+        )
+        self.assertContains(
+            page, '<option value="" selected>Tous les villages</option>'
+        )
 
 
 class NamesakeTests(MaintenanceTestCase):
@@ -220,7 +247,7 @@ class NamesakeTests(MaintenanceTestCase):
         (place,) = response.context["rows"]
         self.assertEqual(
             {s.agent.username: s.namesake_name for s in place.shares},
-            {"ALI_A": "", "ERIC_E": "Tasso  (BASSILA)"},
+            {"ALI_A": "", "ERIC_E": "Tasso  (village, BASSILA)"},
         )
         self.assertContains(response, "Homonyme probable")
         self.assertContains(

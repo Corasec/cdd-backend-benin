@@ -11,6 +11,7 @@ from typing import NamedTuple, Optional
 
 from django.core.cache import caches
 from django.db.models import Q
+from django.utils.translation import gettext
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
@@ -214,11 +215,12 @@ class Levels(dict):
         return path
 
     def full_name(self, level):
-        """The name with the commune: several localities have the same name."""
+        """With the level and the commune: several localities have the same name."""
         commune = self.ancestor(level.id, ADMINISTRATIVE_LEVEL_TYPE.COMMUNE)
-        if commune is None or commune.id == level.id:
-            return level.name
-        return f"{level.name} ({commune.name})"
+        details = [gettext(level.type)] if level.type else []
+        if commune and commune.id != level.id:
+            details.append(commune.name)
+        return f"{level.name} ({', '.join(details)})" if details else level.name
 
     def ancestor(self, level_id, level_type):
         return next((lv for lv in self.path(level_id) if lv.type == level_type), None)
