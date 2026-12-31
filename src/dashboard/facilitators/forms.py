@@ -4,12 +4,14 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext, gettext_lazy
 from authentication.models import Facilitator
 from dashboard.filters import (
+    LEVEL_LABELS,
     PROCESS_LABELS,
     LevelFilterForm,
     cascade_field,
     set_cascade,
 )
 from dashboard.statistics import get_levels
+from dashboard.utils import strip_accents
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE, AGENT_ROLE_CH
 from dashboard.agents import (
     LEVEL_OF_ROLE,
@@ -24,6 +26,14 @@ TASK_STATUS = [
     ("remaining", gettext_lazy("À faire")),
     ("not_sent", gettext_lazy("Pièce non envoyée")),
 ]
+
+
+def get_all_label(role):
+    """The level is in the first choice: all the localities of an agent have the same."""
+    level_type = LEVEL_OF_ROLE.get(role)
+    if level_type is None:
+        return gettext("Toutes les localités")
+    return LEVEL_LABELS[strip_accents(level_type)]
 
 
 class FilterTaskForm(forms.Form):
@@ -84,7 +94,7 @@ class FilterTaskForm(forms.Form):
             and levels[str(level["id"])].type == LEVEL_OF_ROLE.get(agent.role)
         }
         self.fields["administrative_level"].choices = [
-            ("", gettext("Toutes les localités"))
+            ("", get_all_label(agent.role))
         ] + sorted(assigned.items(), key=lambda item: item[1])
 
 

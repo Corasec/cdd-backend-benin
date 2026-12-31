@@ -2,6 +2,10 @@
 
 List of features add to the project
 
+## Prochaine version
+
+- Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».
+
 ## v1.4.1 - 2026-12-31
 
 - Démarrage : les migrations sont appliquées automatiquement.
