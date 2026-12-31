@@ -1,0 +1,65 @@
+{% load custom_tags i18n %}
+{% if unavailable %}
+    <div class="alert alert-warning">
+        {% blocktranslate with n=unavailable %}Les données de {{ n }} agent(s) n'ont pas pu être lues : les chiffres sont incomplets.{% endblocktranslate %}
+    </div>
+{% endif %}
+<div class="chips">
+    {% for key, label, count, is_current in lists %}
+        <button type="button" data-set="list={{ key }}" aria-pressed="{{ is_current|yesno:'true,false' }}">{{ label }} ({{ count }})</button>
+    {% endfor %}
+</div>
+<section class="panel">
+    <div class="panel-head">
+        <h2>{{ title }}</h2>
+        <a class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter les quatre listes (Excel)' %}</a>
+    </div>
+    <p>{{ help_text }}</p>
+    <div class="table-responsive">
+        {% if not rows %}
+            <p>{% translate 'Rien à vérifier ici.' %}</p>
+        {% elif current == "uncovered" or current == "shared" %}
+            <table class="list">
+                <thead><tr>
+                    <th>{% translate 'Localité' %}</th><th>{% translate 'Commune' %}</th><th>{% translate 'Département' %}</th>
+                    {% if current == "shared" %}<th>{% translate 'Agents et travail dans la localité' %}</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                {% for place in rows %}
+                    <tr>
+                        <td><a href="{% url 'dashboard:zones:detail' place.level.id %}">{{ place.level.name }}</a><small>{% translate place.level.type %}</small></td>
+                        <td>{{ place.commune|default:"-" }}</td>
+                        <td>{{ place.departement|default:"-" }}</td>
+                        {% if current == "shared" %}
+                            <td>
+                                {% for share in place.shares %}
+                                    <div><a href="{% url 'dashboard:facilitators:detail' share.agent.no_sql_db_name %}">{{ share.agent.fullname|default:share.agent.username }}</a> ({{ share.agent.role }})
+                                        <small>{% blocktranslate with done=share.progress.completed total=share.progress.total %}{{ done }} tâches terminées sur {{ total }}{% endblocktranslate %}, {% translate 'dernier travail :' %} {{ share.last_work|date:"d/m/Y"|default:"-" }}</small></div>
+                                {% endfor %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <table class="list">
+                <thead><tr>
+                    <th>{% translate 'Agent' %}</th><th>{% translate 'Rôle' %}</th><th>{% translate 'Zone' %}</th><th>{% translate 'Progression' %}</th><th>{% translate 'Dernière activité' %}</th><th>{% translate 'Pièces non envoyées' %}</th>
+                </tr></thead>
+                <tbody>
+                {% for agent in rows %}
+                    <tr>
+                        <td><a href="{% url 'dashboard:facilitators:detail' agent.no_sql_db_name %}">{{ agent.fullname|default:agent.username }}</a><small>{{ agent.username }}</small></td>
+                        <td><span class="label">{{ agent.role }}</span></td>
+                        <td>{{ agent.zones|join:", "|default:"-" }}</td>
+                        <td>{% include "common/progress_cell.html" with progress=agent.progress %}</td>
+                        <td class="text-nowrap">{{ agent.last_day|ago }}{% if agent.last_day %}<small>{{ agent.last_day|date:"d/m/Y" }}</small>{% endif %}</td>
+                        <td>{{ agent.not_sent|default:"-" }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</section>

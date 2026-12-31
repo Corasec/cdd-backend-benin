@@ -1,0 +1,14 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+    <form class="filters" data-results="#checks" data-url="{% url 'dashboard:checks:results' %}" data-address>
+        <input type="hidden" name="list" value="{{ request.GET.list }}">
+        {% include "common/filter_fields.html" %}
+    </form>
+    <div id="checks" data-results-box aria-live="polite"></div>
+{% endblock %}
+
+{% block select2 %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

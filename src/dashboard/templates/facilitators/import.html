@@ -2,28 +2,22 @@
 {% load bootstrap4 i18n %}
 
 {% block content %}
-    <div class="card">
-        <div class="card-body">
+    <div class="panel narrow">
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
-                <div class="row">
-                    <div class="col-md-4">{% bootstrap_field form.role %}</div>
-                    <div class="col-md-8">{% bootstrap_field form.file %}</div>
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm rounded-xl">{% translate 'Vérifier le fichier' %}</button>
-                <a id="model" href="{% url 'dashboard:facilitators:import_template' %}?role=FC" class="btn btn-outline-primary btn-sm rounded-xl">
-                    {% translate 'Télécharger le modèle' %}
-                </a>
+                {% bootstrap_field form.role %}
+                {% bootstrap_field form.file %}
+                <button type="submit" class="btn btn-primary">{% translate 'Vérifier le fichier' %}</button>
+                <a id="model" href="{% url 'dashboard:facilitators:import_template' %}?role=FC" class="btn btn-outline-primary">{% translate 'Télécharger le modèle' %}</a>
             </form>
             <p class="mt-3 mb-0">
                 {% translate "Une ligne par localité. La vérification n'enregistre rien : les agents sont créés après votre confirmation." %}
             </p>
-        </div>
     </div>
 
     {% if plan %}
-        <div class="card">
-            <div class="card-body">
+        <div class="panel">
+                <h2>{% translate 'Résultat de la vérification' %}</h2>
                 <p>
                     <strong>{{ counts.new|default:0 }}</strong> {% translate 'à créer,' %}
                     <strong>{{ counts.existing|default:0 }}</strong> {% translate 'déjà existant(s),' %}
@@ -31,7 +25,7 @@
                 </p>
                 {% if counts.new %}
                     <fieldset id="password-choice" class="mb-3">
-                        <legend class="fs17">{% translate 'Mot de passe des nouveaux comptes' %}</legend>
+                        <legend>{% translate 'Mot de passe des nouveaux comptes' %}</legend>
                         <div>
                             <input type="radio" name="password_mode" id="mode_each" value="each" checked>
                             <label for="mode_each">{% translate 'Un mot de passe différent pour chaque agent (recommandé)' %}</label>
@@ -45,36 +39,34 @@
                     </fieldset>
                 {% endif %}
                 {% if to_save %}
-                    <button id="save" type="button" class="btn btn-primary btn-sm rounded-xl">
+                    <button id="save" type="button" class="btn btn-primary">
                         {% blocktranslate with n=to_save %}Enregistrer {{ n }} agent(s) {{ role }}{% endblocktranslate %}
                     </button>
                 {% endif %}
-                <button id="passwords" type="button" class="btn btn-success btn-sm rounded-xl" style="display: none;">
+                <button id="passwords" type="button" class="btn btn-primary" style="display: none;">
                     {% translate 'Télécharger les mots de passe' %}
                 </button>
                 <p id="progress" class="mt-3 mb-0" role="status"></p>
-            </div>
         </div>
-        <div class="card">
-            <div class="card-body table-responsive">
-                <table class="table import-plan">
+        <div class="panel table-responsive">
+                <table class="list">
                     <thead><tr><th>{% translate 'Agent' %}</th><th>{% translate 'Identifiant' %}</th><th>{% translate 'Localités' %}</th><th>{% translate 'État' %}</th></tr></thead>
                     <tbody>
                         {% for entry in plan %}
                             <tr {% if entry.token %}data-token="{{ entry.token }}"{% endif %} data-name="{{ entry.name }}">
-                                <td>{{ entry.name|default:"-" }}<br><small>{% blocktranslate with lines=entry.lines|join:", " %}ligne(s) {{ lines }}{% endblocktranslate %}</small></td>
+                                <td>{{ entry.name|default:"-" }}<small>{% blocktranslate with lines=entry.lines|join:", " %}ligne(s) {{ lines }}{% endblocktranslate %}</small></td>
                                 <td>{{ entry.username|default:"-" }}</td>
                                 <td>{{ entry.levels|join:", "|default:"-" }}</td>
                                 <td>
                                     <span class="state">
                                         {% if entry.status == "error" %}
-                                            <i class="fas fa-times-circle text-danger"></i> {% translate 'À corriger' %}
+                                            <span class="label bad">{% translate 'À corriger' %}</span>
                                         {% elif entry.nothing %}
-                                            <i class="fas fa-check text-muted"></i> {% translate 'Existe déjà, rien à ajouter' %}
+                                            <span class="label">{% translate 'Existe déjà, rien à ajouter' %}</span>
                                         {% elif entry.status == "existing" %}
-                                            <i class="fas fa-user-check text-primary"></i> {% translate 'Existe déjà, localités à ajouter' %}
+                                            <span class="label">{% translate 'Existe déjà, localités à ajouter' %}</span>
                                         {% else %}
-                                            <i class="fas fa-user-plus text-success"></i> {% translate 'À créer' %}
+                                            <span class="label good">{% translate 'À créer' %}</span>
                                         {% endif %}
                                     </span>
                                     {% for text in entry.errors %}<div class="text-danger">{{ text }}</div>{% endfor %}
@@ -84,9 +76,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
-            </div>
         </div>
-        <style>.import-plan td { text-align: left; vertical-align: top; }</style>
     {% endif %}
 {% endblock content %}
 

@@ -7,9 +7,9 @@ $("#id_administrative_level").val(null).trigger('change.select2');
 
 function toggleAddButton() {
     if ($("select.region:first").val()) {
-        $('#add').removeClass('disabled');
+        $('#add').prop('disabled', false);
     } else {
-        $('#add').addClass('disabled');
+        $('#add').prop('disabled', true);
     }
 }
 
@@ -40,12 +40,26 @@ function addLevel(id, name, type) {
     selected_regions.push(id);
     selected_regions_json.push({"name": name, "id": id});
     // text(): a name may contain an apostrophe or any other character
-    $("#selected_regions").append(
-        $("<a class='tag mt-2'></a>").append(
-            $("<i class='fa fa-remove mr-2 link remove-region' ></i>").attr("title", TEXTS.remove).attr("value", id),
-            $("<span></span>").text(name + (type ? " (" + type + ")" : ""))
+    getGroup(type).append(
+        $("<span class='tag'></span>").append(
+            $("<span></span>").text(name),
+            $("<button type='button' class='remove-region'>×</button>")
+                .attr({title: TEXTS.remove, "aria-label": TEXTS.remove + " " + name, value: id})
         )
     );
+}
+
+// one line by type of locality, the smallest localities first
+function getGroup(type) {
+    const order = String(4 - adv_level.indexOf(type));
+    let group = $("#selected_regions").children().filter((_, line) => line.dataset.order === order);
+    if (!group.length) {
+        group = $("<div class='tags'></div>").attr("data-order", order).css("order", order).append(
+            $("<b></b>").text(type || "")
+        );
+        $("#selected_regions").append(group);
+    }
+    return group;
 }
 
 // the localities already chosen, when the page opens
@@ -60,9 +74,6 @@ $(document).on("click", "#add", function () {
     $("select.region").each(function (index) {
         let selected = $(this).find("option:selected");
         addLevel($(this).val(), selected.text(), adv_level[index]);
-        if ($(this).val()) {
-            selected.prop("disabled", true);
-        }
     });
     saveSelectedLevels();
     toggleSubmitButton();
@@ -70,8 +81,9 @@ $(document).on("click", "#add", function () {
 
 $(document).on("click", ".remove-region", function () {
     let administrative_id = $(this).attr('value');
+    const group = $(this).closest('.tags');
     $(this).parent().remove();
-    $('#' + administrative_id).prop('disabled', false);
+    if (!group.find('.tag').length) group.remove();
     selected_regions = $.grep(selected_regions, function (e) {
         return e !== administrative_id;
     });
@@ -123,18 +135,13 @@ function loadNextLevelRegions(current_level, url, placeholder) {
                     child.select2({
                         allowClear: true,
                         placeholder: placeholder,
+                        width: "100%",
                     });
-                    $(child).next().find('b[role="presentation"]').hide();
-                    $(child).next().find('.select2-selection__arrow').append(
-                        '<i class="fas fa-chevron-circle-down text-primary" style="margin-top:12px;"></i>');
 
                     let options = '<option value></option>';
                     $.each(data, function (index, value) {
                         let administrative_id = value.administrative_id;
                         let option = '<option id="' + administrative_id + '" value="' + administrative_id + '"';
-                        if (selected_regions.includes(administrative_id)) {
-                            option += ' disabled ';
-                        }
                         if (ancestors.includes(administrative_id)) {
                             option += ' selected="selected">';
                             ancestors = ancestors.filter(function (ancestor) {

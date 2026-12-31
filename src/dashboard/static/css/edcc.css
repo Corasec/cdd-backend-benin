@@ -228,6 +228,18 @@ body { color: var(--ink); }
 .text-danger { color: var(--alert) !important; }
 .btn-danger { border-color: var(--alert); background-color: var(--alert); }
 .btn-danger:hover, .btn-danger:focus { border-color: #8c1d17; background-color: #8c1d17; }
+.panel .select2-container .select2-selection--single { display: flex; height: 42px; align-items: center; border: 1px solid #b8c4bd; border-radius: 9px; }
+.panel .select2-container .select2-selection--single .select2-selection__arrow { height: 40px; }
+.panel .form-group > .select2-container { display: block; width: 100% !important; }
+.panel legend { font: 15px poppinsmedium, sans-serif; }
+.level-choice .col-form-label { font-size: 13px; }
+#selected_regions { display: flex; flex-direction: column; gap: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags b { flex-basis: 100%; color: var(--soft); font-size: 13px; font-weight: normal; }
+.tags b::first-letter { text-transform: uppercase; }
+.tags .tag { display: inline-flex; height: auto; padding: 4px 4px 4px 12px; gap: 4px; align-items: center; border-radius: 99px; background: #eaf0ec; }
+.tags button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--alert); font-size: 18px; line-height: 1; }
+.tags button:hover { background: #fbe9e7; }
 
 /* login */
 .login { display: grid; min-height: 100vh; padding: 20px; background: var(--deep); place-items: center; }

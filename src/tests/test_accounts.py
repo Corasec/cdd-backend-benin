@@ -59,6 +59,8 @@ class RolesTests(StatisticsTestCase):
                 response = self.client.get(url, follow=True, **AJAX)
                 self.assertEqual(response.status_code, 200)
                 opened += 1
+                if name.endswith(":export"):
+                    continue  # an Excel file
                 html = response.content.decode()
                 for link in re.findall(
                     r'(?:href|action|formaction)="(/fr/[^"?]*)', html

@@ -270,7 +270,7 @@ class FacilitatorTaskListView(
 class CreateFacilitatorFormView(
     PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
 ):
-    template_name = "facilitators/create.html"
+    template_name = "facilitators/form.html"
     title = gettext_lazy("Create Facilitator")
     active_level1 = "facilitators"
     form_class = FacilitatorForm
@@ -371,7 +371,7 @@ def import_agent(request):
 class UpdateFacilitatorView(
     PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
 ):
-    template_name = "facilitators/update.html"
+    template_name = "facilitators/form.html"
     title = gettext_lazy("Edit Facilitator")
     active_level1 = "facilitators"
     form_class = UpdateFacilitatorForm

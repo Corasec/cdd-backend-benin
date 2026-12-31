@@ -1,0 +1,86 @@
+"""What needs a decision or a call: localities badly covered, agents to contact."""
+
+from collections import defaultdict
+from datetime import date
+from typing import NamedTuple, Optional
+
+from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
+from dashboard import statistics
+from dashboard.coverage import ROLE_IN_CHARGE, get_agents_in_charge
+from dashboard.facilitators import listing
+
+
+class Share(NamedTuple):
+    """The work of one agent in a locality."""
+
+    agent: object
+    progress: statistics.Progress
+    last_work: Optional[object]
+
+
+class Place(NamedTuple):
+    level: statistics.Level
+    commune: str
+    departement: str
+    shares: tuple = ()
+
+
+class Checks:
+    """The lists of the page, for a zone or for the whole country."""
+
+    def __init__(self, level_id=None):
+        self.levels = statistics.get_levels()
+        self.zone = self.levels.zone(level_id) if level_id else set(self.levels)
+        # the zone does not hide an agent who shares a locality: every agent is read
+        everyone = list(statistics.real_agents())
+        self.data = statistics.get_agents_data(everyone)
+        self.unavailable = sum(1 for d in self.data.values() if not d.available)
+        self.tasks = defaultdict(list)  # {(database, locality): tasks}
+        for name, agent_data in self.data.items():
+            for task in agent_data.tasks:
+                self.tasks[name, task.level_id].append(task)
+        self.in_charge = get_agents_in_charge(everyone, self.data, self.levels)
+
+        agents = [a for a in listing.get_agents(level_id=level_id) if not a.is_test]
+        self.inactive = sorted(
+            (a for a in agents if a.inactive_months),
+            key=lambda a: (a.last_day or date.min, listing.get_sort_name(a)),
+        )
+        self.not_sent = sorted(
+            (a for a in agents if a.not_sent),
+            key=lambda a: (-a.not_sent, listing.get_sort_name(a)),
+        )
+        places = self.get_places()
+        self.uncovered = [p for p in places if not p.shares]
+        self.shared = [p for p in places if len(p.shares) > 1]
+
+    def get_places(self):
+        """The localities where an agent is expected, the largest first."""
+        places = []
+        for level_type in reversed(ROLE_IN_CHARGE):
+            found = [
+                self.get_place(level)
+                for level in self.levels.of_type(level_type)
+                if level.id in self.zone
+            ]
+            places += sorted(
+                found, key=lambda p: (p.departement, p.commune, p.level.name)
+            )
+        return places
+
+    def get_place(self, level):
+        def name(level_type):
+            parent = self.levels.ancestor(level.id, level_type)
+            return parent.name if parent else ""
+
+        return Place(
+            level,
+            name(ADMINISTRATIVE_LEVEL_TYPE.COMMUNE),
+            name(ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT),
+            tuple(self.get_share(a, level) for a in self.in_charge.get(level.id, [])),
+        )
+
+    def get_share(self, agent, level):
+        tasks = self.tasks[agent.no_sql_db_name, level.id]
+        dates = [t.last_updated for t in tasks if t.last_updated]
+        return Share(agent, statistics.Progress.of(tasks), max(dates, default=None))
