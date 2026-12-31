@@ -10,7 +10,13 @@ still delete an agent or a task of the process.
 import hashlib
 import json
 
+from datetime import timedelta
+
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+from fieldwork.fields import OrderedJSONField
 
 
 class Level(models.Model):
@@ -47,7 +53,11 @@ class AgentRecord(models.Model):
     name = models.CharField(max_length=255, blank=True)
     sex = models.CharField(max_length=8, blank=True)
     phone = models.CharField(max_length=64, blank=True)
+    email = models.CharField(max_length=255, blank=True)
+    # None: never copied, nothing is known about the work of the agent
     copied_at = models.DateTimeField(null=True)
+    # state of the CouchDB database at that time: the same one means nothing to copy
+    couch_sequence = models.TextField(blank=True)
 
     def __str__(self):
         return self.name
@@ -144,7 +154,7 @@ class AgentTask(models.Model):
         related_name="agent_tasks",
         db_constraint=False,
     )
-    answers = models.JSONField(default=list)
+    answers = OrderedJSONField(default=list)
     completed = models.BooleanField(default=False)
     completed_at = models.DateTimeField(null=True)
     # written by the phone, with its own clock
@@ -219,7 +229,7 @@ class OtherVersion(models.Model):
     )
     couch_rev = models.CharField(max_length=64)
     # the fields of the document that hold the work of the agent
-    content = models.JSONField()
+    content = OrderedJSONField()
     # what it has and the version shown does not: files, answers, completed
     missing = models.JSONField(default=dict)
     status = models.CharField(
@@ -240,3 +250,39 @@ class OtherVersion(models.Model):
 
     def __str__(self):
         return f"{self.agent_task_id} {self.kind} {self.couch_rev}"
+
+
+class CopyState(models.Model):
+    """The last copy of all the agents: a single line, also used as a lock."""
+
+    # a copy which gives no news for this time has been killed
+    ABANDONED_AFTER = timedelta(minutes=15)
+    LATE_AFTER = timedelta(hours=1)
+
+    running_since = models.DateTimeField(null=True)
+    # everything sent before this time is in MySQL
+    copied_at = models.DateTimeField(null=True)
+    failures = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.copied_at}"
+
+    @classmethod
+    def start(cls):
+        """The time of the start, or None if another copy is running."""
+        now = timezone.now()
+        cls.objects.get_or_create(pk=1)
+        free = Q(running_since=None) | Q(running_since__lt=now - cls.ABANDONED_AFTER)
+        return now if cls.objects.filter(free, pk=1).update(running_since=now) else None
+
+    @classmethod
+    def keep(cls):
+        cls.objects.filter(pk=1).update(running_since=timezone.now())
+
+    @classmethod
+    def stop(cls, **values):
+        cls.objects.filter(pk=1).update(running_since=None, **values)
+
+    @property
+    def is_late(self):
+        return self.copied_at < timezone.now() - self.LATE_AFTER

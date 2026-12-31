@@ -4,8 +4,9 @@ The four kinds of elements are saved twice: in the SQL database and in the Couch
 database `process_design`, from which the documents of the agents are made.
 """
 
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -18,6 +19,8 @@ from dashboard.history.record import element_values, record
 from dashboard.mixins import PageMixin
 from dashboard.models import Change
 from dashboard.ordering import move
+from fieldwork import sync
+from fieldwork.models import AgentTask
 from process_manager.models import Activity, Phase, Project, Task
 
 
@@ -65,6 +68,15 @@ def contents(obj):
             else []
         ),
         list(Task.objects.filter(**{tasks[lookup]: obj})),
+    )
+
+
+def has_work(tasks):
+    """Whether an agent has worked on one of these tasks: deleting it deletes the work."""
+    return (
+        AgentTask.objects.filter(task__in=tasks)
+        .filter(Q(completed=True) | Q(changed_at__isnull=False))
+        .exists()
     )
 
 
@@ -121,6 +133,8 @@ class ElementCreateView(AdminSectionMixin, generic.CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if isinstance(self.object, Task):
+            sync.refresh_forms()
         record(
             self.request.user,
             Change.CREATE,
@@ -180,6 +194,15 @@ class ElementDeleteView(AdminSectionMixin, generic.DetailView):
         obj = self.get_object()
         url = parent_url(obj)
         phases, activities, tasks = contents(obj)
+        if has_work([obj] if isinstance(obj, Task) else tasks):
+            messages.error(
+                request,
+                gettext(
+                    "Suppression refusée : des agents ont déjà travaillé sur ces tâches."
+                ),
+                extra_tags="danger",
+            )
+            return redirect(url)
         for element in (*tasks, *activities, *phases, obj):
             element.delete_document()
         deleted = {

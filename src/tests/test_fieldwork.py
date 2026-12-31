@@ -20,6 +20,12 @@ SENT = "http://10.0.0.1:9000/b/proof_of_work/"
 
 
 class CopyTestCase(StatisticsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.copy = None
+        for model in (AgentRecord, AgentTask, FormVersion, Level):
+            model.objects.all().delete()
+
     def copy(self, agent=None):
         plan = AgentCopy(agent or self.fc)
         plan.write()
@@ -203,6 +209,12 @@ class NewAppTests(CopyTestCase):
 
 class CopyCommandTests(MaintenanceTestCase):
     key = "copier-couchdb"
+
+    def setUp(self):
+        super().setUp()
+        self.client.copy = None
+        for model in (AgentRecord, AgentTask, FormVersion):
+            model.objects.all().delete()
 
     def test_trial_then_execution(self):
         doc = self.add_file(self.fc, "file:///data/a.jpg")

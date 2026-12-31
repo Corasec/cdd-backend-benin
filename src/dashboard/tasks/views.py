@@ -8,7 +8,6 @@ from dashboard import process
 from dashboard.filters import ProcessFilterForm
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from dashboard.process_forms import TaskForm
-from no_sql_client import NoSQLClient
 from process_manager.models import Activity, Task
 from process_manager.task_forms import describe_form
 
@@ -79,14 +78,11 @@ class TaskDetailView(Section, process.ElementDetailView):
     queryset = Task.objects.select_related("activity__phase__project")
 
     def get_context_data(self, **kwargs):
-        # the form and the files are written in CouchDB only
-        try:
-            doc = NoSQLClient().get_db("process_design")[self.object.couch_id]
-        except KeyError:
-            doc = {}
+        version = self.object.versions.filter(current=True).first()
+        form = self.object.form or (version and version.form)
         return super().get_context_data(
-            fields=describe_form(self.object.form or doc.get("form")),
-            files=[file.get("name") for file in doc.get("attachments") or [] if file],
-            missing=not doc,
+            fields=describe_form(form),
+            files=version.files if version else [],
+            missing=version is None,
             **kwargs,
         )

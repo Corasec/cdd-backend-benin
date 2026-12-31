@@ -57,6 +57,20 @@ class NoSQLClient:
         """A version of a document, even if CouchDB does not show it."""
         return self._get(db_name, quote(doc_id, safe=""), {"rev": rev})
 
+    def get_sequences(self, db_names):
+        """{name: state} of the existing databases: it changes with every write."""
+        sequences = {}
+        for start in range(0, len(db_names), 100):  # limit of CouchDB
+            response = self.client.r_session.post(
+                f"{self.url}/_dbs_info",
+                json={"keys": db_names[start : start + 100]},
+            )
+            response.raise_for_status()
+            for database in response.json():
+                if database.get("info"):
+                    sequences[database["key"]] = str(database["info"]["update_seq"])
+        return sequences
+
     def _get(self, db_name, path, params):
         # cloudant does not know these parameters
         db = self.get_db(db_name)

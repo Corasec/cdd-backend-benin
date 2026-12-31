@@ -92,9 +92,7 @@ class ExportTests(StatisticsTestCase):
         )
 
     def test_incomplete_figures_are_announced(self):
-        with mock.patch.object(
-            statistics, "_read_agent", return_value=statistics.UNAVAILABLE
-        ):
+        with mock.patch.object(statistics, "_read_agents", return_value={}):
             for page in ("facilitators", "diagnostics"):
                 with self.subTest(page=page):
                     sheets = self.export(page)

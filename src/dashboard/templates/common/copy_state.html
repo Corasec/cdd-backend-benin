@@ -1,0 +1,13 @@
+{% load i18n tz %}
+{% timezone "Africa/Porto-Novo" %}
+{% if not state.copied_at %}
+    <div class="alert alert-warning">{% translate "Le travail des agents n'a pas encore été copié dans MySQL : les chiffres sont incomplets." %}</div>
+{% elif state.is_late %}
+    <div class="alert alert-warning">{% blocktranslate with date=state.copied_at|date:"d/m/Y H:i" %}La copie automatique est arrêtée : le travail envoyé par les agents depuis le {{ date }} n'est pas affiché. Prévenez l'administrateur.{% endblocktranslate %}</div>
+{% else %}
+    <p class="copied">{% blocktranslate with date=state.copied_at|date:"d/m/Y H:i" %}Travail des agents à jour le {{ date }}.{% endblocktranslate %}</p>
+{% endif %}
+{% if state.failures %}
+    <div class="alert alert-warning">{% blocktranslate with n=state.failures %}Le travail récent de {{ n }} agent(s) n'a pas pu être copié. Prévenez l'administrateur.{% endblocktranslate %}</div>
+{% endif %}
+{% endtimezone %}

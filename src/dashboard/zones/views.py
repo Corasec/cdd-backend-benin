@@ -182,6 +182,8 @@ class ZoneResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
             ):
                 continue
             model = models.get(task.sql_id)
+            if model is None:
+                continue  # just deleted, and still in the cache
             tasks.append(
                 {
                     "agent": agent,
@@ -191,14 +193,10 @@ class ZoneResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
                     "date": (
                         task.completed_date if task.completed else task.last_updated
                     ),
-                    "order": (
-                        (model.phase.order, model.activity.order, model.order)
-                        if model
-                        else (float("inf"),)
-                    ),
+                    "order": (model.phase.order, model.activity.order, model.order),
                 }
             )
         return sorted(
             tasks,
-            key=lambda t: (t["order"], t["sql_id"] or 0, t["date"] or datetime.min),
+            key=lambda t: (t["order"], t["sql_id"], t["date"] or datetime.min),
         )

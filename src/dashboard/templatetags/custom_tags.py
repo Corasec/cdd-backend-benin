@@ -7,6 +7,7 @@ from attachments.utils import PROOF_OF_WORK_DIRECTORY, is_photo
 from authentication.activity import local_today
 from authentication.permissions import role_name
 from dashboard.statistics import get_levels, is_not_sent
+from fieldwork.models import CopyState
 from dashboard.utils import structure_the_words as utils_structure_the_words
 
 register = template.Library()
@@ -277,6 +278,11 @@ def selected_levels(value):
         for level in value or []
         if isinstance(level, dict) and "id" in level
     ]
+
+
+@register.inclusion_tag("common/copy_state.html")
+def copy_state():
+    return {"state": CopyState.objects.first()}
 
 
 @register.filter

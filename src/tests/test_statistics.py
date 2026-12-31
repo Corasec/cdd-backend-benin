@@ -8,9 +8,9 @@ from django.urls import reverse
 from authentication.models import Facilitator
 from dashboard import statistics
 from dashboard.activity import get_activities
+from fieldwork.models import AgentRecord
 from process_manager.models import Activity, Task
 from tests.base import ProjectTestCase
-from tests.fakes import FakeDatabase
 
 AJAX = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
 
@@ -70,6 +70,7 @@ class StatisticsTestCase(ProjectTestCase):
         self.add_tasks(self.sc, "12", [1], "2025-9-1 8:0:0")
         self.test_agent = self.create_agent("testFC", "FC", "M. TEST", ["13"])
         self.add_tasks(self.test_agent, "13", [0, 0, 0], "2025-9-5 8:0:0")
+        self.copy_work()
 
     def create_agent(self, username, role, fullname, level_ids, **kwargs):
         number = str(1800000000 + Facilitator.objects.count())
@@ -136,31 +137,23 @@ class AgentDataTests(StatisticsTestCase):
         )
         self.assertIsNone(statistics.parse_date("0000-00-00 00:00:00"))
 
-    def test_more_than_25_documents(self):
-        for level_id in ["13"] * 20:
-            self.add_tasks(self.fc, level_id, [0, 0, 0], None)
-        self.assertEqual(statistics.read_agent(self.fc).progress.total, 66)
-
-    def test_databases_are_read_once(self):
+    def test_data_is_read_once(self):
         agents = list(Facilitator.objects.all())
-        query = FakeDatabase.get_query_result
-        with mock.patch.object(
-            FakeDatabase, "get_query_result", autospec=True, side_effect=query
-        ) as reads:
+        with CaptureQueriesContext(connection) as queries:
             statistics.get_agents_data(agents)
-            self.assertEqual(reads.call_count, 4)
+        self.assertEqual(len(queries), 4)  # whatever the number of agents
+        with self.assertNumQueries(0):
             statistics.get_agents_data(agents)
-            self.assertEqual(reads.call_count, 4)
+        with self.assertNumQueries(4):
             statistics.read_agent(self.fc)
-            self.assertEqual(reads.call_count, 5)
 
-    def test_unreadable_database_is_reported_and_not_cached(self):
-        with mock.patch.object(FakeDatabase, "get_query_result", side_effect=OSError):
-            with self.assertLogs("dashboard.statistics", "ERROR"):
-                data = statistics.get_agents_data([self.fc])
-        self.assertFalse(data[self.fc.no_sql_db_name].available)
-        data = statistics.get_agents_data([self.fc])
-        self.assertTrue(data[self.fc.no_sql_db_name].available)
+    def test_agent_never_copied_is_reported_and_not_cached(self):
+        name = self.fc.no_sql_db_name
+        statistics.forget_agent(name)
+        AgentRecord.objects.filter(agent=self.fc).update(copied_at=None)
+        self.assertFalse(statistics.get_agents_data([self.fc])[name].available)
+        self.copy_work()
+        self.assertTrue(statistics.get_agents_data([self.fc])[name].available)
 
     def test_test_accounts(self):
         self.create_agent("ZIME", "FC", "M. ZIME", [], training_mode=True)
@@ -277,12 +270,12 @@ class DiagnosticsTests(StatisticsTestCase):
 
     def test_page_says_when_figures_are_incomplete(self):
         broken = self.fc.no_sql_db_name
-        read = statistics._read_agent
+        read = statistics._read_agents
 
-        def read_agent(client, name):
-            return statistics.UNAVAILABLE if name == broken else read(client, name)
+        def read_agents(agents):
+            return {k: v for k, v in read(agents).items() if k != broken}
 
-        with mock.patch.object(statistics, "_read_agent", read_agent):
+        with mock.patch.object(statistics, "_read_agents", read_agents):
             self.assertContains(self.ask(), "Les données de 1 agent(s)")
 
 
@@ -613,10 +606,6 @@ class LocalityListTests(StatisticsTestCase):
             self.assertEqual(response.json(), expected)
 
     def test_filters_of_an_agent(self):
-        design = self.couch["process_design"]
-        db = self.couch[self.fc.no_sql_db_name]
-        for obj in [self.phase2, self.phase, *self.activities]:
-            db.create_document(dict(design[obj.couch_id]))
         url = reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
         fields = self.client.get(url).context["form"].fields
         choices = {n: [c[0] for c in f.widget.choices][1:] for n, f in fields.items()}
@@ -624,7 +613,7 @@ class LocalityListTests(StatisticsTestCase):
             choices,
             {
                 "administrative_level": ["13", "14"],
-                "phase": ["Ph1", "Ph2"],
+                "phase": ["Ph1"],
                 "activity": ["A1", "A2"],
                 "task": ["T1", "T2", "T3"],
                 "status": [
@@ -648,6 +637,7 @@ class LocalityListTests(StatisticsTestCase):
     def test_number_of_queries_does_not_grow(self):
         names = "tasks:list tasks:results zones:list zones:results phases:list"
         names += " activities:list diagnostics:diagnostics"
+        self.client.copy = None
         for name in names.split():
             with self.subTest(name=name), CaptureQueriesContext(connection) as queries:
                 response = self.client.get(
@@ -655,4 +645,4 @@ class LocalityListTests(StatisticsTestCase):
                     headers={"X-Requested-With": "XMLHttpRequest"},
                 )
                 self.assertEqual(response.status_code, 200)
-                self.assertLess(len(queries), 10)
+                self.assertLess(len(queries), 15)

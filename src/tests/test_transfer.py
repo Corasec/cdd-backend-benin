@@ -1,6 +1,5 @@
 from unittest import mock
 
-from django.core.cache import caches
 from django.urls import reverse
 
 from dashboard import statistics
@@ -198,7 +197,7 @@ class TransferTests(MaintenanceTestCase):
                 "parent_id": "12",
             }
         )
-        caches["statistics"].clear()
+        self.copy_work()
         names = dict(level_choices())
         self.assertEqual(names["12"], "OUENOU (arrondissement, NIKKI)")
         self.assertEqual(names["16"], "OUENOU (village, NIKKI)")
@@ -231,6 +230,7 @@ class NamesakeTests(MaintenanceTestCase):
         doc["administrative_levels"] = [
             {"id": id, "name": id} for id in ("14", "20", "21", "22")
         ]
+        self.copy_work()
 
     def test_transfer_is_refused_in_both_directions(self):
         for source, target in [(self.wrong, self.fc), (self.fc, self.wrong)]:

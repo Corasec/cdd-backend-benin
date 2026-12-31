@@ -85,12 +85,8 @@
                 {% for task in tasks %}
                     <tr>
                         <td>
-                            {% if task.model %}
                                 {{ task.model.phase.order }}.{{ task.model.activity.order }}.{{ task.model.order }} {{ task.model.name }}
                                 <small>{{ task.model.phase.name }} › {{ task.model.activity.name }}</small>
-                            {% else %}
-                                {% blocktranslate with id=task.sql_id %}Tâche {{ id }} (absente du modèle){% endblocktranslate %}
-                            {% endif %}
                         </td>
                         <td>{% if task.completed %}<span class="label good">{% translate '✓ Terminée' %}</span>{% else %}<span class="label">{% translate 'Non terminée' %}</span>{% endif %}</td>
                         <td><a href="{% url 'dashboard:facilitators:detail' task.agent.no_sql_db_name %}">{{ task.agent.fullname|default:task.agent.username }}</a> ({{ task.agent.role }})</td>

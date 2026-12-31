@@ -1,36 +1,23 @@
-"""Progress of the agents, computed from their CouchDB databases.
+"""Progress of the agents, computed from their tasks in MySQL (see fieldwork.models).
 
-Each database is read once, with the useful fields only, and kept a few minutes in a
-cache shared by all the server processes. Nothing here writes to CouchDB.
+The result is kept a few minutes in a cache shared by all the server processes.
 """
 
-import logging
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import NamedTuple, Optional
+from zoneinfo import ZoneInfo
 
 from django.core.cache import caches
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils.translation import gettext
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
-from no_sql_client import NoSQLClient
+from fieldwork import models as work
+from fieldwork.models import AgentFile, AgentLevel, AgentRecord
 
-logger = logging.getLogger(__name__)
-
-PARALLEL_READS = 4
-MAX_DOCUMENTS = 1_000_000  # without a limit, CouchDB returns 25 documents
-FIELDS = [
-    "type",
-    "administrative_levels",
-    "sql_id",
-    "administrative_level_id",
-    "completed",
-    "completed_date",
-    "last_updated",
-    "attachments",
-]
+# the phones write their own time, without its zone
+PHONE_ZONE = ZoneInfo("Africa/Porto-Novo")
 
 
 class AgentTask(NamedTuple):
@@ -45,7 +32,7 @@ class AgentTask(NamedTuple):
 class AgentData(NamedTuple):
     level_ids: frozenset  # localities given to the agent, and their parents
     tasks: tuple  # only the tasks of these localities
-    available: bool = True  # False: the database could not be read
+    available: bool = True  # False: never copied from CouchDB
 
     @property
     def progress(self):
@@ -119,52 +106,70 @@ def real_agents():
     )
 
 
-def _read_agent(client, db_name):
-    try:
-        docs = client.get_db(db_name).get_query_result(
-            {"type": {"$in": ["facilitator", "task"]}},
-            fields=FIELDS,
-            raw_result=True,
-            limit=MAX_DOCUMENTS,
-        )["docs"]
-    except Exception:
-        logger.exception("CouchDB: database %s not read", db_name)
-        return UNAVAILABLE
-    agent = next((doc for doc in docs if doc["type"] == "facilitator"), {})
-    level_ids = assigned_level_ids(agent)
-    return AgentData(
-        level_ids,
-        tuple(
-            AgentTask(
-                doc.get("sql_id"),
-                str(doc.get("administrative_level_id")),
-                bool(doc.get("completed")),
-                parse_date(doc.get("completed_date")),
-                parse_date(doc.get("last_updated")),
-                sum(map(is_not_sent, doc.get("attachments") or [])),
-            )
-            for doc in docs
-            # a locality given to another agent keeps its old tasks here
-            if doc["type"] == "task"
-            and str(doc.get("administrative_level_id")) in level_ids
-        ),
+def local_date(date):
+    """The time of the phone, as the app shows it."""
+    return date and date.astimezone(PHONE_ZONE).replace(tzinfo=None)
+
+
+def _read_agents(agents):
+    """{database name: AgentData} of the agents already copied to MySQL."""
+    names = {agent.pk: agent.no_sql_db_name for agent in agents}
+    levels = {
+        pk: set()
+        for pk in AgentRecord.objects.filter(
+            agent__in=names, copied_at__isnull=False
+        ).values_list("agent_id", flat=True)
+    }
+    for pk, level_id in AgentLevel.objects.filter(agent__in=levels).values_list(
+        "agent_id", "level_id"
+    ):
+        levels[pk].add(level_id)
+    not_sent = dict(
+        AgentFile.objects.filter(agent_task__agent__in=levels, status=AgentFile.PHONE)
+        .values_list("agent_task")
+        .annotate(Count("pk"))
     )
+    tasks = {pk: [] for pk in levels}
+    for pk, agent_id, sql_id, level_id, completed, completed_at, changed_at in (
+        work.AgentTask.objects.filter(agent__in=levels, removed=False)
+        .order_by("pk")
+        .values_list(
+            "pk",
+            "agent_id",
+            "task_id",
+            "level_id",
+            "completed",
+            "completed_at",
+            "changed_at",
+        )
+    ):
+        # a locality given to another agent keeps its old tasks here
+        if level_id in levels[agent_id]:
+            tasks[agent_id].append(
+                AgentTask(
+                    sql_id,
+                    level_id,
+                    completed,
+                    local_date(completed_at),
+                    local_date(changed_at),
+                    not_sent.get(pk, 0),
+                )
+            )
+    return {
+        names[pk]: AgentData(frozenset(levels[pk]), tuple(tasks[pk])) for pk in levels
+    }
 
 
 def get_agents_data(agents):
     """{database name: AgentData} of the agents."""
     cache = caches["statistics"]
-    names = [agent.no_sql_db_name for agent in agents]
-    data = cache.get_many(names)
-    missing = [name for name in names if name not in data]
+    data = cache.get_many([agent.no_sql_db_name for agent in agents])
+    missing = [agent for agent in agents if agent.no_sql_db_name not in data]
     if missing:
-        client = NoSQLClient()
-        with ThreadPoolExecutor(PARALLEL_READS) as pool:
-            read = dict(
-                zip(missing, pool.map(lambda name: _read_agent(client, name), missing))
-            )
-        cache.set_many({name: d for name, d in read.items() if d.available})
-        data.update(read)
+        read = _read_agents(missing)
+        cache.set_many(read)
+        for agent in missing:
+            data[agent.no_sql_db_name] = read.get(agent.no_sql_db_name, UNAVAILABLE)
     return data
 
 
@@ -175,7 +180,7 @@ def read_agent(agent):
 
 
 def forget_agent(db_name):
-    """To call when the localities of an agent change."""
+    """To call when the work or the localities of an agent change."""
     caches["statistics"].delete(db_name)
 
 
@@ -243,19 +248,8 @@ def get_levels():
     cache = caches["statistics"]
     levels = cache.get("levels")
     if levels is None:
-        rows = NoSQLClient().get_db("administrative_levels").all_docs(include_docs=True)
-        docs = [row["doc"] for row in rows["rows"]]
-        levels = [
-            Level(
-                str(doc["administrative_id"]),
-                doc.get("name") or "",
-                doc.get("administrative_level") or "",
-                str(doc.get("parent_id")),
-            )
-            for doc in docs
-            if doc.get("type") == "administrative_level"
-            and doc.get("administrative_id")
-        ]
+        fields = ("pk", "name", "type", "parent_id")
+        levels = [Level(*row) for row in work.Level.objects.values_list(*fields)]
         cache.set("levels", levels)
     return Levels((level.id, level) for level in levels)
 

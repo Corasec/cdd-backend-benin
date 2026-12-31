@@ -4,6 +4,8 @@ from collections import defaultdict
 from datetime import date
 from typing import NamedTuple, Optional
 
+from django.db.models import Prefetch
+
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
 from dashboard.coverage import ROLE_IN_CHARGE, find_namesake, get_agents_in_charge
@@ -94,8 +96,10 @@ class Checks:
             )
             .distinct()
             .select_related("agent", "task")
-            .prefetch_related("other_versions")
-            .defer("answers")
+            .prefetch_related(
+                Prefetch("other_versions", OtherVersion.objects.defer("content"))
+            )
+            .defer("answers", "task__form")
         )
         rows = [HiddenWork.of(task, self.levels) for task in tasks]
         return sorted(

@@ -22,6 +22,7 @@ from dashboard.agents import (
     working_level_ids,
 )
 from dashboard.coverage import find_namesake
+from fieldwork import sync
 from no_sql_client import NoSQLClient
 from process_manager.attachments import has_file, merge_attachments
 
@@ -56,7 +57,7 @@ class Transfer(NamedTuple):
                 nsc.get_db(agent.no_sql_db_name),
                 [{**doc, "administrative_levels": levels}],
             )
-            statistics.forget_agent(agent.no_sql_db_name)
+            sync.refresh_agent(agent)
 
 
 def plan_transfer(source, target, level_id, without_files=False):
@@ -282,7 +283,7 @@ class Correction(NamedTuple):
         # after a failure, the correction can be started again: it moves what is left
         save_documents(db, self.changed)
         save_documents(db, [{**self.agent_doc, "administrative_levels": self.levels}])
-        statistics.forget_agent(self.agent.no_sql_db_name)
+        sync.refresh_agent(self.agent)
 
 
 def plan_correction(agent, wrong_id, right_id):

@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from authentication.models import Facilitator
 from dashboard.models import Change
+from fieldwork.models import AgentTask
 from process_manager.models import Phase
 from tests.test_agent_pages import AgentPagesTestCase
 from tests.test_maintenance import MaintenanceTestCase
@@ -141,6 +142,13 @@ class ProcessHistoryTests(HistoryTestCase):
         self.post("phases:update", self.phase.pk, name="Début", description="d")
         self.last(2)  # nothing changed
 
+        # an agent has worked on its tasks
+        self.post("phases:delete", self.phase.pk)
+        self.assertTrue(Phase.objects.filter(pk=self.phase.pk).exists())
+        self.last(2)
+
+        self.client.copy = None
+        AgentTask.objects.all().delete()
         self.post("phases:delete", self.phase.pk)
         action, kind, name, values = self.last(3)
         self.assertEqual((action, kind, name), ("delete", "phase", "Début"))

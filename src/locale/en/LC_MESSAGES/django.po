@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:24+0000\n"
+"POT-Creation-Date: 2026-12-31 20:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -336,11 +336,10 @@ msgstr "Hidden versions"
 
 msgid ""
 "Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. L'autre "
-"contient quelque chose de plus. La liste date de la dernière copie dans MySQL "
-"(Entretien)."
+"contient quelque chose de plus."
 msgstr ""
 "Two versions of these tasks were received and the site only shows one. The other one "
-"has something more. The list dates from the last copy to MySQL (Maintenance)."
+"has something more."
 
 msgid "À vérifier"
 msgstr "To check"
@@ -1421,6 +1420,9 @@ msgstr "step(s)"
 msgid "tâche(s)"
 msgstr "task(s)"
 
+msgid "Suppression refusée : des agents ont déjà travaillé sur ces tâches."
+msgstr "Deletion refused: some agents have already worked on these tasks."
+
 msgid "Ce nom est déjà utilisé."
 msgstr "This name is already used."
 
@@ -1570,12 +1572,8 @@ msgstr ""
 "For each line, choose the version to keep. An answer is taken as a whole: nothing is "
 "mixed. If in doubt, call the agent."
 
-msgid ""
-"Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent "
-"pas. Le site le montrera quand il lira MySQL."
-msgstr ""
-"Your choice is saved in MySQL. CouchDB and the phone of the agent do not change. The "
-"site will show it when it reads MySQL."
+msgid "Le site montrera votre choix. Rien ne change sur le téléphone de l'agent."
+msgstr "The site will show your choice. Nothing changes on the phone of the agent."
 
 msgid "Tâche terminée"
 msgstr "Task completed"
@@ -1631,6 +1629,29 @@ msgid ""
 msgstr ""
 "We track these errors automatically, but if the problem persists feel free to contact "
 "us. In the meantime, try refreshing."
+
+msgid ""
+"Le travail des agents n'a pas encore été copié dans MySQL : les chiffres sont "
+"incomplets."
+msgstr ""
+"The work of the agents has not been copied to MySQL yet: the figures are incomplete."
+
+#, python-format
+msgid ""
+"La copie automatique est arrêtée : le travail envoyé par les agents depuis le %(date)s"
+" n'est pas affiché. Prévenez l'administrateur."
+msgstr ""
+"The automatic copy has stopped: the work sent by the agents since %(date)s is not "
+"shown. Tell the administrator."
+
+#, python-format
+msgid "Travail des agents à jour le %(date)s."
+msgstr "Work of the agents up to date on %(date)s."
+
+#, python-format
+msgid ""
+"Le travail récent de %(n)s agent(s) n'a pas pu être copié. Prévenez l'administrateur."
+msgstr "The recent work of %(n)s agent(s) could not be copied. Tell the administrator."
 
 msgid "Effacer les filtres"
 msgstr "Clear the filters"
@@ -2204,10 +2225,8 @@ msgid_plural "%(n)s tâches"
 msgstr[0] "%(n)s task"
 msgstr[1] "%(n)s tasks"
 
-msgid ""
-"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
-"lus."
-msgstr "This task is missing from CouchDB: its form and its files cannot be read."
+msgid "Le formulaire et les pièces de cette tâche ne sont pas encore copiés dans MySQL."
+msgstr "The form and the files of this task have not been copied to MySQL yet."
 
 msgid "Formulaire"
 msgstr "Form"
@@ -2258,10 +2277,6 @@ msgstr "Tasks of %(name)s"
 
 msgid "Agent affecté"
 msgstr "Assigned agent"
-
-#, python-format
-msgid "Tâche %(id)s (absente du modèle)"
-msgstr "Task %(id)s (missing from the model)"
 
 msgid "Non terminée"
 msgstr "Not completed"
