@@ -16,7 +16,8 @@ class Share(NamedTuple):
     agent: object
     progress: statistics.Progress
     last_work: Optional[object]
-    namesake: Optional[str]  # probably given by mistake instead of this one
+    namesake: Optional[statistics.Level]  # the one it should probably have instead
+    namesake_name: str
 
 
 class Place(NamedTuple):
@@ -90,5 +91,6 @@ class Checks:
             agent,
             statistics.Progress.of(tasks),
             max(dates, default=None),
-            self.levels.full_name(namesake) if namesake else None,
+            namesake,
+            self.levels.full_name(namesake) if namesake else "",
         )

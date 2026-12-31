@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:27+0000\n"
+"POT-Creation-Date: 2026-12-31 11:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1017,6 +1017,33 @@ msgstr ""
 msgid "De {source} à {target}"
 msgstr "De {source} à {target}"
 
+msgid "Corriger une localité mal attribuée"
+msgstr "Corriger une localité mal attribuée"
+
+msgid ""
+"Pour un agent qui a reçu une localité à la place d'une autre, souvent du même nom. Son"
+" travail passe sous la bonne localité : réponses, pièces et dates sont gardées. "
+"Demandez-lui d'abord où il a réellement travaillé."
+msgstr ""
+"Pour un agent qui a reçu une localité à la place d'une autre, souvent du même nom. Son"
+" travail passe sous la bonne localité : réponses, pièces et dates sont gardées. "
+"Demandez-lui d'abord où il a réellement travaillé."
+
+msgid "Corriger la localité"
+msgstr "Corriger la localité"
+
+msgid ""
+"Ces tâches seront renvoyées au téléphone de l'agent. Demandez-lui de synchroniser "
+"juste avant, puis de ne pas les modifier jusqu'à la synchronisation suivante : sinon "
+"une des deux versions serait perdue."
+msgstr ""
+"Ces tâches seront renvoyées au téléphone de l'agent. Demandez-lui de synchroniser "
+"juste avant, puis de ne pas les modifier jusqu'à la synchronisation suivante : sinon "
+"une des deux versions serait perdue."
+
+msgid "{agent} : {wrong} remplacée par {right}"
+msgstr "{agent} : {wrong} remplacée par {right}"
+
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Vide : tous les agents, sauf les comptes de test et de formation."
 
@@ -1059,6 +1086,18 @@ msgstr "Corriger aussi les tâches déjà terminées"
 msgid "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
 msgstr "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
 
+msgid "Localité reçue par erreur"
+msgstr "Localité reçue par erreur"
+
+msgid "Localité où l'agent a réellement travaillé"
+msgstr "Localité où l'agent a réellement travaillé"
+
+msgid "Cette localité n'est pas confiée à cet agent."
+msgstr "Cette localité n'est pas confiée à cet agent."
+
+msgid "Choisissez une autre localité du même type."
+msgstr "Choisissez une autre localité du même type."
+
 msgid "Agent actuel"
 msgstr "Agent actuel"
 
@@ -1077,9 +1116,6 @@ msgid ""
 msgstr ""
 "Seulement si l'ancien agent ne peut plus les envoyer, par exemple si son téléphone est"
 " perdu."
-
-msgid "Cette localité n'est pas confiée à cet agent."
-msgstr "Cette localité n'est pas confiée à cet agent."
 
 msgid "Choisissez un autre agent, avec le même rôle."
 msgstr "Choisissez un autre agent, avec le même rôle."
@@ -1260,6 +1296,9 @@ msgstr "dernier travail :"
 #, python-format
 msgid "Homonyme probable : %(name)s"
 msgstr "Homonyme probable : %(name)s"
+
+msgid "Corriger"
+msgstr "Corriger"
 
 msgid "Transférer"
 msgstr "Transférer"
@@ -1944,13 +1983,10 @@ msgstr "{agent} n'aura plus aucune localité."
 
 msgid ""
 "{agent} semble avoir reçu {level} par erreur, à la place de {namesake} : ce n'est pas "
-"le même travail. Corrigez d'abord cette attribution."
+"le même travail. Utilisez d'abord « Corriger une localité mal attribuée »."
 msgstr ""
 "{agent} semble avoir reçu {level} par erreur, à la place de {namesake} : ce n'est pas "
-"le même travail. Corrigez d'abord cette attribution."
-
-msgid "Dernier travail reçu de {agent} dans cette localité : {day}"
-msgstr "Dernier travail reçu de {agent} dans cette localité : {day}"
+"le même travail. Utilisez d'abord « Corriger une localité mal attribuée »."
 
 msgid "{n} tâche(s) reprise(s), dont {done} terminée(s)"
 msgstr "{n} tâche(s) reprise(s), dont {done} terminée(s)"
@@ -1963,6 +1999,28 @@ msgstr "Absente du processus, non reprise : {task}"
 
 msgid "{n} pièce(s) non envoyée(s), à refaire : {task}"
 msgstr "{n} pièce(s) non envoyée(s), à refaire : {task}"
+
+msgid "Dernier travail reçu de {agent} dans cette localité : {day}"
+msgstr "Dernier travail reçu de {agent} dans cette localité : {day}"
+
+msgid "Cet agent n'a aucune tâche dans cette localité."
+msgstr "Cet agent n'a aucune tâche dans cette localité."
+
+msgid ""
+"Cet agent a déjà des tâches dans {level} : les deux travaux ne peuvent pas être "
+"réunis."
+msgstr ""
+"Cet agent a déjà des tâches dans {level} : les deux travaux ne peuvent pas être "
+"réunis."
+
+msgid "{n} tâche(s) passent de {wrong} à {right}, dont {done} terminée(s)"
+msgstr "{n} tâche(s) passent de {wrong} à {right}, dont {done} terminée(s)"
+
+msgid "{n} pièce(s) encore sur le téléphone : l'agent pourra toujours les envoyer."
+msgstr "{n} pièce(s) encore sur le téléphone : l'agent pourra toujours les envoyer."
+
+msgid "{level} est déjà confiée à {agent} : vérifiez d'abord qui y travaille."
+msgstr "{level} est déjà confiée à {agent} : vérifiez d'abord qui y travaille."
 
 msgid "sans agent"
 msgstr "sans agent"

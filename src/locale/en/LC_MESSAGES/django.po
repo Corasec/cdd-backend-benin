@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:27+0000\n"
+"POT-Creation-Date: 2026-12-31 11:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1010,6 +1010,33 @@ msgstr ""
 msgid "De {source} à {target}"
 msgstr "From {source} to {target}"
 
+msgid "Corriger une localité mal attribuée"
+msgstr "Correct a locality given by mistake"
+
+msgid ""
+"Pour un agent qui a reçu une localité à la place d'une autre, souvent du même nom. Son"
+" travail passe sous la bonne localité : réponses, pièces et dates sont gardées. "
+"Demandez-lui d'abord où il a réellement travaillé."
+msgstr ""
+"For an agent who received a locality instead of another one, often with the same name."
+" The work moves to the right locality: answers, files and dates are kept. First ask "
+"the agent where the work was really done."
+
+msgid "Corriger la localité"
+msgstr "Correct the locality"
+
+msgid ""
+"Ces tâches seront renvoyées au téléphone de l'agent. Demandez-lui de synchroniser "
+"juste avant, puis de ne pas les modifier jusqu'à la synchronisation suivante : sinon "
+"une des deux versions serait perdue."
+msgstr ""
+"These tasks will be sent again to the phone of the agent. Ask for a synchronisation "
+"just before, then for no change to these tasks until the next synchronisation: "
+"otherwise one of the two versions would be lost."
+
+msgid "{agent} : {wrong} remplacée par {right}"
+msgstr "{agent}: {wrong} replaced by {right}"
+
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Empty: all agents, except the test and training accounts."
 
@@ -1052,6 +1079,18 @@ msgstr "Also fix the tasks already completed"
 msgid "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
 msgstr "Without this option, only the tasks to do are sent again to the phones."
 
+msgid "Localité reçue par erreur"
+msgstr "Locality received by mistake"
+
+msgid "Localité où l'agent a réellement travaillé"
+msgstr "Locality where the agent really worked"
+
+msgid "Cette localité n'est pas confiée à cet agent."
+msgstr "This locality is not given to this agent."
+
+msgid "Choisissez une autre localité du même type."
+msgstr "Choose another locality of the same type."
+
 msgid "Agent actuel"
 msgstr "Current agent"
 
@@ -1069,9 +1108,6 @@ msgid ""
 " perdu."
 msgstr ""
 "Only if the former agent can no longer send them, for example if the phone is lost."
-
-msgid "Cette localité n'est pas confiée à cet agent."
-msgstr "This locality is not given to this agent."
 
 msgid "Choisissez un autre agent, avec le même rôle."
 msgstr "Choose another agent, with the same role."
@@ -1251,6 +1287,9 @@ msgstr "last work:"
 #, python-format
 msgid "Homonyme probable : %(name)s"
 msgstr "Probable namesake: %(name)s"
+
+msgid "Corriger"
+msgstr "Correct"
 
 msgid "Transférer"
 msgstr "Transfer"
@@ -1928,13 +1967,10 @@ msgstr "{agent} will have no locality left."
 
 msgid ""
 "{agent} semble avoir reçu {level} par erreur, à la place de {namesake} : ce n'est pas "
-"le même travail. Corrigez d'abord cette attribution."
+"le même travail. Utilisez d'abord « Corriger une localité mal attribuée »."
 msgstr ""
 "{agent} seems to have received {level} by mistake, instead of {namesake}: it is not "
-"the same work. Correct this assignment first."
-
-msgid "Dernier travail reçu de {agent} dans cette localité : {day}"
-msgstr "Last work received from {agent} in this locality: {day}"
+"the same work. First use “Correct a locality given by mistake”."
 
 msgid "{n} tâche(s) reprise(s), dont {done} terminée(s)"
 msgstr "{n} task(s) taken over, including {done} completed"
@@ -1947,6 +1983,26 @@ msgstr "Missing from the process, not taken over: {task}"
 
 msgid "{n} pièce(s) non envoyée(s), à refaire : {task}"
 msgstr "{n} file(s) not sent, to be done again: {task}"
+
+msgid "Dernier travail reçu de {agent} dans cette localité : {day}"
+msgstr "Last work received from {agent} in this locality: {day}"
+
+msgid "Cet agent n'a aucune tâche dans cette localité."
+msgstr "This agent has no task in this locality."
+
+msgid ""
+"Cet agent a déjà des tâches dans {level} : les deux travaux ne peuvent pas être "
+"réunis."
+msgstr "This agent already has tasks in {level}: the work of both cannot be merged."
+
+msgid "{n} tâche(s) passent de {wrong} à {right}, dont {done} terminée(s)"
+msgstr "{n} task(s) move from {wrong} to {right}, including {done} completed"
+
+msgid "{n} pièce(s) encore sur le téléphone : l'agent pourra toujours les envoyer."
+msgstr "{n} file(s) still on the phone: the agent can still send them."
+
+msgid "{level} est déjà confiée à {agent} : vérifiez d'abord qui y travaille."
+msgstr "{level} is already given to {agent}: first check who works there."
 
 msgid "sans agent"
 msgstr "without an agent"

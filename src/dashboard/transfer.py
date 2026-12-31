@@ -1,6 +1,6 @@
-"""Give a locality of an agent to another one, with the work already done.
+"""Give a locality of an agent to another one, or correct one given by mistake.
 
-Nothing is removed from the database of the first agent: the locality is only taken out
+In a transfer, nothing is removed from the database of the first agent: the locality is only taken out
 of its list. The new agent never loses its own work.
 """
 
@@ -135,8 +135,8 @@ def check_namesake(agent, doc, level, levels):
         raise AgentError(
             gettext(
                 "{agent} semble avoir reçu {level} par erreur, à la place de "
-                "{namesake} : ce n'est pas le même travail. Corrigez d'abord cette "
-                "attribution."
+                "{namesake} : ce n'est pas le même travail. Utilisez d'abord « Corriger "
+                "une localité mal attribuée »."
             ).format(
                 agent=agent.username,
                 level=levels.full_name(level),
@@ -231,12 +231,8 @@ def with_level(doc, level):
 
 
 def describe(source, target, work, values, kept, unknown, not_sent):
-    dates = [statistics.parse_date(task.get("last_updated")) for task in work.values()]
-    last = max(filter(None, dates), default=None)
     lines = [
-        gettext("Dernier travail reçu de {agent} dans cette localité : {day}").format(
-            agent=source.username, day=f"{last:%d/%m/%Y}" if last else "-"
-        ),
+        describe_last_work(source, work.values()),
         gettext("{n} tâche(s) reprise(s), dont {done} terminée(s)").format(
             n=len(values), done=sum(1 for v in values.values() if v["completed"])
         ),
@@ -258,3 +254,126 @@ def describe(source, target, work, values, kept, unknown, not_sent):
         for name, count in not_sent.items()
     ]
     return lines
+
+
+def describe_last_work(agent, tasks):
+    dates = [statistics.parse_date(task.get("last_updated")) for task in tasks]
+    last = max(filter(None, dates), default=None)
+    return gettext(
+        "Dernier travail reçu de {agent} dans cette localité : {day}"
+    ).format(agent=agent.username, day=f"{last:%d/%m/%Y}" if last else "-")
+
+
+class Correction(NamedTuple):
+    """The documents to move to the right locality. Nothing is written before `write`."""
+
+    agent: object
+    agent_doc: dict
+    levels: list
+    changed: list  # documents, with the right locality
+    lines: list
+
+    @property
+    def count(self):
+        return sum(1 for doc in self.changed if doc["type"] == "task") + 1
+
+    def write(self):
+        db = NoSQLClient().get_db(self.agent.no_sql_db_name)
+        # after a failure, the correction can be started again: it moves what is left
+        save_documents(db, self.changed)
+        save_documents(db, [{**self.agent_doc, "administrative_levels": self.levels}])
+        statistics.forget_agent(self.agent.no_sql_db_name)
+
+
+def plan_correction(agent, wrong_id, right_id):
+    """The agent worked in `right_id`, but the work is saved under `wrong_id`.
+
+    The documents keep their ids: the answers, the dates and the files still on the
+    phone stay where the app looks for them.
+    """
+    levels = statistics.get_levels()
+    wrong, right = levels.get(wrong_id), levels.get(right_id)
+    if wrong is None or right is None:
+        raise AgentError(gettext("Une localité n'existe plus."))
+    agent_doc = get_agent_doc(agent)
+    assigned = statistics.assigned_level_ids(agent_doc)
+    # both conditions fail for a former locality of the agent, kept in its database
+    if wrong.id not in assigned and right.id not in assigned:
+        raise AgentError(gettext("Cette localité n'est plus confiée à cet agent."))
+    check_nobody_else(agent, right)
+
+    db = NoSQLClient().get_db(agent.no_sql_db_name)
+    docs = find_documents(db, ["phase", "activity", "task"])
+    places = {
+        id: [doc for doc in docs if str(doc.get("administrative_level_id")) == id]
+        for id in (wrong.id, right.id)
+    }
+    if not places[wrong.id]:
+        raise AgentError(gettext("Cet agent n'a aucune tâche dans cette localité."))
+    keys = [
+        {(doc["type"], doc.get("sql_id")) for doc in places[id]}
+        for id in (wrong.id, right.id)
+    ]
+    if keys[0] & keys[1]:
+        raise AgentError(
+            gettext(
+                "Cet agent a déjà des tâches dans {level} : les deux travaux ne peuvent "
+                "pas être réunis."
+            ).format(level=levels.full_name(right))
+        )
+
+    changed = []
+    for doc in places[wrong.id]:
+        doc = {**doc, "administrative_level_id": right.id}
+        if "administrative_level_name" in doc:
+            doc["administrative_level_name"] = right.name
+        changed.append(doc)
+    left = without_level(agent, agent_doc, wrong, levels)
+    tasks = [doc for doc in changed if doc["type"] == "task"]
+    lines = [
+        describe_last_work(agent, tasks),
+        gettext(
+            "{n} tâche(s) passent de {wrong} à {right}, dont {done} terminée(s)"
+        ).format(
+            n=len(tasks),
+            wrong=levels.full_name(wrong),
+            right=levels.full_name(right),
+            done=sum(1 for task in tasks if task.get("completed")),
+        ),
+    ]
+    not_sent = sum(
+        statistics.is_not_sent(file)
+        for task in tasks
+        for file in task.get("attachments") or []
+    )
+    if not_sent:
+        lines.append(
+            gettext(
+                "{n} pièce(s) encore sur le téléphone : l'agent pourra toujours les "
+                "envoyer."
+            ).format(n=not_sent)
+        )
+    return Correction(
+        agent,
+        agent_doc,
+        with_level({"administrative_levels": left}, right),
+        changed,
+        lines,
+    )
+
+
+def check_nobody_else(agent, level):
+    others = [
+        other
+        for other in statistics.real_agents().filter(role=agent.role)
+        if other.pk != agent.pk
+    ]
+    data = statistics.get_agents_data(others)
+    for other in others:
+        if level.id in data[other.no_sql_db_name].level_ids:
+            raise AgentError(
+                gettext(
+                    "{level} est déjà confiée à {agent} : vérifiez d'abord qui y "
+                    "travaille."
+                ).format(level=level.name, agent=other.username)
+            )
