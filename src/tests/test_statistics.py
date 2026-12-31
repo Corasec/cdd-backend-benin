@@ -2,6 +2,8 @@ from datetime import datetime
 from unittest import mock
 
 from django.core.cache import caches
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from authentication.models import Facilitator
@@ -227,6 +229,15 @@ class DiagnosticsTests(StatisticsTestCase):
         self.assertContains(response, "octobre 2025")
         self.assertNotContains(response, "chiffres sont incomplets")
 
+    def test_statistics_do_not_wait_for_the_map(self):
+        html = self.client.get(
+            reverse("dashboard:diagnostics:diagnostics")
+        ).content.decode()
+        # hidden from the start: only a request for statistics shows it
+        self.assertIn('id="statistics-spin" style="display: none;"', html)
+        map_script = html[html.index("function showMap()") : html.index("showMap();\n")]
+        self.assertNotIn("statistics_spin", map_script)
+
     def test_page_says_when_figures_are_incomplete(self):
         broken = self.fc.no_sql_db_name
         read = statistics._read_agent
@@ -389,3 +400,66 @@ class MoveTests(ProjectTestCase):
                     self.couch["process_design"][task.couch_id]["order"] = order
                 self.move("tasks", self.tasks[1], "Up")
                 self.assertEqual(self.orders(self.tasks), after)
+
+
+class LocalityListTests(StatisticsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.login(admin=True)
+
+    def test_choices_of_the_next_level(self):
+        url = reverse(
+            "dashboard:administrative_levels:get_choices_for_next_administrative_level"
+        )
+
+        def ask(**params):
+            data = self.client.get(url, params, **AJAX).json()
+            return [(d["administrative_id"], d["administrative_level"]) for d in data]
+
+        self.assertEqual(ask(parent_id="11"), [("12", "arrondissement")])
+        self.assertEqual(
+            ask(parent_id="12"), [("13", "village"), ("15", "village"), ("14", "village")]
+        )
+        self.assertEqual(ask(parent_id="12", exclude_lower_level="1"), [])
+        self.assertEqual(ask(parent_id="13"), [])
+        self.assertEqual(ask(), [("1", "")])  # the country
+
+    def test_ancestors(self):
+        url = reverse(
+            "dashboard:administrative_levels:get_ancestor_administrative_levels"
+        )
+        for value, expected in [("13", ["1", "10", "11", "12"]), ("", []), ("x", [])]:
+            response = self.client.get(url, {"administrative_id": value}, **AJAX)
+            self.assertEqual(response.json(), expected)
+
+    def test_filters_of_an_agent(self):
+        design = self.couch["process_design"]
+        db = self.couch[self.fc.no_sql_db_name]
+        for obj in [self.phase2, self.phase, *self.activities]:
+            db.create_document(dict(design[obj.couch_id]))
+        url = reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
+        fields = self.client.get(url).context["form"].fields
+        choices = {n: [c[0] for c in f.widget.choices][1:] for n, f in fields.items()}
+        self.assertEqual(
+            choices,
+            {
+                "administrative_level": ["13", "14"],
+                "phase": ["Ph1", "Ph2"],
+                "activity": ["A1", "A2"],
+                "task": ["T1", "T2", "T3"],
+            },
+        )
+
+    def test_creation_form_starts_with_the_departments(self):
+        response = self.client.get(reverse("dashboard:facilitators:create"))
+        field = response.context["form"].fields["administrative_level"]
+        self.assertEqual(field.label, "DÉPARTEMENT")
+        self.assertEqual(
+            list(field.choices), [("", ""), ("10", "BORGOU"), ("20", "DONGA")]
+        )
+
+    def test_number_of_queries_does_not_grow(self):
+        for name in ("tasks:tasks_list", "zones:list", "diagnostics:diagnostics"):
+            with self.subTest(name=name), CaptureQueriesContext(connection) as queries:
+                self.client.get(reverse(f"dashboard:{name}"))
+                self.assertLess(len(queries), 10)

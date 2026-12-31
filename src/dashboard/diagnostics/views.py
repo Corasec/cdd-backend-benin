@@ -37,8 +37,6 @@ class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, FormView):
         context["lat"] = settings.DIAGNOSTIC_MAP_LATITUDE
         context["lng"] = settings.DIAGNOSTIC_MAP_LONGITUDE
         context["zoom"] = settings.DIAGNOSTIC_MAP_ZOOM
-        context["ws_bound"] = settings.DIAGNOSTIC_MAP_WS_BOUND
-        context["en_bound"] = settings.DIAGNOSTIC_MAP_EN_BOUND
         context["country_iso_code"] = settings.DIAGNOSTIC_MAP_ISO_CODE
         context["list_fields"] = [*TASK_LOOKUPS, *LEVEL_TYPES]
 

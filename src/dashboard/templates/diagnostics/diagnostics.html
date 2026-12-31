@@ -144,7 +144,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="overlay z-index1000" id="statistics-spin">
+                        <div class="overlay z-index1000" id="statistics-spin" style="display: none;">
                             <i class="fas fa-10x fa-sync-alt fa-spin">
                             </i>
                         </div>
@@ -170,159 +170,78 @@ padding: 0;
     <script src="{% static 'plugins/mapbox-gl-js/v2.6.1/mapbox-gl.js' %}"></script>
     
     <script>
-        let statistics_spin = $('#statistics-spin');
-        let markers = [];
+        // The map is optional: whatever happens here, the statistics stay available.
+        function showMap() {
+            const departements = [
+                ["Alibori", 2.9341, 11.118475],
+                ["Atacora", 1.54021, 10.732918],
+                ["Borgou", 2.726733, 9.873935],
+                ["Donga", 1.754443, 9.24592],
+            ];
+            const box = document.getElementById("map");
+            let loaded = false;
 
-        mapboxgl.accessToken = '{{ access_token }}';
-        if (!mapboxgl.supported()) {
-            alert('Your browser does not support Mapbox GL');
-        }
-        const map = new mapboxgl.Map({
-            container: 'map',
-            style: 'mapbox://styles/mapbox/streets-v11',
-            center: [{{ lng }}, {{ lat }}],
-            zoom: {{ zoom }}
-        });
-
-        //const bounds = [
-        //    {{ ws_bound }}, // [west, south]
-        //    {{ en_bound }}  // [east, north]
-        //];
-        // Set the map's max bounds.
-        //map.setMaxBounds(bounds);
-
-        const geojson = {
-            'type': 'FeatureCollection',
-            'features': [
-                {
-                    'type': 'Feature',
-                    'properties': {
-                        'message': 'Alibori',
-                        'iconSize': [40, 40]
-                    },
-                    'geometry': {
-                        'type': 'Point',
-                        'coordinates': [2.9341, 11.118475] // (lng, lat)
-                    },
-                    'id': "_alibori"
-                },
-                {
-                    'type': 'Feature',
-                    'properties': {
-                        'message': 'Atacora',
-                        'iconSize': [40, 40]
-                    },
-                    'geometry': {
-                        'type': 'Point',
-                        'coordinates': [1.54021, 10.732918]
-                    },
-                    'id': "_atacora"
-                },
-                {
-                    'type': 'Feature',
-                    'properties': {
-                        'message': 'Borgou',
-                        'iconSize': [40, 40]
-                    },
-                    'geometry': {
-                        'type': 'Point',
-                        'coordinates': [2.726733, 9.873935]
-                    },
-                    'id': "_borgou"
-                },
-                {
-                    'type': 'Feature',
-                    'properties': {
-                        'message': 'Donga',
-                        'iconSize': [40, 40]
-                    },
-                    'geometry': {
-                        'type': 'Point',
-                        'coordinates': [1.754443, 9.24592]
-                    },
-                    'id': "_donga"
-                }
-            ]
-        };
-
-
-        map.on('load', function () {
-
-
-
-
-            map.addLayer(
-                {
-                    'id': 'country-boundaries',
-                    'source': {
-                        'type': 'vector',
-                        'url': 'mapbox://mapbox.country-boundaries-v1',
-                    },
-                    'source-layer': 'country_boundaries',
-                    'type': 'fill',
-                    'paint': {
-                        'fill-color': '#00FFFF',
-                        'fill-opacity': 0.2,
-                    },
-                },
-                'country-label'
-            );
-
-
-            map.setFilter('country-boundaries', [
-                "in",
-                "iso_3166_1_alpha_3",
-                '{{ country_iso_code }}',
-            ]);
-
-
-            setTimeout(function () {
-                statistics_spin.hide();
-            }, 200);
-        });
-
-
-            {% comment %} let marker = new mapboxgl.Marker()
-                console.log("marker")
-                .setLngLat([0.356008, 10.417])
-                .setTitle("SAVANES")
-                .addTo(map);
-            markers.push(marker); {% endcomment %}
-            // Add markers to the map.
-            for (const marker of geojson.features) {
-                // Create a DOM element for each marker.
-                const el = document.createElement('div');
-                const width = marker.properties.iconSize[0];
-                const height = marker.properties.iconSize[1];
-                el.className = 'marker';
-                //el.style.backgroundImage = `url(https://placekitten.com/g/${width}/${height}/)`;
-                el.style.backgroundColor = "blue"
-                el.style.textAlign = `center`;
-                el.style.color = `white`;
-                el.style.paddingTop = `17px`;
-                el.style.width = `${width}px`;
-                el.style.height = `${height}px`;
-                el.style.backgroundSize = '100%';
-                el.setAttribute("id", marker.id);
-                {% comment %} el.style.display = `none`; {% endcomment %}
-                
-                el.addEventListener('click', () => {
-                    window.alert(marker.properties.message);
-                });
-                
-                // Add markers to the map.
-                new mapboxgl.Marker(el)
-                .setLngLat(marker.geometry.coordinates)
-                .addTo(map);
+            function mapUnavailable(error) {
+                console.warn("map unavailable", error);
+                box.className = "d-flex align-items-center justify-content-center text-muted";
+                box.textContent = "Carte indisponible sur ce navigateur ou avec cette connexion.";
             }
 
-
-
+            try {
+                if (!mapboxgl.supported()) {
+                    return mapUnavailable("WebGL");
+                }
+                mapboxgl.accessToken = "{{ access_token|escapejs }}";
+                const map = new mapboxgl.Map({
+                    container: "map",
+                    style: "mapbox://styles/mapbox/streets-v11",
+                    center: ["{{ lng|escapejs }}", "{{ lat|escapejs }}"].map(Number),
+                    zoom: Number("{{ zoom|escapejs }}"),
+                });
+                map.on("error", function (event) {
+                    if (!loaded && !event.sourceId) {  // not for a single missing tile
+                        map.remove();
+                        loaded = true;  // one message is enough
+                        mapUnavailable(event.error);
+                    }
+                });
+                map.on("load", function () {
+                    loaded = true;
+                    map.addLayer(
+                        {
+                            "id": "country-boundaries",
+                            "source": {
+                                "type": "vector",
+                                "url": "mapbox://mapbox.country-boundaries-v1",
+                            },
+                            "source-layer": "country_boundaries",
+                            "type": "fill",
+                            "paint": {"fill-color": "#00FFFF", "fill-opacity": 0.2},
+                        },
+                        "country-label"
+                    );
+                    map.setFilter("country-boundaries", ["in", "iso_3166_1_alpha_3", "{{ country_iso_code|escapejs }}"]);
+                });
+                for (const [name, lng, lat] of departements) {
+                    const marker = document.createElement("div");
+                    marker.className = "marker";
+                    marker.title = name;
+                    marker.style.backgroundColor = "blue";
+                    marker.style.width = marker.style.height = "40px";
+                    marker.addEventListener("click", () => window.alert(name));
+                    new mapboxgl.Marker(marker).setLngLat([lng, lat]).addTo(map);
+                }
+            } catch (error) {
+                mapUnavailable(error);
+            }
+        }
+        showMap();
     </script>
 {% endblock %}
 {% block select2 %}
     <script src="{% static 'js/dynamicRegionSelector.js' %}"></script>
     <script type="text/javascript">
+        const statistics_spin = $('#statistics-spin');
         const LEVELS = ["departement", "commune", "arrondissement", "village"];
 
         function progressText(progress) {

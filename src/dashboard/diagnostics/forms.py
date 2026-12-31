@@ -1,14 +1,9 @@
 from django import forms
 
-from authentication.models import Facilitator
-from dashboard.utils import (
-    get_administrative_levels_by_type,
-    get_documents_by_type,
-    get_choices,
-    strip_accents,
-)
-from no_sql_client import NoSQLClient
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
+from dashboard.statistics import get_levels
+from dashboard.utils import strip_accents
+from process_manager.models import Activity, Phase, Task
 
 
 class DiagnosticsForm(forms.Form):
@@ -23,34 +18,18 @@ class DiagnosticsForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        nsc = NoSQLClient()
-        administrative_levels_db = nsc.get_db("administrative_levels")
-        process_design = nsc.get_db("process_design")
-
-        for label in ["phase", "activity", "task"]:
-            try:
-                elements = get_choices(
-                    get_documents_by_type(process_design, label), "sql_id", "name", True
-                )
-                self.fields[label].widget.choices = elements
-                self.fields[label].choices = elements
-                self.fields[label].widget.attrs["class"] = label
-            except Exception as exc:
-                pass
-        # for label in ["département", "commune", "arrondissement", "village"]
-        for label in ADMINISTRATIVE_LEVEL_TYPE.values.keys():
-            try:
-                administrative_level_choices = get_choices(
-                    get_administrative_levels_by_type(administrative_levels_db, label),
-                    "administrative_id",
-                    "name",
-                    True,
-                )
-                if label == "département":
-                    label = "departement"
-                self.fields[label].widget.choices = administrative_level_choices
-                self.fields[label].choices = administrative_level_choices
-                self.fields[label].widget.attrs["class"] = label
-            except Exception as exc:
-                pass
+        levels = get_levels()
+        choices = {
+            "phase": Phase.objects.order_by("order"),
+            "activity": Activity.objects.order_by("phase__order", "order"),
+            "task": Task.objects.order_by("phase__order", "activity__order", "order"),
+        }
+        choices = {
+            name: [("", "")] + list(queryset.values_list("id", "name"))
+            for name, queryset in choices.items()
+        }
+        for level_type in ADMINISTRATIVE_LEVEL_TYPE.values:
+            choices[strip_accents(level_type)] = levels.choices(level_type)
+        for name, field in self.fields.items():
+            field.choices = choices[name]
+            field.widget.attrs["class"] = name
