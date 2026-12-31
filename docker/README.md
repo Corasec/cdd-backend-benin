@@ -80,6 +80,15 @@ Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, u
 
 ## Notes de version
 
+### v1.5.1 (depuis la v1.5.0)
+
+Aucune migration, aucune variable à ajouter. Le cron ne change pas.
+
+- Photos affichées en grand sur la page.
+- Versions cachées : garder la plus récente pour toute la liste, après une page de contrôle.
+- `nginx.conf` : `client_max_body_size 100M`. À reporter sur les serveurs qui ont encore 20M, sinon les grandes photos de
+  l'application 1.0.0 sont refusées.
+
 ### v1.5.0 (depuis la v1.4.1)
 
 **Trois migrations** : `fieldwork.0001` à `fieldwork.0003` (nouvelles tables seulement). Aucune variable à ajouter.
