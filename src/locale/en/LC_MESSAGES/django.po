@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:50+0000\n"
+"POT-Creation-Date: 2026-12-31 11:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -225,6 +225,85 @@ msgstr "This agent has already worked: the role can no longer change."
 msgid "Email"
 msgstr "Email"
 
+msgid "Localités sans agent"
+msgstr "Localities without an agent"
+
+msgid ""
+"Aucun agent n'est chargé de ces localités : leurs tâches n'existent chez personne."
+msgstr "No agent is in charge of these localities: nobody has their tasks."
+
+msgid "Localités avec plusieurs agents"
+msgstr "Localities with several agents"
+
+msgid ""
+"Leurs tâches sont comptées une fois par agent. Gardez l'agent qui y travaille et "
+"retirez la localité à l'autre."
+msgstr ""
+"Their tasks are counted once for each agent. Keep the agent who works there and remove"
+" the locality from the other one."
+
+msgid "Agents sans activité"
+msgstr "Agents without activity"
+
+msgid "Aucune activité depuis au moins 3 mois, alors qu'il reste des tâches."
+msgstr "No activity for at least 3 months, although some tasks are left."
+
+msgid "Pièces restées sur le téléphone"
+msgstr "Files still on the phone"
+
+msgid ""
+"Ces photos et documents n'ont jamais été envoyés : ils sont perdus si le téléphone est"
+" perdu ou l'application désinstallée."
+msgstr ""
+"These photos and documents have never been sent: they are lost if the phone is lost or"
+" the application uninstalled."
+
+msgid "À vérifier"
+msgstr "To check"
+
+msgid "Localité"
+msgstr "Locality"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Tâches terminées"
+msgstr "Tasks completed"
+
+msgid "Tâches"
+msgstr "Tasks"
+
+msgid "Dernier travail"
+msgstr "Last work"
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Identifiant"
+msgstr "Username"
+
+msgid "Zone"
+msgstr "Area"
+
+msgid "Localités"
+msgstr "Localities"
+
+msgid "Progression (%)"
+msgstr "Progress (%)"
+
+msgid "Dernière activité"
+msgstr "Last activity"
+
+msgid "Pièces non envoyées"
+msgstr "Files not sent"
+
+msgid ""
+"Les données de {n} agent(s) n'ont pas pu être lues : les listes sont incomplètes."
+msgstr "The data of {n} agent(s) could not be read: the lists are incomplete."
+
+msgid "Attention"
+msgstr "Warning"
+
 #, no-python-format
 msgid "30 % ou moins"
 msgstr "30% or less"
@@ -258,9 +337,6 @@ msgstr "To do"
 
 msgid "Pièce non envoyée"
 msgstr "File not sent"
-
-msgid "Localité"
-msgstr "Locality"
 
 msgid "Statut"
 msgstr "Status"
@@ -400,29 +476,14 @@ msgstr "No activity for 3 months"
 msgid "Depuis 6 mois"
 msgstr "For 6 months"
 
-msgid "Pièces restées sur le téléphone"
-msgstr "Files still on the phone"
-
 msgid "Terminé"
 msgstr "Completed"
 
 msgid "Comptes de test"
 msgstr "Test accounts"
 
-msgid "Agent"
-msgstr "Agent"
-
-msgid "Zone"
-msgstr "Area"
-
-msgid "Localités"
-msgstr "Localities"
-
 msgid "Progression"
 msgstr "Progress"
-
-msgid "Dernière activité"
-msgstr "Last activity"
 
 msgid "État"
 msgstr "State"
@@ -538,9 +599,6 @@ msgstr "3 or 4"
 
 msgid "5 et plus"
 msgstr "5 or more"
-
-msgid "Pièces non envoyées"
-msgstr "Files not sent"
 
 msgid "Aucune"
 msgstr "None"
@@ -974,9 +1032,6 @@ msgstr "Edit the project"
 msgid "Supprimer le projet"
 msgstr "Delete the project"
 
-msgid "Tâches"
-msgstr "Tasks"
-
 msgid "Créer une tâche"
 msgstr "Create a task"
 
@@ -1024,6 +1079,27 @@ msgstr "COSO project"
 
 msgid "Suivi du développement conduit par les communautés"
 msgstr "Monitoring of community-driven development"
+
+#, python-format
+msgid ""
+"Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
+msgstr "The data of %(n)s agent(s) could not be read: the figures are incomplete."
+
+msgid "Exporter les quatre listes (Excel)"
+msgstr "Export the four lists (Excel)"
+
+msgid "Rien à vérifier ici."
+msgstr "Nothing to check here."
+
+msgid "Agents et travail dans la localité"
+msgstr "Agents and work in the locality"
+
+#, python-format
+msgid "%(done)s tâches terminées sur %(total)s"
+msgstr "%(done)s tasks completed out of %(total)s"
+
+msgid "dernier travail :"
+msgstr "last work:"
 
 msgid "BAD REQUEST"
 msgstr "BAD REQUEST"
@@ -1116,11 +1192,6 @@ msgstr[1] "%(n)s files not sent"
 
 msgid "aucune tâche"
 msgstr "no task"
-
-#, python-format
-msgid ""
-"Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
-msgstr "The data of %(n)s agent(s) could not be read: the figures are incomplete."
 
 #, python-format
 msgid "%(value)s %% des tâches sont terminées"
@@ -1225,9 +1296,6 @@ msgstr "Login or opening of the application: %(day)s."
 msgid "Détail des %(n)s mois actifs"
 msgstr "Details of the %(n)s active months"
 
-msgid "Tâches terminées"
-msgstr "Tasks completed"
-
 msgid "Jours actifs"
 msgstr "Active days"
 
@@ -1240,18 +1308,6 @@ msgstr ""
 msgid ""
 "La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures."
 msgstr "Version 1.0.0 of the application only reports logins, not openings."
-
-msgid "Add administrative levels"
-msgstr "Add administrative levels"
-
-msgid "ADD"
-msgstr "ADD"
-
-msgid "SAVE"
-msgstr "SAVE"
-
-msgid "Click to select location"
-msgstr "Click to select location"
 
 msgid "Données non lues"
 msgstr "Data not read"
@@ -1275,6 +1331,38 @@ msgstr "No agent matches these filters."
 msgid "agent"
 msgstr "agent"
 
+msgid "Identité"
+msgstr "Identity"
+
+msgid "Compte"
+msgstr "Account"
+
+msgid ""
+"Choisissez du département jusqu'à la localité, puis « Ajouter ». Les localités au-"
+"dessus sont ajoutées en même temps."
+msgstr ""
+"Choose from the department down to the locality, then “Add”. The localities above it "
+"are added at the same time."
+
+msgid ""
+"Une localité ajoutée reçoit ses tâches. Une localité retirée ne compte plus pour cet "
+"agent, mais son travail n'est pas effacé."
+msgstr ""
+"An added locality gets its tasks. A removed locality no longer counts for this agent, "
+"but the work done is not deleted."
+
+msgid "Ajouter"
+msgstr "Add"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Click to select location"
+msgstr "Click to select location"
+
 msgid "Oui"
 msgstr "Yes"
 
@@ -1293,6 +1381,9 @@ msgid ""
 msgstr ""
 "One line per locality. The check saves nothing: the agents are created after your "
 "confirmation."
+
+msgid "Résultat de la vérification"
+msgstr "Result of the check"
 
 msgid "à créer,"
 msgstr "to create,"
@@ -1321,9 +1412,6 @@ msgstr "Save %(n)s agent(s) %(role)s"
 
 msgid "Télécharger les mots de passe"
 msgstr "Download the passwords"
-
-msgid "Identifiant"
-msgstr "Username"
 
 #, python-format
 msgid "ligne(s) %(lines)s"
@@ -1384,21 +1472,11 @@ msgstr "Search for an agent"
 msgid "Code agent"
 msgstr "Agent code"
 
-msgid "Compte"
-msgstr "Account"
-
 msgid "Actif,Désactivé"
 msgstr "Active,Disabled"
 
-#, python-format
-msgid "%(done)s tâches terminées sur %(total)s"
-msgstr "%(done)s tasks completed out of %(total)s"
-
 msgid "Les données de cet agent n'ont pas pu être lues."
 msgstr "The data of this agent could not be read."
-
-msgid "À vérifier"
-msgstr "To check"
 
 #, python-format
 msgid "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
@@ -1436,12 +1514,6 @@ msgstr "No task matches these filters."
 
 msgid "tâche"
 msgstr "task"
-
-msgid "Facilitator not assigned"
-msgstr "Facilitator not assigned"
-
-msgid "Tel"
-msgstr "Tel"
 
 msgid "Add Form"
 msgstr "Add Form"
@@ -1534,9 +1606,6 @@ msgstr "Remove"
 msgid "Faire un essai, sans rien écrire"
 msgstr "Make a trial, without writing anything"
 
-msgid "Annuler"
-msgstr "Cancel"
-
 msgid ""
 "Chaque commande commence par un essai qui n'écrit rien. Vous lisez le résultat, puis "
 "vous confirmez."
@@ -1561,9 +1630,6 @@ msgstr "Date"
 
 msgid "Commande"
 msgstr "Command"
-
-msgid "Type"
-msgstr "Type"
 
 msgid "Par"
 msgstr "By"
@@ -1645,9 +1711,6 @@ msgstr "Permanently delete “%(name)s”?"
 
 msgid "Seront aussi supprimées :"
 msgstr "Will also be deleted:"
-
-msgid "Enregistrer"
-msgstr "Save"
 
 msgid "Aucun projet."
 msgstr "No project."

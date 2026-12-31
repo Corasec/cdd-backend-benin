@@ -1,0 +1,65 @@
+{% extends 'layouts/base.html' %}
+{% load bootstrap4 static i18n custom_tags %}
+
+{% block content %}
+    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="panel-grid">
+            <section class="panel w6">
+                <h2>{% translate 'Identité' %}</h2>
+                {% bootstrap_field form.name %}
+                {% bootstrap_field form.sex %}
+                {% bootstrap_field form.phone %}
+                {% bootstrap_field form.email %}
+            </section>
+            <section class="panel w6">
+                <h2>{% translate 'Compte' %}</h2>
+                {% if facilitator %}
+                    <div class="form-group">
+                        <label for="username">{% translate "Nom d'utilisateur" %}</label>
+                        <input id="username" class="form-control" value="{{ facilitator.username }}" disabled>
+                    </div>
+                {% else %}
+                    {% bootstrap_field form.username %}
+                {% endif %}
+                {% bootstrap_field form.role %}
+                {% bootstrap_field form.password1 %}
+                {% bootstrap_field form.password2 %}
+                {% if form.active %}{% bootstrap_field form.active %}{% endif %}
+            </section>
+        </div>
+        <section class="panel">
+            <h2>{% translate 'Localités' %}</h2>
+            {% for error in form.administrative_levels.errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            <p>
+                {% translate "Choisissez du département jusqu'à la localité, puis « Ajouter ». Les localités au-dessus sont ajoutées en même temps." %}
+                {% if facilitator %}{% translate "Une localité ajoutée reçoit ses tâches. Une localité retirée ne compte plus pour cet agent, mais son travail n'est pas effacé." %}{% endif %}
+            </p>
+            <div class="panel-grid">
+                <div class="w6 level-choice">
+                    {% bootstrap_field form.administrative_level layout='horizontal' %}
+                    <button id="add" type="button" class="btn btn-outline-primary" disabled>{% translate 'Ajouter' %}</button>
+                </div>
+                <div class="w6" id="selected_regions" aria-live="polite"></div>
+            </div>
+            {% bootstrap_field form.administrative_levels %}
+        </section>
+        <button id="submit" type="submit" class="btn btn-primary">{% translate 'Enregistrer' %}</button>
+        <a href="{% if facilitator %}{% url 'dashboard:facilitators:detail' facilitator.no_sql_db_name %}{% else %}{% url 'dashboard:facilitators:list' %}{% endif %}" class="btn btn-link">{% translate 'Annuler' %}</a>
+    </form>
+{% endblock content %}
+
+{% block select2 %}
+    {{ form.administrative_levels.value|selected_levels|json_script:"selected-levels" }}
+    <script src="{% static 'js/dynamicRegionSelector.js' %}"></script>
+    <script>
+        const get_ancestors_url = "{% url 'dashboard:administrative_levels:get_ancestor_administrative_levels' %}";
+        const get_choices_url = "{% url 'dashboard:administrative_levels:get_choices_for_next_administrative_level' %}";
+        const choice_placeholder = "{% translate 'Click to select location' %}";
+        $("#id_administrative_level").select2({placeholder: choice_placeholder, allowClear: true, width: "100%"});
+        showSelectedLevels(JSON.parse(document.getElementById("selected-levels").textContent));
+        changeRegionTrigger(get_choices_url, choice_placeholder);
+        loadRegionSelectors(get_ancestors_url);
+    </script>
+{% endblock select2 %}

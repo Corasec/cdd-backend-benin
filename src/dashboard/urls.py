@@ -8,6 +8,7 @@ urlpatterns = [
     path("administrative-levels/", include("dashboard.administrative_levels.urls")),
     path("diagnostics/", include("dashboard.diagnostics.urls")),
     path("zones/", include("dashboard.zones.urls")),
+    path("checks/", include("dashboard.checks.urls")),
     path("projects/", include("dashboard.projects.urls")),
     path("phases/", include("dashboard.phases.urls")),
     path("activities/", include("dashboard.activities.urls")),
