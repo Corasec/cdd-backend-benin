@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## Non publié
+## v1.4.0 - 2026-12-31
 
 - Diagnostics et liste des agents : chaque base CouchDB est lue une seule fois, puis gardée 5 minutes.
 - Diagnostics : les statistiques ne dépendent plus de la carte ; un message la remplace si elle ne peut pas s'afficher.
@@ -22,7 +22,7 @@ List of features add to the project
   est toujours placé en dernier.
 - Suppression : la page annonce ce qui sera supprimé avec l'élément, et rien ne reste dans CouchDB.
 - Contrôle automatique (tests, qualité du code, migrations) à chaque envoi sur GitHub.
-- **Migration à lancer** : `python manage.py migrate` (table de l'activité des agents).
+- **Cinq migrations à lancer** : `python manage.py migrate`.
 - Activité d'un agent : tâches comptées au mois de leur fin, jours actifs (connexion, ouverture de l'application ou
   travail), graphiques des 12 derniers mois, dernière activité dans la liste des agents.
 - `POST /authentication/app-opened/` : ouvertures de l'application, pour la prochaine version mobile.
@@ -38,6 +38,14 @@ List of features add to the project
   fois ; journal.
 - `sync_tasks()` et les autres fonctions lancées à la main sont retirées, ainsi que les unités géographiques, les CVD et
   l'application `administrativelevels`. `pandas` et `numpy` ne sont plus installés.
+- Entretien : corriger les formulaires des tâches, transférer une localité, corriger une localité mal attribuée,
+  remplir les positions des localités. « Rouvrir les tâches » ignore les pièces facultatives.
+- Page « À vérifier » : agents sans activité, pièces restées sur le téléphone, localités sans agent ou à deux agents.
+- Export Excel de la liste des agents, des diagnostics et de « À vérifier ».
+- Carte des diagnostics sans service externe.
+- Historique des modifications et page « Mon mot de passe ».
+- Tableau de bord entièrement en français et en anglais, avec un nouveau style.
+- Les liens des pièces jointes n'affichent plus l'adresse du stockage.
 
 ## v1.3.0 - 2026-12-29
 
