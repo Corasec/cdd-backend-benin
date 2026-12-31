@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.urls import reverse
+from django.utils.formats import date_format
 from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
@@ -13,6 +14,7 @@ from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard import statistics
 from dashboard.activity import get_activities, months_before
 from dashboard.diagnostics.forms import DiagnosticsForm
+from dashboard.excel import excel_response
 from dashboard.facilitators import listing
 from dashboard.filters import LEVEL_LABELS
 from dashboard.geo.map import get_map
@@ -44,14 +46,10 @@ class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, generic.Templat
         )
 
 
-class DiagnosticsResultsView(
-    AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
-):
-    """Figures of the chosen zone and tasks."""
+class DiagnosticsMixin:
+    """Figures of the chosen zone and tasks, for the page and for the file."""
 
-    template_name = "diagnostics/results.html"
-
-    def get_context_data(self, **kwargs):
+    def get_figures(self):
         form = DiagnosticsForm(self.request.GET)
         if not form.is_valid():
             raise Http404
@@ -94,7 +92,9 @@ class DiagnosticsResultsView(
             )
         }
         months = self.get_active_agents_by_month(agents, activities)
-        return super().get_context_data(
+        return dict(
+            task_names=form.get_names(),
+            query=self.request.GET.urlencode(),
             zone=zone,
             filtered=task_ids is not None,
             unavailable=unavailable,
@@ -117,7 +117,6 @@ class DiagnosticsResultsView(
             done=sum(1 for p in progress.values() if p.is_done),
             months=list(reversed(months)),
             **self.get_chart(dict(months)),
-            **kwargs,
         )
 
     @staticmethod
@@ -182,7 +181,7 @@ class DiagnosticsResultsView(
             for level in below
         ]
         if by_group[None]:
-            name = f"{zone.name} ({zone.type})" if zone else UNKNOWN
+            name = f"{zone.name} ({gettext(zone.type)})" if zone else str(UNKNOWN)
             groups.append(
                 {"name": name, **statistics.split_by_role(by_group[None])},
             )
@@ -245,3 +244,133 @@ class DiagnosticsResultsView(
             )
         others = any(key == "other" for c in columns for key, *_ in c["parts"])
         return {"columns": columns, "others": others, "years": years, "year": year}
+
+
+class DiagnosticsResultsView(
+    DiagnosticsMixin, AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
+):
+    template_name = "diagnostics/results.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**self.get_figures(), **kwargs)
+
+
+class DiagnosticsExportView(DiagnosticsMixin, LoginRequiredMixin, generic.View):
+    """The tables of the page, one by sheet, with its filters."""
+
+    def get(self, request):
+        figures = self.get_figures()
+        progress = [
+            gettext("Localité"),
+            *[
+                f"{name}, {text}"
+                for name in ("FC", "SC", gettext("Total"))
+                for text in (gettext("tâches terminées"), gettext("tâches"), "%")
+            ],
+        ]
+        sheets = [
+            (
+                gettext("Résumé"),
+                [gettext("Indicateur"), gettext("Valeur")],
+                self.get_summary(figures),
+            ),
+            (
+                gettext("Progression par localité"),
+                progress,
+                [
+                    [group["name"], *progress_cells(group)]
+                    for group in figures["groups"]
+                ],
+            ),
+            (
+                gettext("Agents selon leur progression"),
+                [gettext("Progression"), gettext("Agents")],
+                [[str(band["label"]), band["count"]] for band in figures["bands"]],
+            ),
+        ]
+        if figures["map"]:
+            sheets.append(
+                (
+                    gettext("Communes"),
+                    [
+                        gettext("Commune"),
+                        gettext("Progression (%)"),
+                        gettext("Agents inactifs"),
+                        gettext("Agents"),
+                        gettext("Pièces non envoyées"),
+                    ],
+                    [
+                        [
+                            commune["name"],
+                            commune["progress"] if commune["total"] else None,
+                            commune["inactive"],
+                            commune["agents"],
+                            commune["not_sent"],
+                        ]
+                        for commune in figures["map"]["communes"]
+                    ],
+                )
+            )
+        sheets.append(
+            (
+                gettext("Agents actifs par mois"),
+                [
+                    gettext("Mois"),
+                    gettext("SC (masculin)"),
+                    gettext("SC (féminin)"),
+                    gettext("FC (masculin)"),
+                    gettext("FC (féminin)"),
+                    gettext("Total"),
+                ],
+                [
+                    [
+                        date_format(month, "F Y").capitalize(),
+                        *[
+                            count[key]
+                            for key in ("SC_M.", "SC_Mme", "FC_M.", "FC_Mme", "total")
+                        ],
+                    ]
+                    for month, count in figures["months"]
+                ],
+            )
+        )
+        return excel_response(gettext("diagnostics"), sheets, figures["unavailable"])
+
+    @staticmethod
+    def get_summary(figures):
+        zone, total = figures["zone"], figures["summary"]["total"]
+        return [
+            [
+                gettext("Zone"),
+                (
+                    f"{zone.name} ({gettext(zone.type)})"
+                    if zone
+                    else gettext("tous les départements")
+                ),
+            ],
+            *[[str(label), name] for label, name in figures["task_names"]],
+            [gettext("Tâches terminées"), total.completed],
+            [gettext("Tâches"), total.total],
+            [gettext("Progression (%)"), total.percentage],
+            [gettext("Agents"), figures["nbr_agents"]],
+            *[[role, count] for role, count in figures["roles"].items()],
+            [gettext("Villages"), figures["nbr_villages"]],
+            [gettext("agents actifs ces 30 derniers jours"), figures["recent"]],
+            [gettext("agents qui ont tout terminé"), figures["finished"]],
+            [gettext("sans activité depuis 3 mois"), figures["inactive"]["three"]],
+            [gettext("sans activité depuis 6 mois"), figures["inactive"]["six"]],
+            [gettext("agents à 30 % ou moins"), figures["low"]],
+            [gettext("pièces restées sur un téléphone"), figures["not_sent"]],
+        ]
+
+
+def progress_cells(group):
+    return [
+        value
+        for key in ("fc", "sc", "total")
+        for value in (
+            group[key].completed,
+            group[key].total,
+            group[key].percentage if group[key].total else None,
+        )
+    ]

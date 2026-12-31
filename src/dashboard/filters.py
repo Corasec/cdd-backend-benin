@@ -130,6 +130,14 @@ class ProcessFilterForm(forms.Form):
             return None
         return set(Task.objects.filter(**filters).values_list("id", flat=True))
 
+    def get_names(self):
+        """[(label, name)] of the phase, step and task chosen."""
+        return [
+            (NAMES[name], dict(self.fields[name].choices)[int(self.cleaned_data[name])])
+            for name in PROCESS_LABELS
+            if self.cleaned_data.get(name)
+        ]
+
 
 def last_value(data, names):
     return next((data[name] for name in reversed(names) if data.get(name)), None)

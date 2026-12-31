@@ -1,6 +1,6 @@
 """The list of the agents: progress, activity and what has to be checked."""
 
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext, gettext_lazy
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
@@ -208,3 +208,36 @@ def get_columns(sort):
             }
         )
     return columns
+
+
+EXPORT_COLUMNS = [
+    gettext_lazy("Agent"),
+    gettext_lazy("Identifiant"),
+    gettext_lazy("Rôle"),
+    gettext_lazy("Zone"),
+    gettext_lazy("Localités"),
+    gettext_lazy("Tâches terminées"),
+    gettext_lazy("Tâches"),
+    gettext_lazy("Progression (%)"),
+    gettext_lazy("Dernière activité"),
+    gettext_lazy("Pièces non envoyées"),
+    gettext_lazy("Compte actif"),
+]
+
+
+def export_row(agent):
+    """The line of an agent of `get_agents` in an Excel file."""
+    completed, total = agent.progress or (None, None)
+    return [
+        agent.fullname or agent.username,
+        agent.username,
+        agent.role,
+        ", ".join(agent.zones),
+        agent.level_count,
+        completed,
+        total,
+        agent.progress and agent.progress.percentage,
+        agent.last_day,
+        agent.not_sent,
+        gettext("Oui") if agent.active else gettext("Non"),
+    ]
