@@ -7,6 +7,11 @@
             
             {% if is_admin %}
             <div class="float-right mb-3">
+                <a href="{% url 'dashboard:facilitators:import' %}"
+                class="btn btn-outline-primary btn-sm rounded-xl mr-2">
+                    <i class="fa fa-file-excel mr-2"></i>
+                    Importer un fichier Excel
+                </a>
                 <a href="{% url 'dashboard:facilitators:create' %}"
                 class="btn btn-primary btn-sm rounded-xl">
                     <i class="fa fa-plus mr-2"></i>

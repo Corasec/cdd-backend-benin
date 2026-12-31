@@ -30,7 +30,7 @@ Fist steps:
 
 - Using the user interface, create the different project, phases, activities and tasks
 
-- You can create agents using the interface too or use `save_agents_sc_csv_datas_to_db` and `save_agents_fc_csv_datas_to_db` from `authentication/functions.py`. The initial password is given by the caller (`password=...`) and must never be written in the code
+- You can create agents using the interface too, one by one or from an Excel file (Agents page). Their tasks are created at the same time
 
 ## Tests
 

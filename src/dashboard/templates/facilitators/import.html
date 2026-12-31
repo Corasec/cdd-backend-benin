@@ -1,0 +1,152 @@
+{% extends 'layouts/base.html' %}
+{% load bootstrap4 %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-4">{% bootstrap_field form.role %}</div>
+                    <div class="col-md-8">{% bootstrap_field form.file %}</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm rounded-xl">Vérifier le fichier</button>
+                <a id="model" href="{% url 'dashboard:facilitators:import_template' %}?role=FC" class="btn btn-outline-primary btn-sm rounded-xl">
+                    Télécharger le modèle
+                </a>
+            </form>
+            <p class="mt-3 mb-0">
+                Une ligne par localité. La vérification n'enregistre rien : les agents sont créés après votre confirmation.
+            </p>
+        </div>
+    </div>
+
+    {% if plan %}
+        <div class="card">
+            <div class="card-body">
+                <p>
+                    <strong>{{ counts.new|default:0 }}</strong> à créer,
+                    <strong>{{ counts.existing|default:0 }}</strong> déjà existant(s),
+                    <strong>{{ counts.error|default:0 }}</strong> à corriger (ignoré(s) si vous continuez).
+                </p>
+                {% if to_save %}
+                    <button id="save" type="button" class="btn btn-primary btn-sm rounded-xl">
+                        Enregistrer {{ to_save }} agent(s) {{ role }}
+                    </button>
+                {% endif %}
+                <button id="passwords" type="button" class="btn btn-success btn-sm rounded-xl" style="display: none;">
+                    Télécharger les mots de passe
+                </button>
+                <p id="progress" class="mt-3 mb-0" role="status"></p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body table-responsive">
+                <table class="table import-plan">
+                    <thead><tr><th>Agent</th><th>Identifiant</th><th>Localités</th><th>État</th></tr></thead>
+                    <tbody>
+                        {% for entry in plan %}
+                            <tr {% if entry.token %}data-token="{{ entry.token }}"{% endif %} data-name="{{ entry.name }}">
+                                <td>{{ entry.name|default:"-" }}<br><small>ligne(s) {{ entry.lines|join:", " }}</small></td>
+                                <td>{{ entry.username|default:"-" }}</td>
+                                <td>{{ entry.levels|join:", "|default:"-" }}</td>
+                                <td>
+                                    <span class="state">
+                                        {% if entry.status == "error" %}
+                                            <i class="fas fa-times-circle text-danger"></i> À corriger
+                                        {% elif entry.nothing %}
+                                            <i class="fas fa-check text-muted"></i> Existe déjà, rien à ajouter
+                                        {% elif entry.status == "existing" %}
+                                            <i class="fas fa-user-check text-primary"></i> Existe déjà, localités à ajouter
+                                        {% else %}
+                                            <i class="fas fa-user-plus text-success"></i> À créer
+                                        {% endif %}
+                                    </span>
+                                    {% for text in entry.errors %}<div class="text-danger">{{ text }}</div>{% endfor %}
+                                    {% for text in entry.warnings %}<div><i class="fas fa-exclamation-triangle text-warning"></i> {{ text }}</div>{% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <style>.import-plan td { text-align: left; vertical-align: top; }</style>
+    {% endif %}
+{% endblock content %}
+
+{% block javascript %}
+    {{ block.super }}
+    <script type="text/javascript">
+        $("#id_role").on("change", function () {
+            $("#model").attr("href", "{% url 'dashboard:facilitators:import_template' %}?role=" + encodeURIComponent(this.value));
+        }).trigger("change");
+
+        const accounts = [];
+        let running = false;
+
+        // one request by agent: a long file never reaches the time limit of the server
+        async function saveAgents() {
+            const rows = $("tr[data-token]").toArray();
+            const token = $("input[name=csrfmiddlewaretoken]").val();
+            let failures = 0;
+            running = true;
+            $("#save").prop("disabled", true);
+            for (const [index, row] of rows.entries()) {
+                $("#progress").text("Enregistrement " + (index + 1) + " / " + rows.length + "…");
+                const state = $(row).find(".state");
+                let result;
+                try {
+                    const response = await fetch("{% url 'dashboard:facilitators:import_agent' %}", {
+                        method: "POST",
+                        headers: {"X-CSRFToken": token},
+                        body: new URLSearchParams({token: row.dataset.token})
+                    });
+                    result = await response.json();
+                } catch (error) {
+                    result = {error: "Réponse illisible du serveur : vérifier cet agent dans la liste."};
+                }
+                if (result.error) {
+                    failures += 1;
+                    state.text("Échec : " + result.error).addClass("text-danger");
+                } else if (result.password) {
+                    accounts.push([row.dataset.name, result.username, result.password]);
+                    state.text("Créé, mot de passe : " + result.password);
+                } else {
+                    state.text("Localités ajoutées, " + result.tasks + " tâche(s)");
+                }
+            }
+            running = false;
+            $("#save").hide();
+            $("#progress").text(
+                (rows.length - failures) + " agent(s) enregistré(s), " + failures + " échec(s)." +
+                (accounts.length ? " Téléchargez les mots de passe avant de quitter la page : ils ne seront plus affichés." : "")
+            );
+            $("#passwords").toggle(accounts.length > 0);
+        }
+
+        $("#save").on("click", saveAgents);
+
+        let downloaded = false;
+        $("#passwords").on("click", function () {
+            const cell = function (value) {
+                // a value starting like a formula would be run by Excel
+                const text = /^[=+\-@]/.test(value) ? "'" + value : value;
+                return '"' + text.replace(/"/g, '""') + '"';
+            };
+            const lines = [["Nom", "Identifiant", "Mot de passe"]].concat(accounts);
+            const csv = "\ufeff" + lines.map(line => line.map(cell).join(";")).join("\r\n");
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+            link.download = "mots-de-passe-agents.csv";
+            link.click();
+            downloaded = true;
+        });
+
+        window.addEventListener("beforeunload", function (event) {
+            if (running || (accounts.length && !downloaded)) {
+                event.preventDefault();
+            }
+        });
+    </script>
+{% endblock javascript %}

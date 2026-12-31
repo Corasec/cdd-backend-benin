@@ -22,6 +22,13 @@ List of features add to the project
   est toujours placé en dernier.
 - Suppression : la page annonce ce qui sera supprimé avec l'élément, et rien ne reste dans CouchDB.
 - Contrôle automatique (tests, qualité du code, migrations) à chaque envoi sur GitHub.
+- **Migration à lancer** : `python manage.py migrate` (table de l'activité des agents).
+- Activité d'un agent : tâches comptées au mois de leur fin, jours actifs (connexion, ouverture de l'application ou
+  travail), graphiques des 12 derniers mois, dernière activité dans la liste des agents.
+- `POST /authentication/app-opened/` : ouvertures de l'application, pour la prochaine version mobile.
+- Création d'un agent : ses tâches sont créées avec lui. Modification : une localité ajoutée reçoit ses tâches ; rôle
+  (si aucune tâche n'est commencée), mot de passe et activation modifiables.
+- Import d'agents depuis un fichier Excel : modèle, vérification sans écriture, un mot de passe par agent créé.
 
 ## v1.3.0 - 2026-12-29
 
