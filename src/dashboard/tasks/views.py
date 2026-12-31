@@ -14,6 +14,7 @@ from datetime import datetime
 
 from process_manager.models import Phase, Activity, Project, Task
 from dashboard.tasks.forms import TaskForm, UpdateTaskForm
+from dashboard.ordering import move
 from dashboard.mixins import AJAXRequestMixin, PageMixin, JSONResponseMixin
 from no_sql_client import NoSQLClient
 
@@ -279,85 +280,14 @@ def task_detail_view(request, id):
 @admin_required
 @require_POST
 def changeOrderUp(request, id):
-    task = Task.objects.get(id=id)
-    if task:
-        taskPrev = Task.objects.filter(order__lt=task.order).order_by("order").last()
-        if taskPrev:
-            if task.order > 0:
-                if task.order == 1:
-                    exit
-                else:
-                    if taskPrev.order == task.order:
-                        task.order = task.order - 1
-                        taskPrev.order = taskPrev.order
-                    else:
-                        task.order = task.order - 1
-                        taskPrev.order = taskPrev.order + 1
-            taskPrev.save()
-            task.save()
-            doc = {"order": task.order}
-            docPrev = {"order": taskPrev.order}
-            nsc = NoSQLClient()
-            task_db = nsc.get_db("process_design")
-            query_result = task_db.get_query_result({"_id": task.couch_id})[:]
-            query_result_prev = task_db.get_query_result({"_id": taskPrev.couch_id})[:]
-            docu = task_db[query_result[0]["_id"]]
-            docPrevU = task_db[query_result_prev[0]["_id"]]
-            nsc.update_doc(task_db, docu["_id"], doc)
-            nsc.update_doc(task_db, docPrevU["_id"], docPrev)
-        else:
-            if task.order > 0:
-                if task.order == 1:
-                    exit
-                else:
-                    task.order = task.order - 1
-                    task.save()
-                    doc = {"order": task.order}
-                    nsc = NoSQLClient()
-                    task_db = nsc.get_db("process_design")
-                    query_result = task_db.get_query_result({"_id": task.couch_id})[:]
-                    docu = task_db[query_result[0]["_id"]]
-                    nsc.update_doc(task_db, docu["_id"], doc)
-
+    task = get_object_or_404(Task, id=id)
+    move(task, Task.objects.filter(activity_id=task.activity_id), -1)
     return redirect("dashboard:activities:activity_Detail", id=task.activity_id)
 
 
 @admin_required
 @require_POST
 def changeOrderDown(request, id):
-    task = Task.objects.get(id=id)
-    task_count = Task.objects.filter(activity_id=task.activity_id).all().count()
-    if task:
-        taskNext = Task.objects.filter(order__gt=task.order).order_by("order").first()
-        if taskNext:
-            if taskNext.order > 0:
-                if taskNext.order == 1:
-                    task.order = task.order + 1
-                else:
-                    if task.order < task_count:
-                        task.order = task.order + 1
-                    taskNext.order = taskNext.order - 1
-            taskNext.save()
-            task.save()
-            doc = {"order": task.order}
-            docNext = {"order": taskNext.order}
-            nsc = NoSQLClient()
-            task_db = nsc.get_db("process_design")
-            query_result = task_db.get_query_result({"_id": task.couch_id})[:]
-            query_result_next = task_db.get_query_result({"_id": taskNext.couch_id})[:]
-            docu = task_db[query_result[0]["_id"]]
-            docNextU = task_db[query_result_next[0]["_id"]]
-            nsc.update_doc(task_db, docu["_id"], doc)
-            nsc.update_doc(task_db, docNextU["_id"], docNext)
-        else:
-            if task.order < task_count:
-                task.order = task.order + 1
-                task.save()
-                doc = {"order": task.order}
-                nsc = NoSQLClient()
-                task_db = nsc.get_db("process_design")
-                query_result = task_db.get_query_result({"_id": task.couch_id})[:]
-                docu = task_db[query_result[0]["_id"]]
-                nsc.update_doc(task_db, docu["_id"], doc)
-
+    task = get_object_or_404(Task, id=id)
+    move(task, Task.objects.filter(activity_id=task.activity_id), 1)
     return redirect("dashboard:activities:activity_Detail", id=task.activity_id)

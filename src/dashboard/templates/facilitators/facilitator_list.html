@@ -28,7 +28,7 @@
                         </span>
                     </td> {% endcomment %}
                     <td>
-                        {{ facilitator.task_completion_status }}
+                        {{ facilitator.task_completion_status|default_if_none:"" }}
                     </td>
                     {% comment %} <td>
                         {% if facilitator.last_activity %}
@@ -76,6 +76,7 @@
                     targets: 4,
                     render: function (data, type, row) {
                         var numericValue = parseFloat(data.replace(',', '.')); // Convert to float
+                        if (isNaN(numericValue)) return '-'; // database not read
                         return '<b style="color: ' + getColor(numericValue) + ';">' + numericValue + "%" + '</b>';
                     }
                 }

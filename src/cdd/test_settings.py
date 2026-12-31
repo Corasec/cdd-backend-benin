@@ -39,5 +39,9 @@ CACHES["login_limit"] = {  # noqa: F405
     "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
     "LOCATION": "login-limit",
 }
+CACHES["statistics"] = {  # noqa: F405
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "statistics",
+}
 
 LOGGING["loggers"]["django"]["level"] = "CRITICAL"  # noqa: F405

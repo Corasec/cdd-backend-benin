@@ -2,6 +2,17 @@
 
 List of features add to the project
 
+## Non publié
+
+- Diagnostics et liste des agents : chaque base CouchDB est lue une seule fois, puis gardée 5 minutes.
+- Seules les tâches des localités attribuées à l'agent sont comptées, y compris sur sa page.
+- Diagnostics : les filtres par phase et par étape comptent tous les villages ; FC et SC sont affichés séparément.
+- Diagnostics : le nombre de villages d'une zone est exact.
+- Comptes de test (cases « test » ou « formation », noms contenant « test » ou « FC_ ») exclus de toutes les statistiques.
+- Dernière activité d'un agent : dates comparées correctement.
+- « Monter » et « Descendre » n'agissent que dans la même phase ou la même étape.
+- Nouvelle page « Évolution par zone » : avancement du département au village, tâches de chaque localité et agent affecté ; localités sans agent ou avec plusieurs agents signalées.
+
 ## v1.3.0 - 2026-12-29
 
 - Django 5.2 (support long) et bibliothèques liées ; la déconnexion se fait par un bouton (requête POST).

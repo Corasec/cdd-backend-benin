@@ -26,6 +26,7 @@ class ProjectTestCase(TestCase):
         self.addCleanup(document.stop)
         MemoryStorage.files.clear()
         caches["login_limit"].clear()
+        caches["statistics"].clear()
         translation.activate("fr")
         self.addCleanup(translation.deactivate)
 

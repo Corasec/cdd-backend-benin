@@ -302,4 +302,11 @@ CACHES = {
         "LOCATION": os.path.join(tempfile.gettempdir(), "cdd-login-limit"),
         "OPTIONS": {"MAX_ENTRIES": 10000},
     },
+    # progress of the agents, read from CouchDB (see dashboard/statistics.py)
+    "statistics": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.path.join(tempfile.gettempdir(), "cdd-statistics"),
+        "TIMEOUT": 300,
+        "OPTIONS": {"MAX_ENTRIES": 10000},
+    },
 }
