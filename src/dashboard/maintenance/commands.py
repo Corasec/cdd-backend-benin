@@ -280,7 +280,7 @@ class RepairForms(Command):
     title = "Corriger les formulaires des tâches"
     description = (
         "Corrige l'affichage des formulaires sur le téléphone : « undefined » après un "
-        "libellé, libellés jamais affichés dans les listes. Seul le formulaire change : "
+        "libellé, « (optional) » en anglais, libellés jamais affichés dans les listes. Seul le formulaire change : "
         "les réponses, les pièces et l'état des tâches sont conservés."
     )
     action = "Corriger ces formulaires"

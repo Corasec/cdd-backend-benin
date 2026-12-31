@@ -355,9 +355,45 @@ class RepairFormTests(SimpleTestCase):
     def test_other_forms_do_not_change(self):
         form = broken_form()
         del form[0]["options"]["fields"]["membres"]["i18n"]
+        form[0]["page"]["properties"]["membres"]["items"] = {"type": "string"}
         for value in ([], form, [{"page": {"type": "object"}}]):
             self.assertEqual(repair_form(value)[:2], (value, []))
         self.assertEqual(repair_form(None)[0], [])
+
+    def test_optional_in_french(self):
+        text, number = {"type": "string"}, {"type": "number"}
+        schema = {
+            "type": "object",
+            "required": ["nom", "groupe"],
+            "properties": {
+                "nom": text,
+                "age": number,
+                "vu": {"type": "boolean"},
+                "groupe": {"type": "object", "properties": {"note": text}},
+                "suite": {"type": "array", "items": text},
+                "deja": text,
+            },
+        }
+        given = {"optional": "", "required": "*"}
+        fields = {
+            "nom": {"label": "Nom"},
+            "age": {"label": "Âge"},
+            "groupe": {"fields": {"note": {"label": "Note"}}},
+            "deja": {"i18n": given},
+        }
+        form = [{"page": schema, "options": {"fields": fields}}]
+        fixed, fixes, _ = repair_form(form)
+        self.assertEqual(len(fixes), 3)
+        fields = fixed[0]["options"]["fields"]
+        french = {"required": "", "optional": " (facultatif)"}
+        self.assertEqual(fields["age"], {"label": "Âge", "i18n": french})
+        self.assertEqual(fields["groupe"]["fields"]["note"]["i18n"], french)
+        self.assertEqual(fields["suite"]["i18n"]["add"], "Ajouter")
+        self.assertEqual(fields["suite"]["i18n"]["optional"], " (facultatif)")
+        self.assertEqual(fields["deja"]["i18n"], given)
+        self.assertNotIn("i18n", fields["nom"])
+        self.assertNotIn("vu", fields)
+        self.assertEqual(repair_form(fixed)[1], [])
 
     def test_label_at_the_right_place_is_kept(self):
         form = broken_form()

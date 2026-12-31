@@ -8,6 +8,8 @@ as a whole: a text which is missing is displayed as "undefined".
 from copy import deepcopy
 
 FIELD_TEXTS = {"required": "*", "optional": ""}
+# the default texts of the app are in English, with nothing after a required field
+DEFAULT_TEXTS = {"required": "", "optional": " (facultatif)"}
 LIST_TEXTS = {**FIELD_TEXTS, "add": "Ajouter", "remove": "x", "up": "", "down": ""}
 
 
@@ -19,7 +21,28 @@ def repair_form(form):
         schema, options = page.get("page"), page.get("options")
         if isinstance(schema, dict) and isinstance(options, dict):
             _repair(schema, options, "formulaire", fixes, remarks)
+            _translate(schema, options, fixes)
     return form, fixes, remarks
+
+
+def _translate(schema, options, fixes):
+    """Give the optional fields a French text, where the default one is displayed."""
+    if isinstance(options.get("i18n"), dict) or schema.get("type") != "object":
+        return  # these texts are also the ones of everything below
+    required = schema.get("required") or []
+    for key, field in (schema.get("properties") or {}).items():
+        current = (options.get("fields") or {}).get(key) or {}
+        if isinstance(current.get("i18n"), dict):
+            continue
+        # for the app, a boolean is never optional
+        if key not in required and field.get("type") != "boolean":
+            texts = LIST_TEXTS if field.get("type") == "array" else {}
+            current = {**current, "i18n": {**texts, **DEFAULT_TEXTS}}
+            options.setdefault("fields", {})[key] = current
+            name = current.get("label") or key
+            fixes.append(f"{name} : « (optional) » remplacé par « (facultatif) »")
+        else:
+            _translate(field, current, fixes)
 
 
 def _repair(schema, options, name, fixes, remarks):
