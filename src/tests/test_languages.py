@@ -114,6 +114,7 @@ class EnglishPagesTests(StatisticsTestCase):
             ("checks:list", [], {}),
             *[("checks:results", [], {"list": key}) for key in LISTS],
             ("checks:versions", [copied.pk], {}),
+            ("checks:versions_recent", [], {}),
             ("projects:list", [], {}),
             ("projects:create", [], {}),
             ("phases:list", [], {}),

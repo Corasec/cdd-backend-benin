@@ -1,0 +1,20 @@
+{% load i18n %}
+<div class="table-responsive">
+    <table class="list stack picks">
+        <thead><tr>
+            <th></th><th>{% translate 'Tâche' %}</th><th>{% translate 'Agent' %}</th><th>{% translate 'Repris de la version cachée' %}</th><th>{% translate 'Gardé du site' %}</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for row, recent in rows %}
+            <tr>
+                <td><input type="checkbox" name="tasks" value="{{ row.task.pk }}:{{ row.task.couch_rev }}" id="task-{{ row.task.pk }}"{% if checked %} checked{% endif %}></td>
+                <td><label for="task-{{ row.task.pk }}">{{ row.task.task.name }}</label><small>{{ row.level.name }}</small></td>
+                <td>{{ row.agent.fullname|default:row.agent.username }}<small>{{ row.agent.username }}</small></td>
+                <td data-label="{% translate 'Repris de la version cachée' %}">{% for question in recent.taken %}<div>{% if question.kind == "completed" %}{% translate 'tâche terminée' %}{% else %}{{ question.name|default:_("pièce") }}{% endif %}{% if question in recent.less %}<small class="less">{% translate 'Moins de réponses que dans une autre version' %}</small>{% endif %}</div>{% empty %}-{% endfor %}</td>
+                <td data-label="{% translate 'Gardé du site' %}">{% for question in recent.kept %}<div>{% if question.kind == "completed" %}{% translate 'tâche non terminée' %}{% else %}{{ question.name|default:_("pièce") }}{% endif %}{% if question in recent.less %}<small class="less">{% translate 'Moins de réponses que dans une autre version' %}</small>{% endif %}</div>{% empty %}-{% endfor %}{% if recent.undated %}<small class="less">{% translate 'Date inconnue' %}</small>{% endif %}</td>
+                <td><a class="btn btn-outline-primary" href="{% url 'dashboard:checks:versions' row.task.pk %}">{% translate 'Comparer' %}</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -15,6 +15,7 @@
         <a data-download class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter ces listes (Excel)' %}</a>
     </div>
     <p>{{ help_text }}</p>
+    {% if current == "hidden" and rows and can_write %}<p><a class="btn btn-primary" href="{% url 'dashboard:checks:versions_recent' %}?{{ query }}">{% translate 'Garder la version la plus récente…' %}</a></p>{% endif %}
     <div class="table-responsive">
         {% if not rows %}
             <p>{% translate 'Rien à vérifier ici.' %}</p>
@@ -84,4 +85,12 @@
             </table>
         {% endif %}
     </div>
+    {% if current == "hidden" and reviewed and can_write %}
+        <details class="mt-3">
+            <summary>{% translate 'Choix déjà faits' %} ({{ reviewed|length }})</summary>
+            <ul class="mt-2">
+                {% for row in reviewed %}<li><a href="{% url 'dashboard:checks:versions' row.task.pk %}">{{ row.task.task.name }}</a>, {{ row.level.name }}, {{ row.agent.fullname|default:row.agent.username }}</li>{% endfor %}
+            </ul>
+        </details>
+    {% endif %}
 </section>

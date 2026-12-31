@@ -135,3 +135,64 @@ class VersionsTests(CopyTestCase):
         self.assertEqual(self.choose().status_code, 404)
         (row,) = self.hidden()
         self.assertEqual(row.answers, 2)
+
+    def keep_recent(self, *tasks, **data):
+        url = reverse("dashboard:checks:versions_recent")
+        return self.client.post(url, {"tasks": tasks, **data}, follow=True)
+
+    def get_recent(self):
+        page = self.client.get(reverse("dashboard:checks:versions_recent"))
+        return page.context["simple"], page.context["doubtful"]
+
+    def set_dates(self, site, hidden):
+        self.edit(self.doc, last_updated=site)
+        self.copy()
+        version = OtherVersion.objects.get()
+        version.content["last_updated"] = hidden
+        version.save()
+
+    def test_most_recent_is_the_hidden_one(self):
+        self.set_dates("2025-9-1 8:0:0", "2025-10-1 9:0:0")
+        ((row, recent),), doubtful = self.get_recent()
+        self.assertEqual(doubtful, [])
+        self.assertEqual(len(recent.taken), 4)
+        self.keep_recent(f"{row.task.pk}:{row.task.couch_rev}")
+        task = self.task
+        answers = [{"membres": [{"nom": "ALI", "tel": "01"}], "total": 3}]
+        self.assertEqual(task.answers, answers)
+        self.assertTrue(task.completed)
+        self.assertEqual(self.hidden(), [])
+        self.assertEqual(self.db.writes, [])
+        self.assertIn("PV", str(Change.objects.first().values))
+        # the choice can still be found, then cancelled
+        url = reverse("dashboard:checks:results")
+        page = self.client.get(url, {"list": "hidden"}, headers=AJAX)
+        self.assertContains(page, self.url)
+
+    def test_most_recent_with_less_answers_is_not_ticked(self):
+        self.set_dates("2025-11-1 8:0:0", "2025-10-1 9:0:0")
+        simple, ((row, recent),) = self.get_recent()
+        self.assertEqual(simple, [])
+        self.assertEqual([q.key for q in recent.less], ["0/membres"])
+        page = self.client.get(reverse("dashboard:checks:versions_recent"))
+        self.assertNotContains(page, " checked>")
+        # ticked by a person: the site stays, and what it does not have is added
+        self.keep_recent(f"{row.task.pk}:{row.task.couch_rev}")
+        self.assertEqual(self.task.answers, [{"membres": [{"nom": "BIO"}], "total": 3}])
+        self.assertEqual(self.task.files.get().status, AgentFile.RECEIVED)
+        self.assertFalse(self.task.completed)
+
+    def test_unknown_date_is_not_ticked(self):
+        self.set_dates("2025-9-1 8:0:0", None)
+        simple, ((_, recent),) = self.get_recent()
+        self.assertEqual((simple, recent.undated), ([], True))
+
+    def test_recent_refused(self):
+        self.assertContains(self.keep_recent(), "Aucune tâche cochée")
+        self.assertContains(self.keep_recent(f"{self.task.pk}:old"), "pas été traitée")
+        AgentRecord.objects.update(source=AgentRecord.APP)
+        page = self.keep_recent(f"{self.task.pk}:{self.task.couch_rev}")
+        self.assertContains(page, "pas été traitée")
+        self.assertEqual(len(self.hidden()), 1)
+        self.login()
+        self.assertEqual(self.keep_recent().status_code, 404)

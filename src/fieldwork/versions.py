@@ -161,12 +161,71 @@ def get_completed_question(task, versions):
     return [Question(COMPLETED, "", "", False, get_options(found, selected=False))]
 
 
+class Recent(NamedTuple):
+    """What keeping the most recent version of each answer would do for a task."""
+
+    answers: dict  # for `decide`
+    taken: list  # questions answered by a hidden version
+    kept: list  # questions where the site stays
+    less: list  # questions where another version has more answers
+    undated: bool
+
+    @property
+    def is_simple(self):
+        """Nobody has to look: the most recent version has nothing less."""
+        return not self.less and not self.undated
+
+
+def count_answers(value):
+    """`value`: from `name_values`."""
+    if isinstance(value, dict):
+        return sum(count_answers(field["value"]) for field in value.values())
+    if isinstance(value, list):
+        return sum(map(count_answers, value))
+    return int(value not in (None, "", False))
+
+
+def get_recent(task):
+    """An answer or a file that the site does not have is taken, whatever its date."""
+    recent = Recent({}, [], [], [], undated=False)
+    for question in get_questions(task):
+        option = question.options[0]
+        dates = (option.sent_at, task.changed_at)
+        is_taken = option.selected
+        if not is_taken:
+            if None in dates:
+                recent = recent._replace(undated=True)
+            else:
+                is_taken = option.sent_at > task.changed_at
+        if is_taken:
+            recent.answers[question.field] = str(option.version_id)
+        (recent.taken if is_taken else recent.kept).append(question)
+        if question.kind == ANSWER:
+            values = [question.current, *(o.value for o in question.options)]
+            counts = [count_answers(value["value"]) for value in values]
+            if max(counts) > counts[1 if is_taken else 0]:
+                recent.less.append(question)
+    return recent
+
+
 def decide(task, answers):
     """Save the choice of a person for all the hidden versions of a task.
 
     `answers`: {field of the question: id of a version}, the others keep the site.
     Returns the names of what is taken. CouchDB and the phone do not change.
     """
+    return decide_all(task.agent, [(task, answers)])[0]
+
+
+def decide_all(agent, choices):
+    """The same for several tasks of an agent, copied once: [(task, answers)]."""
+    with transaction.atomic():
+        names = [save_choices(task, answers) for task, answers in choices]
+        sync.copy_agent(agent)
+    return names
+
+
+def save_choices(task, answers):
     check_source(task)
     choices, names = [], []
     for question in get_questions(task):
@@ -186,20 +245,16 @@ def decide(task, answers):
                     o.value for o in question.options if str(o.version_id) == chosen
                 )
             names.append(question)
-    with transaction.atomic():
-        task.other_versions.filter(status=OtherVersion.TO_REVIEW).update(
-            status=OtherVersion.REVIEWED
-        )
-        kept = [
-            c
-            for c in task.choices
-            if (c["kind"], c["key"]) not in {(n["kind"], n["key"]) for n in choices}
-        ]
-        # an empty revision: the task is copied again, with the choice
-        AgentTask.objects.filter(pk=task.pk).update(
-            choices=kept + choices, couch_rev=""
-        )
-        sync.copy_agent(task.agent)
+    task.other_versions.filter(status=OtherVersion.TO_REVIEW).update(
+        status=OtherVersion.REVIEWED
+    )
+    kept = [
+        c
+        for c in task.choices
+        if (c["kind"], c["key"]) not in {(n["kind"], n["key"]) for n in choices}
+    ]
+    # an empty revision: the task is copied again, with the choice
+    AgentTask.objects.filter(pk=task.pk).update(choices=kept + choices, couch_rev="")
     return names
 
 
