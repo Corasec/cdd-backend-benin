@@ -5,6 +5,7 @@ from django.test import SimpleTestCase
 from django.urls import reverse
 
 from attachments.utils import get_proof_of_work_key
+from dashboard.templatetags.custom_tags import file_uri
 from tests.base import ProjectTestCase
 from tests.fakes import MemoryStorage
 
@@ -29,6 +30,25 @@ class ProofOfWorkKeyTests(SimpleTestCase):
         ]:
             with self.subTest(url=url):
                 self.assertEqual(get_proof_of_work_key(url), key)
+
+
+class FileUriTests(SimpleTestCase):
+    def test_server_and_signature_are_not_shown(self):
+        for uri, expected in [
+            (
+                "http://1.2.3.4:9000/b/proof_of_work/PV%20r%C3%A9union.pdf?X-Amz=1",
+                "proof_of_work/PV%20r%C3%A9union.pdf",
+            ),
+            ("file:///data/photo.jpg", "file:///data/photo.jpg"),
+            (
+                "https://s.example/b/proof_of_work/",
+                "https://s.example/b/proof_of_work/",
+            ),
+            (None, ""),
+        ]:
+            with self.subTest(uri=uri):
+                self.assertEqual(file_uri({"attachment": {"uri": uri}}), expected)
+        self.assertEqual(file_uri({"attachment": None}), "")
 
 
 class ServeProofOfWorkTests(ProjectTestCase):
@@ -58,6 +78,21 @@ class ServeProofOfWorkTests(ProjectTestCase):
                 self.assertEqual(b"".join(response.streaming_content), b"contenu")
                 self.assertEqual(response["Content-Type"], content_type)
                 self.assertTrue(response["Content-Disposition"].startswith("inline"))
+
+    def test_short_link_of_the_pages_opens_the_same_file(self):
+        for name, saved in [
+            ("photo.jpg", "photo.jpg"),
+            ("PV réunion.pdf", "PV%20r%C3%A9union.pdf"),
+            ("50 % #1.jpg", "50%20%25%20%231.jpg"),
+        ]:
+            with self.subTest(name=name):
+                MemoryStorage.files[f"proof_of_work/{name}"] = name.encode()
+                uri = f"http://1.2.3.4:9000/b/proof_of_work/{saved}?X-Amz=1"
+                for link in (uri.split("?")[0], file_uri({"attachment": {"uri": uri}})):
+                    response = self.get(link)
+                    self.assertEqual(response.status_code, 200)
+                    content = b"".join(response.streaming_content)
+                    self.assertEqual(content, name.encode())
 
     def test_other_files_are_downloaded(self):
         for name in ("page.html", "image.svg"):
