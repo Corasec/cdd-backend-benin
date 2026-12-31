@@ -3,9 +3,9 @@ from django.http import Http404
 from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
-from authentication.activity import local_today
 from dashboard.checks.checks import Checks
 from dashboard.excel import excel_response
+from dashboard.facilitators.listing import EXPORT_COLUMNS, export_row
 from dashboard.filters import LevelFilterForm
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 
@@ -102,14 +102,6 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
             gettext("Dernier travail"),
         ]
         agent = [gettext("Agent"), gettext("Identifiant"), gettext("Rôle")]
-        agent_columns = [
-            *agent,
-            gettext("Zone"),
-            gettext("Localités"),
-            gettext("Progression (%)"),
-            gettext("Dernière activité"),
-            gettext("Pièces non envoyées"),
-        ]
         rows = {
             "uncovered": (place, [place_cells(p) for p in checks.uncovered]),
             "shared": (
@@ -126,18 +118,14 @@ class ChecksExportView(LoginRequiredMixin, generic.View):
                     for share in p.shares
                 ],
             ),
-            "inactive": (agent_columns, list(map(agent_row, checks.inactive))),
-            "not_sent": (agent_columns, list(map(agent_row, checks.not_sent))),
+            "inactive": (EXPORT_COLUMNS, map(export_row, checks.inactive)),
+            "not_sent": (EXPORT_COLUMNS, map(export_row, checks.not_sent)),
         }
-        filename = f"{gettext('a-verifier')}-{local_today():%Y-%m-%d}.xlsx"
-        sheets = [(str(LISTS[key][0]), *rows[key]) for key in LISTS]
-        if checks.unavailable:
-            text = gettext(
-                "Les données de {n} agent(s) n'ont pas pu être lues : les listes "
-                "sont incomplètes."
-            ).format(n=checks.unavailable)
-            sheets.insert(0, (gettext("Attention"), [gettext("Attention")], [[text]]))
-        return excel_response(filename, sheets)
+        return excel_response(
+            gettext("a-verifier"),
+            [(LISTS[key][0], *rows[key]) for key in LISTS],
+            checks.unavailable,
+        )
 
 
 def place_cells(place):
@@ -147,14 +135,3 @@ def place_cells(place):
 
 def agent_cells(agent):
     return [agent.fullname or agent.username, agent.username, agent.role]
-
-
-def agent_row(agent):
-    return [
-        *agent_cells(agent),
-        ", ".join(agent.zones),
-        agent.level_count,
-        agent.progress and agent.progress.percentage,
-        agent.last_day,
-        agent.not_sent,
-    ]

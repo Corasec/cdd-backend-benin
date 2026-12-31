@@ -10,4 +10,5 @@ urlpatterns = [
         views.DiagnosticsResultsView.as_view(),
         name="results",
     ),
+    path("export/", views.DiagnosticsExportView.as_view(), name="export"),
 ]

@@ -10,6 +10,7 @@ urlpatterns = [
         views.FacilitatorListTableView.as_view(),
         name="facilitators_list",
     ),
+    path("export/", views.FacilitatorExportView.as_view(), name="export"),
     path("import/", views.ImportAgentsView.as_view(), name="import"),
     path("import/model/", views.import_template, name="import_template"),
     path("import/agent/", views.import_agent, name="import_agent"),

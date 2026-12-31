@@ -28,6 +28,7 @@ from dashboard.agents import (
     update_agent,
 )
 from dashboard.activity import bars, get_activities
+from dashboard.excel import excel_response
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from no_sql_client import NoSQLClient
 from authentication.permissions import (
@@ -123,35 +124,65 @@ class FacilitatorMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class FacilitatorListTableView(LoginRequiredMixin, generic.TemplateView):
-    template_name = "facilitators/facilitator_list.html"
+class AgentListMixin:
+    """The agents asked by the filters of the list, on the page and in the file."""
 
-    def get_context_data(self, **kwargs):
+    def get_agents(self):
         params = self.request.GET
         form = FilterFacilitatorForm(params)
         if not form.is_valid():
             raise Http404
-        test_mode = {
-            "develop_mode": params.get("is_develop") == "True",
-            "training_mode": params.get("is_training") == "True",
-        }
-        agents = listing.get_agents(
+        return listing.get_agents(
             role=form.cleaned_data["role"],
             level_id=form.level_id,
             search=params.get("q", ""),
-            **test_mode,
+            develop_mode=params.get("is_develop") == "True",
+            training_mode=params.get("is_training") == "True",
         )
-        state = params.get("state", "")
-        states = listing.count_states(agents, state)
-        sort = params.get("sort", "")
-        agents = listing.sort_agents(listing.filter_state(agents, state), sort)
+
+    def choose(self, agents):
+        """The agents of the chosen state, sorted."""
+        params = self.request.GET
+        agents = listing.filter_state(agents, params.get("state", ""))
+        return listing.sort_agents(agents, params.get("sort", ""))
+
+
+class FacilitatorListTableView(
+    AgentListMixin, LoginRequiredMixin, generic.TemplateView
+):
+    template_name = "facilitators/facilitator_list.html"
+
+    def get_context_data(self, **kwargs):
+        params = self.request.GET
+        everyone = self.get_agents()
+        agents = self.choose(everyone)
         page = Paginator(agents, AGENTS_BY_PAGE).get_page(params.get("page"))
         return super().get_context_data(
             facilitators=page.object_list,
             page=page,
-            states=states,
-            columns=listing.get_columns(sort),
+            states=listing.count_states(everyone, params.get("state", "")),
+            columns=listing.get_columns(params.get("sort", "")),
+            query=params.urlencode(),
             **kwargs,
+        )
+
+
+class FacilitatorExportView(AgentListMixin, LoginRequiredMixin, generic.View):
+    """All the pages of the list, with its filters."""
+
+    def get(self, request):
+        everyone = self.get_agents()
+        agents = self.choose(everyone)
+        return excel_response(
+            gettext("agents"),
+            [
+                (
+                    gettext("Agents"),
+                    listing.EXPORT_COLUMNS,
+                    map(listing.export_row, agents),
+                )
+            ],
+            sum(1 for a in everyone if a.progress is None and not a.is_test),
         )
 
 

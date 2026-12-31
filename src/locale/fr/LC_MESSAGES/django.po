@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:07+0000\n"
+"POT-Creation-Date: 2026-12-31 11:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -284,28 +284,8 @@ msgstr "Agent"
 msgid "Identifiant"
 msgstr "Identifiant"
 
-msgid "Zone"
-msgstr "Zone"
-
-msgid "Localités"
-msgstr "Localités"
-
-msgid "Progression (%)"
-msgstr "Progression (%)"
-
-msgid "Dernière activité"
-msgstr "Dernière activité"
-
-msgid "Pièces non envoyées"
-msgstr "Pièces non envoyées"
-
-msgid ""
-"Les données de {n} agent(s) n'ont pas pu être lues : les listes sont incomplètes."
-msgstr ""
-"Les données de {n} agent(s) n'ont pas pu être lues : les listes sont incomplètes."
-
-msgid "Attention"
-msgstr "Attention"
+msgid "a-verifier"
+msgstr "a-verifier"
 
 #, no-python-format
 msgid "30 % ou moins"
@@ -328,6 +308,105 @@ msgstr "Diagnostics"
 
 msgid "Autres"
 msgstr "Autres"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "tâches terminées"
+msgstr "tâches terminées"
+
+msgid "tâches"
+msgstr "tâches"
+
+msgid "Résumé"
+msgstr "Résumé"
+
+msgid "Indicateur"
+msgstr "Indicateur"
+
+msgid "Valeur"
+msgstr "Valeur"
+
+msgid "Progression par localité"
+msgstr "Progression par localité"
+
+msgid "Agents selon leur progression"
+msgstr "Agents selon leur progression"
+
+msgid "Progression"
+msgstr "Progression"
+
+msgid "Agents"
+msgstr "Agents"
+
+msgid "Communes"
+msgstr "Communes"
+
+msgid "Progression (%)"
+msgstr "Progression (%)"
+
+msgid "Agents inactifs"
+msgstr "Agents inactifs"
+
+msgid "Pièces non envoyées"
+msgstr "Pièces non envoyées"
+
+msgid "Agents actifs par mois"
+msgstr "Agents actifs par mois"
+
+msgid "Mois"
+msgstr "Mois"
+
+msgid "SC (masculin)"
+msgstr "SC (masculin)"
+
+msgid "SC (féminin)"
+msgstr "SC (féminin)"
+
+msgid "FC (masculin)"
+msgstr "FC (masculin)"
+
+msgid "FC (féminin)"
+msgstr "FC (féminin)"
+
+msgid "diagnostics"
+msgstr "diagnostics"
+
+msgid "Zone"
+msgstr "Zone"
+
+msgid "tous les départements"
+msgstr "tous les départements"
+
+msgid "Villages"
+msgstr "Villages"
+
+msgid "agents actifs ces 30 derniers jours"
+msgstr "agents actifs ces 30 derniers jours"
+
+msgid "agents qui ont tout terminé"
+msgstr "agents qui ont tout terminé"
+
+msgid "sans activité depuis 3 mois"
+msgstr "sans activité depuis 3 mois"
+
+msgid "sans activité depuis 6 mois"
+msgstr "sans activité depuis 6 mois"
+
+#, no-python-format
+msgid "agents à 30 % ou moins"
+msgstr "agents à 30 % ou moins"
+
+msgid "pièces restées sur un téléphone"
+msgstr "pièces restées sur un téléphone"
+
+msgid ""
+"Les données de {n} agent(s) n'ont pas pu être lues : les listes sont incomplètes."
+msgstr ""
+"Les données de {n} agent(s) n'ont pas pu être lues : les listes sont incomplètes."
+
+msgid "Attention"
+msgstr "Attention"
 
 msgid "Tous les statuts"
 msgstr "Tous les statuts"
@@ -485,11 +564,23 @@ msgstr "Terminé"
 msgid "Comptes de test"
 msgstr "Comptes de test"
 
-msgid "Progression"
-msgstr "Progression"
+msgid "Localités"
+msgstr "Localités"
+
+msgid "Dernière activité"
+msgstr "Dernière activité"
 
 msgid "État"
 msgstr "État"
+
+msgid "Oui"
+msgstr "Oui"
+
+msgid "Non"
+msgstr "Non"
+
+msgid "agents"
+msgstr "agents"
 
 msgid "Fiche de l'agent"
 msgstr "Fiche de l'agent"
@@ -898,9 +989,6 @@ msgstr "localité(s) sans position"
 msgid "trouvée, à enregistrer avec « Remplir les positions »"
 msgstr "trouvée, à enregistrer avec « Remplir les positions »"
 
-msgid "Agents"
-msgstr "Agents"
-
 msgid "Vide : tous les agents, sauf les comptes de test et de formation."
 msgstr "Vide : tous les agents, sauf les comptes de test et de formation."
 
@@ -1201,6 +1289,9 @@ msgstr[1] "%(n)s pièces non envoyées"
 msgid "aucune tâche"
 msgstr "aucune tâche"
 
+msgid "Exporter en Excel"
+msgstr "Exporter en Excel"
+
 #, python-format
 msgid "%(value)s %% des tâches sont terminées"
 msgstr "%(value)s %% des tâches sont terminées"
@@ -1209,48 +1300,18 @@ msgstr "%(value)s %% des tâches sont terminées"
 msgid "%(done)s sur %(total)s"
 msgstr "%(done)s sur %(total)s"
 
-msgid "tous les départements"
-msgstr "tous les départements"
-
-msgid "Villages"
-msgstr "Villages"
-
-msgid "agents actifs ces 30 derniers jours"
-msgstr "agents actifs ces 30 derniers jours"
-
 msgid "Voir les agents"
 msgstr "Voir les agents"
-
-msgid "agents qui ont tout terminé"
-msgstr "agents qui ont tout terminé"
-
-msgid "sans activité depuis 3 mois"
-msgstr "sans activité depuis 3 mois"
-
-msgid "sans activité depuis 6 mois"
-msgstr "sans activité depuis 6 mois"
 
 #, python-format
 msgid "agents à 30 %% ou moins"
 msgstr "agents à 30 %% ou moins"
-
-msgid "pièces restées sur un téléphone"
-msgstr "pièces restées sur un téléphone"
-
-msgid "Progression par localité"
-msgstr "Progression par localité"
 
 msgid "FC (villages)"
 msgstr "FC (villages)"
 
 msgid "SC (arrondissements)"
 msgstr "SC (arrondissements)"
-
-msgid "Total"
-msgstr "Total"
-
-msgid "Agents selon leur progression"
-msgstr "Agents selon leur progression"
 
 #, python-format
 msgid ""
@@ -1262,9 +1323,6 @@ msgstr[0] ""
 msgstr[1] ""
 "Dont %(n)s agents à 100 %%. La progression porte sur toutes les localités de l'agent."
 
-msgid "Agents actifs par mois"
-msgstr "Agents actifs par mois"
-
 msgid "12 derniers mois"
 msgstr "12 derniers mois"
 
@@ -1273,21 +1331,6 @@ msgstr "aucun"
 
 msgid "Tableau de tous les mois, hommes et femmes"
 msgstr "Tableau de tous les mois, hommes et femmes"
-
-msgid "Mois"
-msgstr "Mois"
-
-msgid "SC (masculin)"
-msgstr "SC (masculin)"
-
-msgid "SC (féminin)"
-msgstr "SC (féminin)"
-
-msgid "FC (masculin)"
-msgstr "FC (masculin)"
-
-msgid "FC (féminin)"
-msgstr "FC (féminin)"
 
 msgid "Aucune activité sur les 12 derniers mois."
 msgstr "Aucune activité sur les 12 derniers mois."
@@ -1372,12 +1415,6 @@ msgstr "Annuler"
 
 msgid "Click to select location"
 msgstr "Cliquez pour sélectionner un lieu"
-
-msgid "Oui"
-msgstr "Oui"
-
-msgid "Non"
-msgstr "Non"
 
 msgid "Vérifier le fichier"
 msgstr "Vérifier le fichier"
