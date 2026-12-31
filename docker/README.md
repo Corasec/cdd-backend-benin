@@ -64,6 +64,12 @@ Puis l'ajouter au cron du serveur (`crontab -e`), toutes les 10 minutes, avec le
 Deux copies ne tournent jamais ensemble. Si la copie s'arrête, les pages du site l'indiquent après une heure. Retirer
 cette ligne quand plus aucun téléphone n'utilise la 1.0.0.
 
+### Accès du portail de développement local (LDP)
+
+Le LDP lit les localités, le processus et le travail des agents à `/api/export/v1/`, en lecture seule. Créer une clé
+avec `openssl rand -hex 32`, puis donner la même valeur aux deux serveurs : `EXPORT_API_KEY` dans le `.env` d'eDCC, et la
+variable correspondante du LDP. Sans cette variable, ces adresses répondent 404.
+
 ### Accès à CouchDB
 
 `/couchdb/` ne laisse passer que ce qu'utilise l'application mobile 1.0.0 : la connexion et les bases
