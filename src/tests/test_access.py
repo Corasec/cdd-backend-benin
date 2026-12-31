@@ -169,6 +169,36 @@ class RestrictedActionsTests(ProjectTestCase):
         self.assertFalse(FormField.objects.exists())
 
 
+class LanguageTests(ProjectTestCase):
+    def choose(self, language, page):
+        data = {"language": language, "next": page}
+        return self.client.post(reverse("set_language"), data)
+
+    def test_login_page(self):
+        self.assertContains(self.client.get("/fr/"), 'data-language_code="en"')
+        self.assertRedirects(self.choose("en", "/fr/"), "/en/")
+        response = self.client.get("/en/")
+        self.assertContains(response, '<html lang="en">')
+        self.assertContains(response, "Log in")
+        # the choice is remembered
+        self.assertRedirects(self.client.get("/"), "/en/")
+        self.assertRedirects(self.choose("fr", "/en/"), "/fr/")
+
+    def test_same_page_with_its_filters(self):
+        self.login()
+        for _ in range(2):  # with and without a language already chosen
+            self.assertRedirects(
+                self.choose("en", "/fr/tasks/?q=a&phase=1"),
+                "/en/tasks/?q=a&phase=1",
+            )
+        self.assertRedirects(self.choose("fr", "/en/phases/"), "/fr/phases/")
+
+    def test_other_site_or_unknown_language(self):
+        response = self.choose("en", "https://exemple.org/fr/")
+        self.assertEqual(response.url, "/")
+        self.assertEqual(self.choose("xx", "/fr/").url, "/fr/")
+
+
 class LogoutTests(ProjectTestCase):
     def test_logout_button(self):
         self.login(admin=True)

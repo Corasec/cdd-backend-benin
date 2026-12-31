@@ -1,37 +1,13 @@
-from django.http import HttpResponseRedirect
-from django.conf import settings
-from django.utils.translation import get_language
+from django.utils import translation
+from django.views import i18n
 
 
 def set_language(request):
-    response = HttpResponseRedirect("/")
-    if request.method == "POST":
-        try:
-            language = request.POST.get("language")
-            next = request.POST.get("next")
-            next_url_generate = False
-            language_code = get_language()
+    """Show the current page in another language.
 
-            if next and language_code and next.startswith("/" + language_code + "/"):
-                next = next[(len(language_code) + 2) :]
-                next_url_generate = True
-
-            if language:
-                if language != settings.LANGUAGE_CODE and [
-                    lang for lang in settings.LANGUAGES if lang[0] == language
-                ]:
-                    redirect_path = (
-                        f"/{language}/{next}" if next_url_generate else f"/{language}/"
-                    )
-                elif language == settings.LANGUAGE_CODE:
-                    redirect_path = f"/{next}" if next_url_generate else "/"
-                else:
-                    return response
-                from django.utils import translation
-
-                translation.activate(language)
-                response = HttpResponseRedirect(redirect_path)
-                response.set_cookie(settings.LANGUAGE_COOKIE_NAME, language)
-        except Exception:
-            pass
-    return response
+    This address has no language: the one of the page is needed to find the page again.
+    """
+    language = translation.get_language_from_path(request.POST.get("next", ""))
+    if language:
+        translation.activate(language)
+    return i18n.set_language(request)

@@ -39,7 +39,6 @@ urlpatterns = [
         RedirectView.as_view(url=staticfiles_storage.url("images/icon.ico")),
     ),
     path("set-language/", set_language, name="set_language"),
-    path("i18n/", include("django.conf.urls.i18n")),
     path("attachments/", include("attachments.urls")),
     path("authentication/", include("authentication.urls")),
 ]

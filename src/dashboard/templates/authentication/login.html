@@ -1,11 +1,13 @@
-{% load bootstrap4 static %}
+{% load bootstrap4 static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     {% include "layouts/icons.html" %}
-    <title>eDCC : connexion</title>
+    <title>eDCC : {% translate "Log in" %}</title>
+    <link rel="stylesheet" href="{% static 'AdminLTE/plugins/fontawesome-free/css/all.min.css' %}"/>
     <link rel="stylesheet" href="{% static 'css/cdd.css' %}"/>
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}"/>
     <link rel="stylesheet" href="{% static 'css/edcc.css' %}"/>
@@ -18,8 +20,12 @@
         <form method="post">
             {% csrf_token %}
             {% bootstrap_form form %}
-            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+            <button type="submit" class="btn btn-primary btn-block">{% translate "Log in" %}</button>
         </form>
+        {% if OTHER_LANGUAGES %}<ul class="languages">{% include "layouts/language_dropdown.html" %}</ul>{% endif %}
     </main>
+    <script src="{% static 'AdminLTE/plugins/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/setLanguajeDjangoTranslation.js' %}"></script>
 </body>
 </html>

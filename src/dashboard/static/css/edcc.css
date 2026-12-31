@@ -235,3 +235,5 @@ body { color: var(--ink); }
 .login img { display: block; width: 72px; height: 72px; margin-bottom: 14px; }
 .login h1 { margin: 0; font: 28px poppinssemibold, sans-serif; }
 .login p { margin: 0 0 20px; color: var(--soft); }
+.login .languages { margin: 16px 0 0; padding: 0; list-style: none; text-align: center; }
+.login .languages .nav-link { color: var(--soft); }
