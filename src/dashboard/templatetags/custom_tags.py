@@ -1,6 +1,9 @@
+import json
+
 from django import template
 from django.utils.translation import gettext_lazy
 
+from dashboard.statistics import get_levels
 from dashboard.utils import structure_the_words as utils_structure_the_words
 
 register = template.Library()
@@ -287,3 +290,23 @@ def get_group_high(user):
         return gettext_lazy("Accountant").__str__()
 
     return gettext_lazy("User").__str__()
+
+
+@register.filter
+def selected_levels(value):
+    """The localities of the form, a list or the JSON text sent by the browser."""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            value = []
+    levels = get_levels()
+    return [
+        {
+            "id": str(level["id"]),
+            "name": level.get("name", ""),
+            "type": levels[str(level["id"])].type if str(level["id"]) in levels else "",
+        }
+        for level in value or []
+        if isinstance(level, dict) and "id" in level
+    ]

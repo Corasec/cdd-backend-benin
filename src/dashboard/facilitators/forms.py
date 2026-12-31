@@ -1,22 +1,18 @@
 from django import forms
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
 from django.shortcuts import get_object_or_404
 from authentication.models import Facilitator
 from dashboard.statistics import MAX_DOCUMENTS, get_levels
 from dashboard.utils import strip_accents
 from no_sql_client import NoSQLClient
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE, AGENT_ROLE_CH
-
-# where each role works
-LEVEL_OF_ROLE = {
-    AGENT_ROLE.FC: ADMINISTRATIVE_LEVEL_TYPE.VILLAGE,
-    AGENT_ROLE.SC: ADMINISTRATIVE_LEVEL_TYPE.ARRONDISSEMENT,
-    AGENT_ROLE.FT: ADMINISTRATIVE_LEVEL_TYPE.ARRONDISSEMENT,
-    AGENT_ROLE.FGB: ADMINISTRATIVE_LEVEL_TYPE.COMMUNE,
-    AGENT_ROLE.ACSDCC: ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT,
-}
+from dashboard.agents import (
+    LEVEL_OF_ROLE,
+    has_started,
+    with_parents,
+    working_level_ids,
+)
 
 
 class FilterTaskForm(forms.Form):
@@ -98,118 +94,138 @@ def set_first_level(form):
     form.fields["administrative_levels"].widget.attrs["class"] = "hidden"
 
 
-class FacilitatorForm(forms.Form):
-    error_messages = {
-        "password_mismatch": _("The two password fields didn't match."),
-        "duplicated_username": _(
-            "A facilitator with that username is already registered."
-        ),
-        "administrative_level_required": _(
-            "At least one administrative level is required."
-        ),
-    }
-    name = forms.CharField(label=_("Name"))
-    email = forms.EmailField(required=False)
-    phone = forms.CharField(required=False, label=_("Phone"))
-    username = forms.CharField(label=_("Username"))
+class AgentForm(forms.Form):
+    """Fields common to the creation and to the edit pages."""
+
+    name = forms.CharField(label="Nom et prénoms")
+    email = forms.EmailField(required=False, label="E-mail")
+    phone = forms.CharField(required=False, label="Téléphone")
+    sex = forms.ChoiceField(label="Genre", choices=(("M.", "M."), ("Mme", "Mme")))
+    role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE, initial=AGENT_ROLE.FC)
     password1 = forms.CharField(
-        label=_("Password"),
+        label="Mot de passe",
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         help_text=password_validation.password_validators_help_text_html(),
     )
     password2 = forms.CharField(
-        label=_("Password confirmation"),
-        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        label="Confirmation du mot de passe",
         strip=False,
-        help_text=_("Enter the same password as before, for verification."),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
-    administrative_level = forms.ChoiceField()
+    administrative_level = forms.ChoiceField(required=False)
     administrative_levels = forms.JSONField(label="", required=False)
-    sex = forms.ChoiceField(label="Genre", choices=(("M.", "M."), ("Mme", "Mme")))
-    role = forms.ChoiceField(label="Rôle", choices=AGENT_ROLE)
 
-    def clean_password2(self):
-        password1 = self.cleaned_data.get("password1")
-        password2 = self.cleaned_data.get("password2")
-        if password1 and password2 and password1 != password2:
-            raise ValidationError(
-                self.error_messages["password_mismatch"],
-                code="password_mismatch",
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        set_first_level(self)
+
+    def clean_administrative_levels(self):
+        """Only the ids are used: the names come from the list of localities."""
+        value = self.cleaned_data["administrative_levels"]
+        if not isinstance(value, list) or not value:
+            raise ValidationError("Choisissez au moins une localité.")
+        try:
+            ids = list(dict.fromkeys(str(level["id"]) for level in value))
+        except (KeyError, TypeError) as error:
+            raise ValidationError("La liste des localités est illisible.") from error
+        return self.get_assigned(ids)
+
+    def get_assigned(self, ids):
+        raise NotImplementedError
+
+    def check_level_of_role(self, data):
+        role, assigned = data.get("role"), data.get("administrative_levels")
+        if role and assigned and not working_level_ids(role, assigned):
+            self.add_error(
+                "administrative_level",
+                f"Un agent {role} doit avoir au moins un niveau « "
+                f"{LEVEL_OF_ROLE[role]} ».",
             )
-        return password2
 
-    def _post_clean(self):
-        super()._post_clean()
-        # Validate the password after self.instance is updated with form data
-        # by super().
-        password = self.cleaned_data.get("password2")
-        if password:
+    def clean(self):
+        data = super().clean()
+        password = data.get("password1")
+        if password != data.get("password2"):
+            self.add_error("password2", "Les deux mots de passe sont différents.")
+        elif password:
             try:
                 password_validation.validate_password(password)
             except ValidationError as error:
-                self.add_error("password2", error)
+                self.add_error("password1", error)
+        data["password"] = password
+        return data
+
+
+class FacilitatorForm(AgentForm):
+    username = forms.CharField(label="Nom d'utilisateur", max_length=150)
 
     def clean_username(self):
         username = self.cleaned_data["username"]
         if Facilitator.objects.filter(username=username).exists():
-            self.add_error("username", self.error_messages["duplicated_username"])
+            raise ValidationError("Ce nom d'utilisateur est déjà utilisé.")
         return username
 
-    def clean(self):
-        administrative_levels = self.cleaned_data["administrative_levels"]
-        if not administrative_levels:
-            raise forms.ValidationError(
-                self.error_messages["administrative_level_required"]
-            )
-        return super().clean()
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        set_first_level(self)
-        self.initial["role"] = AGENT_ROLE.FC
-
-
-class UpdateFacilitatorForm(forms.ModelForm):
-    error_messages = {
-        "duplicated_username": _(
-            "A facilitator with that username is already registered."
-        ),
-        "administrative_level_required": _(
-            "At least one administrative level is required."
-        ),
-    }
-
-    email = forms.EmailField(required=False)
-    phone = forms.CharField(required=False)
-    name = forms.CharField(required=False)
-    administrative_level = forms.ChoiceField(required=False)
-    administrative_levels = forms.JSONField(label="", required=False)
-    sex = forms.ChoiceField(label="Genre", choices=(("M.", "M."), ("Mme", "Mme")))
-
-    def clean_username(self):
-        username = self.cleaned_data["username"]
-        if Facilitator.objects.filter(username=username).exists():
-            self.add_error("username", self.error_messages["duplicated_username"])
-        return username
+    def get_assigned(self, ids):
+        levels = get_levels()
+        if any(id not in levels for id in ids):
+            raise ValidationError("Une localité n'existe plus.")
+        return with_parents(ids)
 
     def clean(self):
-        administrative_levels = self.cleaned_data["administrative_levels"]
-        if not administrative_levels:
-            raise forms.ValidationError(
-                self.error_messages["administrative_level_required"]
-            )
-        return super().clean()
+        data = super().clean()
+        self.check_level_of_role(data)
+        return data
 
-    def __init__(self, *args, **kwargs):
+
+class UpdateFacilitatorForm(AgentForm):
+    active = forms.BooleanField(
+        required=False,
+        label="Compte actif",
+        help_text="Un compte désactivé ne peut plus se connecter. Un téléphone déjà "
+        "connecté continue d'envoyer son travail.",
+    )
+
+    def __init__(self, *args, agent, agent_doc, **kwargs):
+        self.agent = agent
+        self.agent_doc = agent_doc
+        kwargs["initial"] = {
+            **{k: agent_doc.get(k) for k in ("name", "email", "phone", "sex")},
+            "role": agent.role,
+            "active": agent.active,
+            "administrative_levels": agent_doc.get("administrative_levels") or [],
+        }
         super().__init__(*args, **kwargs)
+        for name in ("password1", "password2"):
+            self.fields[name].required = False
+        self.fields["password1"].label = "Nouveau mot de passe"
+        self.fields["password1"].help_text = "Laisser vide pour le garder."
+        self.fields["role"].help_text = (
+            "Le rôle ne peut changer que si l'agent n'a commencé aucune tâche."
+        )
 
-        set_first_level(self)
+    def get_assigned(self, ids):
+        # a locality already given is kept as it is, even if it has been removed
+        levels = get_levels()
+        assigned = {
+            str(level["id"]): level
+            for level in self.agent_doc.get("administrative_levels") or []
+        }
+        if any(id not in levels and id not in assigned for id in ids):
+            raise ValidationError("Une localité n'existe plus.")
+        return [assigned.get(id) or {"name": levels[id].name, "id": id} for id in ids]
 
-    class Meta:
-        model = Facilitator
-        fields = []  # specify the fields to be displayed
+    def clean(self):
+        data = super().clean()
+        role = data.get("role")
+        if role and role != self.agent.role:
+            self.check_level_of_role(data)
+            if has_started(self.agent):
+                self.add_error(
+                    "role",
+                    "Cet agent a déjà travaillé : son rôle ne peut plus changer.",
+                )
+        return data
 
 
 class FilterFacilitatorForm(forms.Form):
