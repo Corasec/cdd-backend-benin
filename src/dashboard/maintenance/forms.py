@@ -69,10 +69,10 @@ class ReopenTasksForm(AgentsForm):
     absent = forms.BooleanField(
         required=False,
         label=gettext_lazy(
-            "Rouvrir aussi les tâches dont une pièce n'a jamais été jointe"
+            "Rouvrir aussi les tâches dont une pièce obligatoire n'a jamais été jointe"
         ),
         help_text=gettext_lazy(
-            "Beaucoup de tâches : certaines pièces sont peut-être facultatives."
+            "Beaucoup de tâches. Les pièces facultatives, par exemple « Si… », ne comptent pas."
         ),
     )
 
