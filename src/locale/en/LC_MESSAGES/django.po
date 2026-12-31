@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:34+0000\n"
+"POT-Creation-Date: 2026-12-31 11:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -436,7 +436,7 @@ msgid "Téléphone"
 msgstr "Phone"
 
 msgid "Genre"
-msgstr "Title"
+msgstr "Gender"
 
 msgid "Confirmation du mot de passe"
 msgstr "Confirm the password"
@@ -723,6 +723,54 @@ msgstr "{count} possible places, far from each other"
 
 msgid "lieu trop loin de son arrondissement"
 msgstr "place too far from its arrondissement"
+
+msgid "Localités ajoutées"
+msgstr "Localities added"
+
+msgid "Localités retirées"
+msgstr "Localities removed"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Responsable"
+msgstr "In charge"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Phases supprimées avec"
+msgstr "Phases deleted with it"
+
+msgid "Étapes supprimées avec"
+msgstr "Steps deleted with it"
+
+msgid "Tâches supprimées avec"
+msgstr "Tasks deleted with it"
+
+msgid "Choix"
+msgstr "Choices"
+
+msgid "Par"
+msgstr "By"
+
+msgid "Tous les types"
+msgstr "All types"
+
+msgid "Du"
+msgstr "From"
+
+msgid "Au"
+msgstr "To"
+
+msgid "Toutes les personnes"
+msgstr "Everyone"
+
+msgid "Historique"
+msgstr "History"
+
+msgid "changé"
+msgstr "changed"
 
 msgid "nombre de tâches"
 msgstr "number of tasks"
@@ -1170,6 +1218,27 @@ msgstr "Approximate"
 msgid "Validée"
 msgstr "Validated"
 
+msgid "Compte"
+msgstr "Account"
+
+msgid "Projet"
+msgstr "Project"
+
+msgid "Création"
+msgstr "Creation"
+
+msgid "Modification"
+msgstr "Change"
+
+msgid "Suppression"
+msgstr "Deletion"
+
+msgid "Déplacement"
+msgstr "Move"
+
+msgid "Exécution"
+msgstr "Execution"
+
 msgid "Phases"
 msgstr "Phases"
 
@@ -1196,12 +1265,6 @@ msgstr "task(s)"
 
 msgid "Ce nom est déjà utilisé."
 msgstr "This name is already used."
-
-msgid "Description"
-msgstr "Description"
-
-msgid "Responsable"
-msgstr "In charge"
 
 msgid "Projets"
 msgstr "Projects"
@@ -1241,9 +1304,6 @@ msgstr "Edit"
 
 msgid "Numéro"
 msgstr "Number"
-
-msgid "Projet"
-msgstr "Project"
 
 msgid "Aucune tâche."
 msgstr "No task."
@@ -1482,9 +1542,6 @@ msgstr "agent"
 msgid "Identité"
 msgstr "Identity"
 
-msgid "Compte"
-msgstr "Account"
-
 msgid ""
 "Choisissez du département jusqu'à la localité, puis « Ajouter ». Les localités au-"
 "dessus sont ajoutées en même temps."
@@ -1708,6 +1765,24 @@ msgstr "Update Form"
 msgid "Fields"
 msgstr "Fields"
 
+msgid "Nom de ce qui a changé"
+msgstr "Name of what changed"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Élément"
+msgstr "Element"
+
+msgid "Changements"
+msgstr "Changes"
+
+msgid "Aucun changement enregistré avec ces filtres."
+msgstr "No change recorded with these filters."
+
+msgid "changement"
+msgstr "change"
+
 msgid "Error"
 msgstr "Error"
 
@@ -1767,14 +1842,8 @@ msgstr "Make a trial"
 msgid "Journal"
 msgstr "Log"
 
-msgid "Date"
-msgstr "Date"
-
 msgid "Commande"
 msgstr "Command"
-
-msgid "Par"
-msgstr "By"
 
 msgid "Résultat"
 msgstr "Result"
@@ -1802,9 +1871,6 @@ msgstr "Check"
 
 msgid "Essai : rien n'a été écrit"
 msgstr "Trial: nothing was written"
-
-msgid "Exécution"
-msgstr "Execution"
 
 msgid "Gardez cette page ouverte jusqu'à la fin."
 msgstr "Keep this page open until the end."

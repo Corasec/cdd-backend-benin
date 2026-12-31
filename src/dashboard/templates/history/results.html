@@ -1,0 +1,26 @@
+{% load tz i18n %}
+<div class="panel">
+    <div class="table-responsive">
+        <table class="list">
+            <thead><tr><th>{% translate 'Date' %}</th><th>{% translate 'Par' %}</th><th>{% translate 'Action' %}</th><th>{% translate 'Élément' %}</th><th>{% translate 'Changements' %}</th></tr></thead>
+            <tbody>
+            {% for change in page %}
+                <tr>
+                    <td class="text-nowrap">{{ change.created_at|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i" }}</td>
+                    <td>{{ change.user_name }}</td>
+                    <td><span class="label {% if change.action == 'delete' %}bad{% elif change.action == 'create' %}good{% endif %}">{{ change.get_action_display }}</span></td>
+                    <td>{% if change.kind == "maintenance" %}<a href="{% url 'dashboard:maintenance:run' change.object_id %}">{{ change.object_name }}</a>{% else %}{{ change.object_name }}{% endif %}<small>{{ change.get_kind_display }}</small></td>
+                    <td class="values">
+                        {% for label, before, after in change.lines %}
+                            <div><b>{{ label }}</b> : {% if before != "" %}<del>{{ before|truncatechars:300 }}</del>{% endif %}{% if before != "" and after != "" %} → {% endif %}{% if after != "" %}{{ after|truncatechars:300 }}{% endif %}</div>
+                        {% empty %}-{% endfor %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">{% translate 'Aucun changement enregistré avec ces filtres.' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "common/pager.html" with name=_("changement") %}
+</div>

@@ -12,10 +12,13 @@ from django.urls import reverse
 from django.utils import translation
 
 from dashboard.checks.views import LISTS
+from dashboard.history.record import KIND_OF_MODEL, save
+from dashboard.history.views import FIELDS
 from dashboard.maintenance import runs
 from dashboard.maintenance.commands import COMMANDS
 from tests.test_statistics import StatisticsTestCase
 
+ACTIONS = ["create", "update", "delete", "move", "run"]
 AJAX = {"X-Requested-With": "XMLHttpRequest"}
 FRENCH = re.compile(
     r"[àâçéèêëîïôûùœÀÉÊ«»]"
@@ -110,8 +113,14 @@ class EnglishPagesTests(StatisticsTestCase):
             ("accounts:list", [], {}),
             ("accounts:create", [], {}),
             ("maintenance:list", [], {}),
+            ("history:list", [], {}),
+            ("history:results", [], {}),
             ("maintenance:run", [run.pk], {}),
         ]
+        everything = [[field, "a", "b"] for field in FIELDS]
+        for action, kind in zip(ACTIONS, KIND_OF_MODEL.values()):
+            save(user, action, kind, 1, "X", everything)
+        save(user, "run", "maintenance", run.pk, run.command, everything)
         with translation.override("en"):
             urls = [(reverse(f"dashboard:{n}", args=a), q) for n, a, q in pages]
         for url, query in urls:

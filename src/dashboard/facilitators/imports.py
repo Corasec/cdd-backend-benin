@@ -25,6 +25,8 @@ from dashboard.agents import (
     update_agent,
     with_parents,
 )
+from dashboard.history.record import agent_values, record_agent
+from dashboard.models import Change
 from dashboard.utils import strip_accents
 from no_sql_client import NoSQLClient
 
@@ -340,7 +342,7 @@ def make_password():
     return word + "".join(secrets.choice(digits) for _ in range(4))
 
 
-def save(token, password=""):
+def save(token, user, password=""):
     """Save one agent of the preview. Returns what the page shows.
 
     `password`: the one chosen for every new account, or a different one for each
@@ -360,6 +362,7 @@ def save(token, password=""):
         assigned = doc.get("administrative_levels") or []
         before = {str(level["id"]) for level in assigned}
         added = [lv for lv in with_parents(data["level_ids"]) if lv["id"] not in before]
+        before = agent_values(agent, doc)
         created = update_agent(
             agent,
             doc,
@@ -371,6 +374,7 @@ def save(token, password=""):
                 "administrative_levels": assigned + added,
             },
         )
+        record_agent(user, Change.UPDATE, agent, before)
         return {"username": agent.username, "tasks": created}
 
     if Facilitator.objects.filter(username=data["username"]).exists():
@@ -380,7 +384,7 @@ def save(token, password=""):
             )
         )
     password = password or make_password()
-    create_agent(
+    agent = create_agent(
         {
             **{key: data[key] for key in ("name", "username", "sex", "phone", "role")},
             "email": "",
@@ -388,4 +392,5 @@ def save(token, password=""):
             "administrative_levels": with_parents(data["level_ids"]),
         }
     )
+    record_agent(user, Change.CREATE, agent)
     return {"username": data["username"], "password": password}

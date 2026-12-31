@@ -8,7 +8,9 @@ from django.views import generic
 
 from authentication.permissions import AdminPermissionRequiredMixin, role_name
 from dashboard.accounts.forms import AccountForm
+from dashboard.history.record import account_values, record
 from dashboard.mixins import PageMixin
+from dashboard.models import Change
 
 LIST_URL = reverse_lazy("dashboard:accounts:list")
 
@@ -44,7 +46,18 @@ class AccountFormMixin(AccountMixin):
         return {**super().get_form_kwargs(), "user": self.request.user}
 
     def form_valid(self, form):
+        # the form has already changed `form.instance`
+        old = User.objects.filter(pk=form.instance.pk).first()
+        before = account_values(old) if old else {}
         response = super().form_valid(form)
+        record(
+            self.request.user,
+            Change.UPDATE if old else Change.CREATE,
+            self.object,
+            before,
+            account_values(self.object),
+            new_password=bool(old and form.cleaned_data["password"]),
+        )
         if self.object == self.request.user:
             # changing one's own password does not end the session
             update_session_auth_hash(self.request, self.object)

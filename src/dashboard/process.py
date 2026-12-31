@@ -14,7 +14,9 @@ from django.views import generic
 from django.views.decorators.http import require_POST
 
 from authentication.permissions import AdminPermissionRequiredMixin, admin_required
+from dashboard.history.record import element_values, record
 from dashboard.mixins import PageMixin
+from dashboard.models import Change
 from dashboard.ordering import move
 from process_manager.models import Activity, Phase, Project, Task
 
@@ -117,6 +119,16 @@ class ElementCreateView(AdminSectionMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         return {**context, "back_url": parent_url(context["form"].instance)}
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        record(
+            self.request.user,
+            Change.CREATE,
+            self.object,
+            after=element_values(self.object),
+        )
+        return response
+
     def get_success_url(self):
         return parent_url(self.object)
 
@@ -131,8 +143,17 @@ class ElementUpdateView(AdminSectionMixin, generic.UpdateView):
         }
 
     def form_valid(self, form):
+        # the form has already changed `self.object`
+        before = element_values(self.model.objects.get(pk=self.object.pk))
         self.object = form.save()
         self.object.update_document(**form.cleaned_data, sql_id=self.object.pk)
+        record(
+            self.request.user,
+            Change.UPDATE,
+            self.object,
+            before,
+            element_values(self.object),
+        )
         return HttpResponseRedirect(parent_url(self.object))
 
 
@@ -161,7 +182,16 @@ class ElementDeleteView(AdminSectionMixin, generic.DetailView):
         phases, activities, tasks = contents(obj)
         for element in (*tasks, *activities, *phases, obj):
             element.delete_document()
+        deleted = {
+            **element_values(obj),
+            "phases": len(phases),
+            "activities": len(activities),
+            "tasks": len(tasks),
+        }
+        pk = obj.pk
         obj.delete()
+        obj.pk = pk  # removed by the deletion
+        record(request.user, Change.DELETE, obj, before=deleted)
         if isinstance(obj, Task):
             obj.activity.count_tasks()
         return redirect(url)
@@ -174,7 +204,10 @@ def move_view(model, step):
     @require_POST
     def view(request, id):
         obj = get_object_or_404(model, id=id)
+        before = {"order": obj.order}
         move(obj, siblings(obj), step)
+        after = {"order": model.objects.get(pk=obj.pk).order}
+        record(request.user, Change.MOVE, obj, before, after)
         return redirect(parent_url(obj))
 
     return view

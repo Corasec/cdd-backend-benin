@@ -101,3 +101,54 @@ class LevelPosition(models.Model):
 
     def __str__(self):
         return f"{self.level_id} ({self.latitude}, {self.longitude})"
+
+
+class Change(models.Model):
+    """What a user of the dashboard created, changed or deleted.
+
+    The names are copied: a line stays readable after the deletion of the account or of
+    the element. `values` holds [field, before, after], and never a password.
+    """
+
+    CREATE, UPDATE, DELETE, MOVE, RUN = "create", "update", "delete", "move", "run"
+    KINDS = [
+        ("agent", gettext_lazy("Agent")),
+        ("account", gettext_lazy("Compte")),
+        ("project", gettext_lazy("Projet")),
+        ("phase", gettext_lazy("Phase")),
+        ("activity", gettext_lazy("Étape")),
+        ("task", gettext_lazy("Tâche")),
+        ("maintenance", gettext_lazy("Entretien")),
+    ]
+
+    id = models.BigAutoField(primary_key=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        # an older version of the server can still delete an account
+        db_constraint=False,
+    )
+    user_name = models.CharField(max_length=255)
+    action = models.CharField(
+        max_length=8,
+        choices=[
+            (CREATE, gettext_lazy("Création")),
+            (UPDATE, gettext_lazy("Modification")),
+            (DELETE, gettext_lazy("Suppression")),
+            (MOVE, gettext_lazy("Déplacement")),
+            (RUN, gettext_lazy("Exécution")),
+        ],
+    )
+    kind = models.CharField(max_length=16, choices=KINDS)
+    object_id = models.CharField(max_length=32)
+    object_name = models.CharField(max_length=255)
+    values = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.action} {self.kind} {self.object_name}"

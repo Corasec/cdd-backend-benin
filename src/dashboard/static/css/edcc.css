@@ -56,6 +56,12 @@ body { color: var(--ink); }
 
 /* filters */
 .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.filters .day { display: flex; gap: 8px; align-items: center; }
+.filters .day label { margin: 0; color: var(--soft); }
+.filters input[type=date] { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #b8c4bd; border-radius: 9px; background: #fff; color: var(--ink); }
+.list .values { overflow-wrap: anywhere; }
+.list .values b { font-weight: normal; color: var(--soft); }
+.list .values del { color: var(--soft); }
 .filters .wide { grid-column: span 2; }
 .filters input[type=search] { width: 100%; height: 42px; margin: 0; padding: 0 12px; border: 1px solid #b8c4bd; border-radius: 9px; background: #fff; color: var(--ink); }
 .filters .select2-container .select2-selection--single { height: 42px; padding: 0; border: 1px solid #b8c4bd; border-radius: 9px; background: #fff; }
