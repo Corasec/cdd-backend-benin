@@ -38,13 +38,11 @@ class Facilitator(models.Model):
         return self.username
 
     def set_no_sql_user(self):
-        now = str(int(time.time()))
-
-        # Added to avoid repeating the same value for no_sql_user when bulk creating facilitators
-        while Facilitator.objects.filter(no_sql_user=now).exists():
-            now = str(int(time.time()))
-
-        self.no_sql_user = now
+        number = int(time.time())
+        # several agents can be created in the same second
+        while Facilitator.objects.filter(no_sql_user=str(number)).exists():
+            number += 1
+        self.no_sql_user = str(number)
 
     def simple_save(self, *args, **kwargs):
         return super().save(*args, **kwargs)
@@ -103,7 +101,7 @@ class Facilitator(models.Model):
 
     def fill_code(self, *args, **kwargs):
         code = self.get_code()
-        while Facilitator.objects.filter(code=self.get_code()).exists():
+        while Facilitator.objects.filter(code=code).exists():
             code = self.get_code()
         self.code = code
 

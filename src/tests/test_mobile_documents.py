@@ -126,14 +126,15 @@ class MobileDocumentsTests(ProjectTestCase):
         self.login(admin=True)
         agent = Facilitator.objects.get()
         village = [{"id": "13", "name": "V2"}]
-        form = {"name": "", "email": "", "phone": "2", "sex": "Mme"}
-        response = self.client.post(
-            f"/fr/facilitators/{agent.pk}/update/",
-            {**form, "administrative_levels": json.dumps(village)},
-        )
+        form = {"email": "", "phone": "2", "sex": "Mme", "role": "FC", "active": "on"}
+        form["administrative_levels"] = json.dumps(village)
+        url = f"/fr/facilitators/{agent.pk}/update/"
+        # the home screen of the app searches forever for an agent without a name
+        self.assertEqual(self.client.post(url, {**form, "name": ""}).status_code, 200)
+        self.assertEqual(self.find(type="facilitator")[0]["name"], "AWA")
+        response = self.client.post(url, {**form, "name": "AWA"})
         self.assertEqual(response.status_code, 302)
         doc = self.find(type="facilitator")[0]
-        # the home screen of the app searches forever for an agent without a name
         self.assertEqual(doc["name"], "AWA")
         self.assertEqual((doc["email"], doc["phone"], doc["role"]), ("", "2", "FC"))
         self.assertEqual(doc["administrative_levels"], village)

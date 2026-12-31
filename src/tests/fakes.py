@@ -91,6 +91,20 @@ class FakeDatabase(dict):
             ]
         }
 
+    def bulk_docs(self, docs):
+        rows = []
+        for doc in docs:
+            current = self.get(doc["_id"])
+            if (current or {}).get("_rev") != doc.get("_rev"):
+                rows.append({"id": doc["_id"], "error": "conflict"})
+                continue
+            if doc.get("_deleted"):
+                del self[doc["_id"]]
+            else:
+                self.create_document(doc)
+            rows.append({"id": doc["_id"], "rev": "1-a"})
+        return rows
+
     def get_security_document(self):
         return FakeDocument({}, {"_id": "_security", "members": {}})
 
@@ -105,6 +119,9 @@ class FakeCouchDB(dict):
 
     def all_dbs(self):
         return list(self)
+
+    def delete_database(self, name):
+        del self[name]
 
     def create_database(self, name, **kwargs):
         return self[name]

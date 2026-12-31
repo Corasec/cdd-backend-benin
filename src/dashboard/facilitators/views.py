@@ -1,8 +1,7 @@
-from django.contrib.auth.hashers import make_password
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
-from django.shortcuts import redirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
@@ -17,6 +16,7 @@ from dashboard.facilitators.forms import (
     FilterFacilitatorForm,
 )
 from dashboard import statistics
+from dashboard.agents import AgentError, create_agent, update_agent
 from dashboard.activity import bars, get_activities
 from dashboard.mixins import AJAXRequestMixin, PageMixin
 from no_sql_client import NoSQLClient
@@ -294,38 +294,23 @@ class CreateFacilitatorFormView(
     ]
 
     def form_valid(self, form):
-        data = form.cleaned_data
-        password = make_password(data["password1"], salt=None, hasher="default")
-        facilitator = Facilitator(
-            username=data["username"],
-            password=password,
-            active=True,
-            role=data["role"],
-        )
-        facilitator.save(replicate_design=False)
-        doc = {
-            "name": data["name"],
-            "email": data["email"],
-            "phone": data["phone"],
-            "sex": data["sex"],
-            "role": data["role"],
-            "administrative_levels": data["administrative_levels"],
-            "type": "facilitator",
-        }
-        nsc = NoSQLClient()
-        facilitator_database = nsc.get_db(facilitator.no_sql_db_name)
-        nsc.create_document(facilitator_database, doc)
+        try:
+            agent = create_agent(form.cleaned_data)
+        except AgentError as error:
+            form.add_error(None, f"{error} L'agent n'a pas été créé.")
+            return self.form_invalid(form)
+        messages.success(self.request, f"Agent {agent.username} créé avec ses tâches.")
         return super().form_valid(form)
 
 
 class UpdateFacilitatorView(
-    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.UpdateView
+    PageMixin, LoginRequiredMixin, AdminPermissionRequiredMixin, generic.FormView
 ):
-    model = Facilitator
     template_name = "facilitators/update.html"
     title = gettext_lazy("Edit Facilitator")
     active_level1 = "facilitators"
     form_class = UpdateFacilitatorForm
+    success_url = reverse_lazy("dashboard:facilitators:list")
     breadcrumb = [
         {
             "url": reverse_lazy("dashboard:facilitators:list"),
@@ -334,81 +319,33 @@ class UpdateFacilitatorView(
         {"url": "", "title": title},
     ]
 
-    facilitator_db = None
-    facilitator = None
-    doc = None
-    facilitator_db_name = None
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return self.handle_no_permission()
-        nsc = NoSQLClient()
+    def get_form_kwargs(self):
+        self.agent = get_object_or_404(Facilitator, pk=self.kwargs["pk"])
         try:
-            self.facilitator = self.get_object()
-            self.facilitator_db_name = self.facilitator.no_sql_db_name
-            self.facilitator_db = nsc.get_db(self.facilitator_db_name)
-            query_result = self.facilitator_db.get_query_result(
-                {"type": "facilitator"}
-            )[:]
-            self.doc = self.facilitator_db[query_result[0]["_id"]]
-        except Exception:
+            db = NoSQLClient().get_db(self.agent.no_sql_db_name)
+            self.doc = db.get_query_result({"type": "facilitator"})[:][0]
+        except Exception as error:
             logger.warning("Page unavailable", exc_info=True)
-            raise Http404
-        return super().dispatch(request, *args, **kwargs)
+            raise Http404 from error
+        return {**super().get_form_kwargs(), "agent": self.agent, "agent_doc": self.doc}
 
     def get_context_data(self, **kwargs):
-        ctx = super(UpdateFacilitatorView, self).get_context_data(**kwargs)
-        form = ctx.get("form")
-        ctx.setdefault("facilitator_doc", self.doc)
-        if self.doc:
-            if form:
-                for label, _field in form.fields.items():
-                    try:
-                        form.fields[label].value = self.doc[label]
-                    except Exception:
-                        pass
-
-                ctx.setdefault("form", form)
-            ctx.setdefault(
-                "facilitator_administrative_levels", self.doc["administrative_levels"]
-            )
-
-        return ctx
-
-    def post(self, request, *args, **kwargs):
-        if not self.facilitator_db_name:
-            raise Http404("We don't find the database name for the facilitators.")
-
-        form = UpdateFacilitatorForm(request.POST, instance=self.facilitator)
-        if form.is_valid():
-            return self.form_valid(form)
-        return self.get(request, *args, **kwargs)
+        context = super().get_context_data(**kwargs)
+        context["facilitator"] = self.agent
+        context["facilitator_doc"] = self.doc
+        return context
 
     def form_valid(self, form):
-        data = form.cleaned_data
-        facilitator = form.save(commit=False)
-        facilitator = facilitator.simple_save()
-
-        _administrative_levels = []
-        for elt in data["administrative_levels"]:
-            exists = False
-            for _elt in _administrative_levels:
-                if _elt.get("id") == elt.get("id"):
-                    exists = True
-            if not exists:
-                _administrative_levels.append(elt)
-
-        doc = {
-            "phone": data["phone"],
-            "email": data["email"],
-            "name": data["name"] or None,  # an agent always keeps a name
-            "sex": data["sex"],
-            "administrative_levels": _administrative_levels,
-        }
-        nsc = NoSQLClient()
-        nsc.update_doc(self.facilitator_db, self.doc["_id"], doc)
-        statistics.forget_agent(self.facilitator_db_name)
-        return redirect("dashboard:facilitators:list")
+        try:
+            created = update_agent(self.agent, self.doc, form.cleaned_data)
+        except AgentError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        text = f"Agent {self.agent.username} modifié."
+        if created:
+            text += f" {created} tâche(s) ajoutée(s)."
+        messages.success(self.request, text)
+        return super().form_valid(form)
 
 
 @login_required
