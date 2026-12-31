@@ -1,0 +1,56 @@
+{% extends 'layouts/base.html' %}
+{% load custom_tags i18n tz %}
+
+{% block content %}
+{% timezone "Africa/Porto-Novo" %}
+<section class="panel blue">
+    <h2>{{ task.task.name }}</h2>
+    <p>{{ task.level_name }}, <a href="{% url 'dashboard:facilitators:detail' task.agent.no_sql_db_name %}">{{ task.agent.fullname|default:task.agent.username }}</a></p>
+    {% if questions %}
+        <p>{% translate "Pour chaque ligne, choisissez la version à garder. Une réponse est reprise en entier : rien n'est mélangé. En cas de doute, appelez l'agent." %}</p>
+        <p>{% translate "Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent pas. Le site le montrera quand il lira MySQL." %}</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="rev" value="{{ task.couch_rev }}">
+            {% for question in questions %}
+                <fieldset class="versions">
+                    <legend>{% if question.kind == "completed" %}{% translate 'Tâche terminée' %}{% elif question.kind == "file" %}{% translate 'Pièce :' %} {{ question.name|default:"-" }}{% else %}{{ question.name }}{% endif %}</legend>
+                    <div>
+                        <label>
+                            <input type="radio" name="{{ question.field }}" value="" {% if not question.options.0.selected %}checked{% endif %}>
+                            <strong>{% translate 'Version du site' %}</strong>
+                            {% if task.changed_at %}<small>{{ task.changed_at|date:"d/m/Y H:i" }}</small>{% endif %}
+                        </label>
+                        {% if question.kind == "answer" %}{% include "facilitators/form_field.html" with field=question.current %}
+                        {% elif question.kind == "file" %}<span class="label bad">{% if question.current.status == "phone" %}{% translate 'Restée sur le téléphone' %}{% else %}{% translate 'Pièce absente' %}{% endif %}</span>
+                        {% else %}{% translate 'Non' %}{% endif %}
+                    </div>
+                    {% for option in question.options %}
+                        <div>
+                            <label>
+                                <input type="radio" name="{{ question.field }}" value="{{ option.version_id }}" {% if option.selected %}checked{% endif %}>
+                                <strong>{% translate 'Version cachée' %}</strong>
+                                {% if option.sent_at %}<small>{{ option.sent_at|date:"d/m/Y H:i" }}</small>{% endif %}
+                            </label>
+                            {% if question.kind == "answer" %}{% include "facilitators/form_field.html" with field=option.value %}
+                            {% elif question.kind == "file" %}{% include "checks/version_file.html" with uri=option.value name=question.name %}
+                            {% else %}{% translate 'Oui' %}{% endif %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">{% translate 'Enregistrer ce choix' %}</button>
+            <a href="{% url 'dashboard:checks:list' %}?list=hidden" class="btn btn-link">{% translate 'Annuler' %}</a>
+        </form>
+    {% else %}
+        <p>{% translate 'Rien à vérifier ici.' %}</p>
+    {% endif %}
+    {% if decided %}
+        <form method="post" action="{% url 'dashboard:checks:versions_cancel' task.pk %}">
+            {% csrf_token %}
+            <p>{% translate 'Un choix a déjà été fait pour cette tâche.' %} <button type="submit" class="btn btn-outline-primary">{% translate 'Annuler ce choix' %}</button></p>
+        </form>
+    {% endif %}
+</section>
+{% endtimezone %}
+{% endblock %}

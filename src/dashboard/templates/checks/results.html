@@ -12,7 +12,7 @@
 <section class="panel">
     <div class="panel-head">
         <h2>{{ title }}</h2>
-        <a data-download class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter les quatre listes (Excel)' %}</a>
+        <a data-download class="btn btn-outline-primary" href="{% url 'dashboard:checks:export' %}?{{ query }}">{% translate 'Exporter ces listes (Excel)' %}</a>
     </div>
     <p>{{ help_text }}</p>
     <div class="table-responsive">
@@ -39,6 +39,27 @@
                                 {% endfor %}
                             </td>
                         {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% elif current == "hidden" %}
+            <table class="list">
+                <thead><tr>
+                    <th>{% translate 'Agent' %}</th><th>{% translate 'Localité' %}</th><th>{% translate 'Tâche' %}</th><th>{% translate 'Dans la version cachée seulement' %}</th>{% if can_write %}<th></th>{% endif %}
+                </tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td><a href="{% url 'dashboard:facilitators:detail' row.agent.no_sql_db_name %}">{{ row.agent.fullname|default:row.agent.username }}</a><small>{{ row.agent.username }}</small></td>
+                        <td>{{ row.level.name }}<small>{% translate row.level.type %}</small></td>
+                        <td>{{ row.task.task.name }}</td>
+                        <td>
+                            {% for name in row.files %}<div>{{ name|default:_("pièce") }}</div>{% endfor %}
+                            {% if row.answers %}<div>{% blocktranslate count n=row.answers %}{{ n }} réponse{% plural %}{{ n }} réponses{% endblocktranslate %}</div>{% endif %}
+                            {% if row.completed %}<div>{% translate 'tâche terminée' %}</div>{% endif %}
+                        </td>
+                        {% if can_write %}<td><a class="btn btn-outline-primary" href="{% url 'dashboard:checks:versions' row.task.pk %}">{% translate 'Comparer' %}</a></td>{% endif %}
                     </tr>
                 {% endfor %}
                 </tbody>

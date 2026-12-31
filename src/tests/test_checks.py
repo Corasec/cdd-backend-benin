@@ -94,7 +94,9 @@ class ChecksTests(StatisticsTestCase):
         sizes = [sheet.max_row - 1 for sheet in workbook]
         lists = self.get().context["lists"]
         shared = [2]  # one line by agent
-        self.assertEqual(sizes, [lists[0][2], *shared, lists[2][2], lists[3][2]])
+        self.assertEqual(
+            sizes, [lists[0][2], *shared, *[count for _, _, count, _ in lists[2:]]]
+        )
         self.assertEqual(workbook.worksheets[0]["A2"].value, "ALEDJO")
         cells = {c.value: c for row in workbook.worksheets[1] for c in row}
         self.assertEqual(cells["=1+1"].data_type, "s")  # not a formula
@@ -110,5 +112,5 @@ class ChecksTests(StatisticsTestCase):
         with mock.patch.object(statistics, "_read_agent", read_agent):
             self.assertContains(self.get(), "Les données de 1 agent(s)")
             workbook = self.export()
-        self.assertEqual(len(workbook.worksheets), 5)
+        self.assertEqual(len(workbook.worksheets), 6)
         self.assertIn("Les données de 1 agent(s)", workbook.worksheets[0]["A2"].value)

@@ -8,6 +8,7 @@ from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard import statistics
 from dashboard.coverage import ROLE_IN_CHARGE, find_namesake, get_agents_in_charge
 from dashboard.facilitators import listing
+from fieldwork.models import AgentTask, OtherVersion
 
 
 class Share(NamedTuple):
@@ -25,6 +26,31 @@ class Place(NamedTuple):
     commune: str
     departement: str
     shares: tuple = ()
+
+
+class HiddenWork(NamedTuple):
+    task: AgentTask
+    agent: object
+    level: statistics.Level
+    files: list
+    answers: int
+    completed: bool
+
+    @classmethod
+    def of(cls, task, levels):
+        missing = [
+            version.missing
+            for version in task.other_versions.all()
+            if version.status == version.TO_REVIEW
+        ]
+        return cls(
+            task,
+            task.agent,
+            levels[task.level_id],
+            sorted({name for m in missing for name in m.get("files", {})}),
+            len({path for m in missing for path in m.get("answers", [])}),
+            any(m.get("completed") for m in missing),
+        )
 
 
 class Checks:
@@ -55,6 +81,26 @@ class Checks:
         places = self.get_places()
         self.uncovered = [p for p in places if not p.shares]
         self.shared = [p for p in places if len(p.shares) > 1]
+        self.hidden = self.get_hidden([agent.pk for agent in everyone])
+
+    def get_hidden(self, agent_ids):
+        """The tasks with some work received that the dashboard does not show."""
+        tasks = (
+            AgentTask.objects.filter(
+                agent__in=agent_ids,
+                level_id__in=self.zone,
+                removed=False,
+                other_versions__status=OtherVersion.TO_REVIEW,
+            )
+            .distinct()
+            .select_related("agent", "task")
+            .prefetch_related("other_versions")
+            .defer("answers")
+        )
+        rows = [HiddenWork.of(task, self.levels) for task in tasks]
+        return sorted(
+            rows, key=lambda row: (listing.get_sort_name(row.agent), row.level.name)
+        )
 
     def get_places(self):
         """The localities where an agent is expected, the largest first."""

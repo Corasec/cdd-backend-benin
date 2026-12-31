@@ -17,6 +17,8 @@ from dashboard.history.record import KIND_OF_MODEL, save
 from dashboard.history.views import FIELDS
 from dashboard.maintenance import runs
 from dashboard.maintenance.commands import COMMANDS
+from fieldwork.couchdb import AgentCopy
+from fieldwork.models import AgentTask, OtherVersion
 from tests.test_statistics import StatisticsTestCase
 
 ACTIONS = ["create", "update", "delete", "move", "run"]
@@ -82,6 +84,17 @@ class EnglishPagesTests(StatisticsTestCase):
         other = self.create_agent("DARI_D", "FC", "M. DARI", ["13"])
         self.add_tasks(other, "13", [1, 0], "2025-9-7 8:0:0")
         self.add_file(self.fc, "file:///photo.jpg")
+        doc = self.add_file(self.fc, "file:///photo2.jpg")
+        AgentCopy(self.fc).write()
+        copied = AgentTask.objects.get(couch_id=doc["_id"])
+        OtherVersion.objects.create(
+            agent_task=copied,
+            kind=OtherVersion.CONFLICT,
+            couch_rev="1-z",
+            content={"form_response": [{"nombre": 3}]},
+            missing={"answers": ["0/nombre"], "files": {"PV": "proof_of_work/a.jpg"}},
+            status=OtherVersion.TO_REVIEW,
+        )
         pages = [("maintenance:start", [key], {}) for key in COMMANDS]
         pages = [p for p in pages if COMMANDS[p[1][0]].form_class] + [
             ("facilitators:list", [], {}),
@@ -100,6 +113,7 @@ class EnglishPagesTests(StatisticsTestCase):
             ("zones:results", [], {"village": "14"}),
             ("checks:list", [], {}),
             *[("checks:results", [], {"list": key}) for key in LISTS],
+            ("checks:versions", [copied.pk], {}),
             ("projects:list", [], {}),
             ("projects:create", [], {}),
             ("phases:list", [], {}),

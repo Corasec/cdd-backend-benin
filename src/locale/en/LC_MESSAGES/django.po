@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:06+0000\n"
+"POT-Creation-Date: 2026-12-31 20:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -331,6 +331,17 @@ msgstr ""
 "These photos and documents have never been sent: they are lost if the phone is lost or"
 " the application uninstalled."
 
+msgid "Versions cachées"
+msgstr "Hidden versions"
+
+msgid ""
+"Deux versions de ces tâches ont été reçues et le site n'en montre qu'une. L'autre "
+"contient quelque chose de plus. La liste date de la dernière copie dans MySQL "
+"(Entretien)."
+msgstr ""
+"Two versions of these tasks were received and the site only shows one. The other one "
+"has something more. The list dates from the last copy to MySQL (Maintenance)."
+
 msgid "À vérifier"
 msgstr "To check"
 
@@ -358,8 +369,41 @@ msgstr "Agent"
 msgid "Identifiant"
 msgstr "Username"
 
+msgid "Tâche"
+msgstr "Task"
+
+msgid "Pièces"
+msgstr "Files"
+
+msgid "Réponses"
+msgstr "Answers"
+
+msgid "Terminée"
+msgstr "Completed"
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "Non"
+msgstr "No"
+
 msgid "a-verifier"
 msgstr "to-check"
+
+msgid "La tâche a changé entre-temps. Vérifiez à nouveau."
+msgstr "The task has changed in the meantime. Please check again."
+
+msgid "tâche terminée"
+msgstr "task completed"
+
+msgid "rien"
+msgstr "nothing"
+
+msgid "Votre choix est enregistré."
+msgstr "Your choice is saved."
+
+msgid "choix annulé"
+msgstr "choice cancelled"
 
 #, no-python-format
 msgid "30 % ou moins"
@@ -652,12 +696,6 @@ msgstr "Last activity"
 msgid "État"
 msgstr "Status"
 
-msgid "Oui"
-msgstr "Yes"
-
-msgid "Non"
-msgstr "No"
-
 msgid "agents"
 msgstr "agents"
 
@@ -717,9 +755,6 @@ msgstr "Phase"
 
 msgid "Étape"
 msgstr "Step"
-
-msgid "Tâche"
-msgstr "Task"
 
 msgid "Another field with the same name is already defined"
 msgstr "Another field with the same name is already defined"
@@ -829,6 +864,9 @@ msgstr "Tasks deleted with it"
 
 msgid "Choix"
 msgstr "Choices"
+
+msgid "Repris de la version cachée"
+msgstr "Taken from the hidden version"
 
 msgid "Par"
 msgstr "By"
@@ -1201,9 +1239,6 @@ msgstr "Not copied, not in the process: “{name}”"
 msgid "{count} réponse(s)"
 msgstr "{count} answer(s)"
 
-msgid "tâche terminée"
-msgstr "task completed"
-
 msgid "À examiner, {level} : « {name} », {parts}"
 msgstr "To review, {level}: “{name}”, {parts}"
 
@@ -1484,8 +1519,8 @@ msgid ""
 "Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
 msgstr "The data of %(n)s agent(s) could not be read: the figures are incomplete."
 
-msgid "Exporter les quatre listes (Excel)"
-msgstr "Export the four lists (Excel)"
+msgid "Exporter ces listes (Excel)"
+msgstr "Export these lists (Excel)"
 
 msgid "Rien à vérifier ici."
 msgstr "Nothing to check here."
@@ -1509,6 +1544,65 @@ msgstr "Correct"
 
 msgid "Transférer"
 msgstr "Transfer"
+
+msgid "Dans la version cachée seulement"
+msgstr "Only in the hidden version"
+
+#, python-format
+msgid "%(n)s réponse"
+msgid_plural "%(n)s réponses"
+msgstr[0] "%(n)s answer"
+msgstr[1] "%(n)s answers"
+
+msgid "Comparer"
+msgstr "Compare"
+
+msgid "Ouvrir le PDF"
+msgstr "Open the PDF"
+
+msgid "Ouvrir le fichier"
+msgstr "Open the file"
+
+msgid ""
+"Pour chaque ligne, choisissez la version à garder. Une réponse est reprise en entier :"
+" rien n'est mélangé. En cas de doute, appelez l'agent."
+msgstr ""
+"For each line, choose the version to keep. An answer is taken as a whole: nothing is "
+"mixed. If in doubt, call the agent."
+
+msgid ""
+"Votre choix est enregistré dans MySQL. CouchDB et le téléphone de l'agent ne changent "
+"pas. Le site le montrera quand il lira MySQL."
+msgstr ""
+"Your choice is saved in MySQL. CouchDB and the phone of the agent do not change. The "
+"site will show it when it reads MySQL."
+
+msgid "Tâche terminée"
+msgstr "Task completed"
+
+msgid "Pièce :"
+msgstr "File:"
+
+msgid "Version du site"
+msgstr "Version of the site"
+
+msgid "Restée sur le téléphone"
+msgstr "Still on the phone"
+
+msgid "Pièce absente"
+msgstr "File missing"
+
+msgid "Version cachée"
+msgstr "Hidden version"
+
+msgid "Enregistrer ce choix"
+msgstr "Save this choice"
+
+msgid "Un choix a déjà été fait pour cette tâche."
+msgstr "A choice has already been made for this task."
+
+msgid "Annuler ce choix"
+msgstr "Cancel this choice"
 
 msgid "BAD REQUEST"
 msgstr "BAD REQUEST"
@@ -1583,9 +1677,6 @@ msgstr "Choose a commune to see its villages."
 
 msgid "Inactifs"
 msgstr "Inactive"
-
-msgid "Pièces"
-msgstr "Files"
 
 #, python-format
 msgid "%(n)s agent inactif sur %(total)s"
@@ -1876,18 +1967,6 @@ msgstr "Photo %(n)s: %(name)s"
 
 msgid "Terminée le"
 msgstr "Completed on"
-
-msgid "Restée sur le téléphone"
-msgstr "Still on the phone"
-
-msgid "Pièce absente"
-msgstr "File missing"
-
-msgid "Ouvrir le PDF"
-msgstr "Open the PDF"
-
-msgid "Ouvrir le fichier"
-msgstr "Open the file"
 
 msgid "Aucune pièce jointe"
 msgstr "No attached file"
@@ -2271,6 +2350,9 @@ msgstr "All"
 
 msgid "Non terminées"
 msgstr "Not completed"
+
+msgid "Cet agent utilise la nouvelle application : choix impossible ici."
+msgstr "This agent uses the new app: no choice is possible here."
 
 msgid "{label} : absent de CouchDB"
 msgstr "{label}: missing from CouchDB"

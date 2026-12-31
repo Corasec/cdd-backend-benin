@@ -9,7 +9,7 @@ from tests.test_access import AJAX, dashboard_routes
 from tests.test_statistics import StatisticsTestCase
 
 WRITING = re.compile(
-    "create|update|delete|import|move|accounts|maintenance|history", re.I
+    "create|update|delete|import|move|accounts|maintenance|history|versions", re.I
 )
 LIST_URL = "/fr/accounts/"
 

@@ -8,6 +8,7 @@ from django.urls.resolvers import URLResolver
 from authentication.models import Facilitator
 from dashboard.maintenance import runs
 from dashboard.maintenance.commands import COMMANDS
+from fieldwork.models import AgentTask, FormVersion
 from process_manager.models import Activity, FormField, Phase, Project, Task
 from tests.base import ProjectTestCase
 
@@ -239,6 +240,15 @@ class EveryPageTests(ProjectTestCase):
                 COMMANDS["verifier-donnees"], self.admin, {}
             ),
         }
+        version = FormVersion.objects.create(
+            task=self.tasks[0], content='{"form": [], "files": []}'
+        )
+        objects["checks"] = AgentTask.objects.create(
+            agent=objects["facilitators"],
+            task=self.tasks[0],
+            version=version,
+            level_id="3",
+        )
         parents = {"create_activity": self.phase, "create_task": self.activities[0]}
         text = {
             "zones": "2",
@@ -256,6 +266,7 @@ class EveryPageTests(ProjectTestCase):
                 "import_agent",
                 "step",
                 "execute",
+                "versions_cancel",
             ):
                 continue
             for key, value in kwargs.items():

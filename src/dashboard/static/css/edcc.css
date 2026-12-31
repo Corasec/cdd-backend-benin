@@ -355,3 +355,11 @@ b, strong { font-weight: 600; }
 .login p { margin: 0 0 20px; color: var(--soft); }
 .login .languages { margin: 16px 0 0; padding: 0; list-style: none; text-align: center; }
 .login .languages .nav-link { color: var(--soft); }
+
+/* hidden versions of a task: one column by version */
+.versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .5rem 1.5rem; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--track); }
+/* the name is already above the versions */
+.versions > div > dl > dt, .versions > div > fieldset > legend { display: none; }
+.versions fieldset { margin: 10px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--track); }
+.versions > div { min-width: 0; overflow-wrap: anywhere; }
+.versions img { max-width: 100%; max-height: 12rem; }
