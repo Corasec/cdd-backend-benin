@@ -4,6 +4,11 @@ List of features add to the project
 
 ## Prochaine version
 
+- Nouvelle présentation de tout le site : couleurs plus douces, nom de chaque filtre affiché au-dessus, onglets,
+  chiffres clés avec une icône, statistiques et carte en bleu.
+- Menu latéral : un bouton le cache ou l'affiche, le choix est gardé d'une page à l'autre.
+- Photos : miniatures dans la liste des tâches et dernière photo envoyée en haut de la fiche de l'agent. Un clic ouvre
+  la photo d'origine, qui n'est pas modifiée.
 - Choix d'une localité : le niveau est affiché avec le nom, par exemple « OUENOU (arrondissement, N'DALI) ».
 - Photos reçues des téléphones : réduites à 1 600 pixels en JPEG avant d'être stockées, avec leur date et leur position.
   Les PDF et les documents Word sont stockés tels quels, comme une photo qui ne peut pas être réduite.

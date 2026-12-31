@@ -60,7 +60,7 @@ article, aside, figcaption, figure, footer, header, hgroup, main, nav, section {
 
 body {
     margin: 0;
-    font-family: poppinsmedium, "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-family: "Source Sans 3", "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
     font-size: 12px;
     font-weight: 400;
     line-height: 1.5;
@@ -228,7 +228,7 @@ th {
 label {
     display: inline-block;
     margin-bottom: 0.5rem;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
 }
 
 button {
@@ -1904,7 +1904,7 @@ pre code {
 
 .table thead th {
     vertical-align: bottom;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     background-color: #f7f7f7;
     border-radius: 12px;
     border: 8px solid #ffffff;
@@ -2254,7 +2254,7 @@ pre code {
     height: 40px;
     border-radius: 7px;
     border: solid 1px #d9d9d9;
-    font-family: 'poppinsregular';
+    font-family: "Source Sans 3", sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2431,7 +2431,7 @@ textarea.form-control {
 
 .form-check-label {
     margin-bottom: 0;
-    font-family: poppinsregular;
+    font-family: "Source Sans 3", sans-serif;
 }
 
 .form-check-inline {
@@ -12551,7 +12551,7 @@ body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini) .main-header::bef
     z-index: 1034;
     font-size: 20px;
     height: 100px;
-    font-family: poppinsregular;
+    font-family: "Source Sans 3", sans-serif;
 }
 
 .main-header .nav-link {
@@ -12830,13 +12830,13 @@ body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini) .main-header::bef
 }
 
 .user-panel .info a.name {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 14px;
     color: #24c38b;
 }
 
 .user-panel .info .email {
-    font-family: poppinsmedium;
+    font-family: "Source Sans 3", sans-serif;
     font-size: 10px;
     font-weight: 500;
     color: #b5b5b5;
@@ -32109,7 +32109,7 @@ a.text-muted:hover {
 /*# sourceMappingURL=../AdminLTE/dist/css/adminlte.css.map */
 
 .main-title {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 22px;
     line-height: 1.64;
     color: #24c38b;
@@ -32152,11 +32152,11 @@ a.text-muted:hover {
 }
 
 .text-bold-family {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
 }
 
 .text-regular-family {
-    font-family: poppinsregular;
+    font-family: "Source Sans 3", sans-serif;
 }
 
 .fs12 {
@@ -32310,7 +32310,7 @@ a.text-muted:hover {
     text-align: left;
     font-size: 17px;
     line-height: 21px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
 }
 
 .nav-profile-buttons a {
@@ -32358,7 +32358,7 @@ a.text-muted:hover {
 }
 
 .facilitator-code {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     color: #24c38b;
     font-size: 41px;
     line-height: 21px;
@@ -32391,7 +32391,7 @@ a.text-muted:hover {
 .badge-ordinal {
     border-radius: 4px;
     background-color: #f7f7f7;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 24px;
     line-height: 1.46;
     width: 36px;
@@ -32423,7 +32423,7 @@ a.text-muted:hover {
 }
 
 .phase-title {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 13px;
     line-height: 1;
     vertical-align: text-top;
@@ -32432,7 +32432,7 @@ a.text-muted:hover {
 .status-badge {
     width: 98px;
     height: 25px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 13px;
     line-height: 20px;
     border-radius: 13px;
@@ -32447,7 +32447,7 @@ a.text-muted:hover {
 .completed-tasks-badge {
     width: 36px;
     height: 36px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 15px;
     line-height: 1.53;
     margin: 0 0 9px 16px;
@@ -32490,7 +32490,7 @@ a.text-muted:hover {
 .completed-tasks-badge-modal {
     width: 52px;
     height: 52px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 21px;
     line-height: 1.48;
     padding: 15px 5px 12px;
@@ -32503,7 +32503,7 @@ a.text-muted:hover {
 }
 
 .phase-title-modal {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 22px;
     line-height: 0.95;
     letter-spacing: 0.37px;
@@ -32537,7 +32537,7 @@ a.text-muted:hover {
 }
 
 .info-label-task {
-    font-family: 'poppinsbold';
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 7px;
     line-height: 1.43;
 }
@@ -32606,7 +32606,7 @@ a.text-muted:hover {
 }
 
 .task-title {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 20px;
     line-height: 0.9;
 }
@@ -32654,14 +32654,14 @@ a.text-muted:hover {
 }
 
 .tasks-updated .title {
-    font-family: 'poppinsbold';
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 18px;
     line-height: 0.94;
     color: #696969;
 }
 
 .communes-performed {
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     font-size: 18px;
     line-height: 1.13;
     color: #696969;
@@ -32734,7 +32734,7 @@ a.text-muted:hover {
     height: 22px;
     width: 43px;
     margin-left: 4px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
 }
 
 .bp-badge-legend {
@@ -32744,7 +32744,7 @@ a.text-muted:hover {
     height: 25px;
     width: 25px;
     margin: 5px 10px 0 0;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     vertical-align: middle;
 }
 
@@ -32815,13 +32815,13 @@ a.text-muted:hover {
 .under-construction .title {
     color: #24c38b;
     font-size: 85px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     line-height: 85px;
 }
 
 .under-construction .text {
     font-size: 45px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     line-height: 45px;
     width: 486px;
 }
@@ -32839,13 +32839,13 @@ a.text-muted:hover {
 .under-construction-col .title {
     color: #24c38b;
     font-size: 72px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     line-height: 85px;
 }
 
 .under-construction-col .text {
     font-size: 36px;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     line-height: 44px;
 }
 
@@ -32888,7 +32888,7 @@ a.text-muted:hover {
     border: none;
     box-shadow: 0 3px 15px 0 rgba(0, 0, 0, 0.05);
     display: inline-block;
-    font-family: poppinsbold;
+    font-family: "Source Sans 3", sans-serif; font-weight: 600;
     padding: 14px 19px;
     vertical-align: middle;
     background-color: #ffffff;

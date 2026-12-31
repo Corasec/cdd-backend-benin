@@ -35,6 +35,7 @@ class ProjectTestCase(TestCase):
         MemoryStorage.files.clear()
         caches["login_limit"].clear()
         caches["statistics"].clear()
+        caches["thumbnails"].clear()
         translation.activate("fr")
         self.addCleanup(translation.deactivate)
 

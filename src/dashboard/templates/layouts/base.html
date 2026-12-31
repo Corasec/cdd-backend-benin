@@ -7,7 +7,8 @@
     {% include 'layouts/head.html' %}
     {% block extracss %}{% endblock %}
 </head>
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition layout-fixed">
+<script src="{% static 'js/menu.js' %}"></script>
 <div class="wrapper">
     {% include 'layouts/navbar.html' %}
     {% block progress-bar %}{% endblock %}

@@ -1,8 +1,10 @@
+from io import BytesIO
 from unittest import mock
 
 from botocore.exceptions import EndpointConnectionError
 from django.test import SimpleTestCase
 from django.urls import reverse
+from PIL import Image
 
 from attachments.utils import get_proof_of_work_key
 from dashboard.templatetags.custom_tags import file_uri
@@ -52,12 +54,13 @@ class FileUriTests(SimpleTestCase):
 
 
 class ServeProofOfWorkTests(ProjectTestCase):
-    def get(self, file_url):
+    def get(self, file_url, **params):
         return self.client.get(
             reverse(
                 "dashboard:facilitators:serve_minio_file",
                 kwargs={"file_path": file_url},
-            )
+            ),
+            params,
         )
 
     def setUp(self):
@@ -93,6 +96,33 @@ class ServeProofOfWorkTests(ProjectTestCase):
                     self.assertEqual(response.status_code, 200)
                     content = b"".join(response.streaming_content)
                     self.assertEqual(content, name.encode())
+
+    def test_thumbnail(self):
+        output = BytesIO()
+        Image.effect_noise((2000, 1500), 60).convert("RGB").save(output, "PNG")
+        original = output.getvalue()
+        MemoryStorage.files["proof_of_work/a.png"] = original
+        response = self.get("proof_of_work/a.png", small=1)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        self.assertEqual(Image.open(BytesIO(response.content)).size, (480, 360))
+        self.assertIn("private", response["Cache-Control"])
+        self.assertEqual(MemoryStorage.files["proof_of_work/a.png"], original)
+        # the second time, the storage is not read
+        with mock.patch.object(MemoryStorage, "_open", side_effect=AssertionError):
+            again = self.get("proof_of_work/a.png", small=1)
+        self.assertEqual(again.content, response.content)
+        full = self.get("proof_of_work/a.png")
+        self.assertEqual(b"".join(full.streaming_content), original)
+
+    def test_no_thumbnail_possible(self):
+        for name in ("bad.jpg", "PV.pdf"):
+            with self.subTest(name=name):
+                MemoryStorage.files[f"proof_of_work/{name}"] = b"contenu"
+                response = self.get(f"proof_of_work/{name}", small=1)
+                self.assertEqual(b"".join(response.streaming_content), b"contenu")
+        self.assertEqual(self.get("proof_of_work/no.jpg", small=1).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.get("proof_of_work/bad.jpg", small=1).status_code, 302)
 
     def test_other_files_are_downloaded(self):
         for name in ("page.html", "image.svg"):

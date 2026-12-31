@@ -434,9 +434,34 @@ class AgentPagesTests(StatisticsTestCase):
         self.assertEqual(response.context["rows"][0]["files"], (1, 2))
         self.assertContains(response, 'title="1 photo"')
         self.assertContains(response, 'title="2 documents"')
-        self.assertContains(response, "<img", count=1)
+        # in the list, then with the other files of the task
+        self.assertContains(response, "/a.JPG/?small=1", count=2)
+        self.assertContains(response, "<img", count=2)
         self.assertContains(response, "Ouvrir le PDF", count=1)
         self.assertContains(response, "Ouvrir le fichier", count=1)
+
+    def test_thumbnails_of_a_task(self):
+        for number in range(6):
+            self.add_file(self.fc, f"https://storage/cdd/proof_of_work/{number}.jpg")
+        row = self.task_list(status="with_photos").context["rows"][0]
+        self.assertEqual(len(row["thumbnails"]), 4)
+        self.assertEqual(row["more_photos"], 2)
+
+    def test_last_photo_of_an_agent(self):
+        url = reverse("dashboard:facilitators:detail", args=[self.fc.no_sql_db_name])
+        self.assertIsNone(self.client.get(url).context["last_photo"])
+        docs = self.couch[self.fc.no_sql_db_name].values()
+        done = [d for d in docs if d["type"] == "task" and d["completed"]]
+        given = [d for d in done if str(d["administrative_level_id"]) in ("13", "14")]
+        for day, doc in enumerate(given[:3], 1):
+            doc["completed_date"] = f"2026-03-0{day} 10:00:00"
+            uri = f"https://storage/cdd/proof_of_work/{day}.jpg?signature=1"
+            doc["attachments"] = [{"name": "Photo", "attachment": {"uri": uri}}]
+        given[2]["attachments"][0]["attachment"]["uri"] = "file:///data/3.jpg"
+        response = self.client.get(url)
+        self.assertEqual(response.context["last_photo"]["uri"], "proof_of_work/2.jpg")
+        self.assertContains(response, "proof_of_work/2.jpg/?small=1", count=1)
+        self.assertNotContains(response, "signature")
 
     def test_task_shows_its_form_and_its_files(self):
         self.add_file(self.fc, "https://storage/a/photo.jpg?signature=1")

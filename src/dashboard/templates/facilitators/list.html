@@ -18,7 +18,8 @@
         <input type="hidden" name="sort" value="{{ request.GET.sort }}">
         <input type="hidden" name="page" value="{{ request.GET.page }}">
         <div class="wide">
-            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nom, identifiant ou localité' %}" aria-label="{% translate 'Rechercher un agent' %}">
+            <label for="id_q">{% translate 'Rechercher un agent' %}</label>
+            <input type="search" name="q" id="id_q" value="{{ request.GET.q }}" placeholder="{% translate 'Nom, identifiant ou localité' %}">
         </div>
         {% include "common/filter_fields.html" %}
     </form>

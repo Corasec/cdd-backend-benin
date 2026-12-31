@@ -36,7 +36,7 @@ class Measure:
 MEASURES = {
     "progress": Measure(
         gettext_lazy("Progression"),
-        "green",
+        "blue",
         [50, 80, 90, 99.99],
         [
             gettext_lazy("50 % ou moins"),

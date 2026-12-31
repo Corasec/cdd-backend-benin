@@ -19,13 +19,13 @@
 </section>
 
 <div class="figures">
-    <div><b>{{ recent }} / {{ nbr_agents }}</b>{% translate 'agents actifs ces 30 derniers jours' %}</div>
-    <a href="{{ links.done }}" data-more="{% translate 'Voir les agents' %}"><b>{{ finished }}</b>{% translate 'agents qui ont tout terminé' %}</a>
-    <a href="{{ links.inactive3 }}" data-more="{% translate 'Voir les agents' %}"><b>{{ inactive.three }}</b>{% translate 'sans activité depuis 3 mois' %}</a>
-    <a href="{{ links.inactive6 }}" data-more="{% translate 'Voir les agents' %}"><b>{{ inactive.six }}</b>{% translate 'sans activité depuis 6 mois' %}</a>
+    <div><i class="fa fa-user-check" aria-hidden="true"></i><b>{{ recent }} / {{ nbr_agents }}</b><span>{% translate 'agents actifs ces 30 derniers jours' %}</span></div>
+    <a href="{{ links.done }}" data-more="{% translate 'Voir les agents' %}"><i class="fa fa-flag" aria-hidden="true"></i><b>{{ finished }}</b><span>{% translate 'agents qui ont tout terminé' %}</span></a>
+    <a href="{{ links.inactive3 }}" data-more="{% translate 'Voir les agents' %}"><i class="fa fa-pause" aria-hidden="true"></i><b>{{ inactive.three }}</b><span>{% translate 'sans activité depuis 3 mois' %}</span></a>
+    <a class="bad" href="{{ links.inactive6 }}" data-more="{% translate 'Voir les agents' %}"><i class="fa fa-user-clock" aria-hidden="true"></i><b>{{ inactive.six }}</b><span>{% translate 'sans activité depuis 6 mois' %}</span></a>
     {# the list of the agents has no filter on the tasks #}
-    {% if filtered %}<div>{% else %}<a href="{{ links.low }}" data-more="{% translate 'Voir les agents' %}">{% endif %}<b>{{ low }}</b>{% translate 'agents à 30 % ou moins' %}{% if filtered %}</div>{% else %}</a>{% endif %}
-    {% if filtered %}<div>{% else %}<a href="{{ links.not_sent }}" data-more="{% translate 'Voir les agents' %}">{% endif %}<b>{{ not_sent }}</b>{% translate 'pièces restées sur un téléphone' %}{% if filtered %}</div>{% else %}</a>{% endif %}
+    {% if filtered %}<div>{% else %}<a href="{{ links.low }}" data-more="{% translate 'Voir les agents' %}">{% endif %}<i class="fa fa-hourglass-start" aria-hidden="true"></i><b>{{ low }}</b><span>{% translate 'agents à 30 % ou moins' %}</span>{% if filtered %}</div>{% else %}</a>{% endif %}
+    {% if filtered %}<div class="bad">{% else %}<a class="bad" href="{{ links.not_sent }}" data-more="{% translate 'Voir les agents' %}">{% endif %}<i class="fa fa-paperclip" aria-hidden="true"></i><b>{{ not_sent }}</b><span>{% translate 'pièces restées sur un téléphone' %}</span>{% if filtered %}</div>{% else %}</a>{% endif %}
 </div>
 
 <div class="panel-grid">
