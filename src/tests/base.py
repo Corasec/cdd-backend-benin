@@ -7,8 +7,16 @@ from django.test import TestCase
 from django.utils import translation
 
 from authentication.models import Facilitator
+from dashboard import agents
 from process_manager.models import Activity, FormField, FormType, Phase, Project, Task
 from tests.fakes import FakeCloudantDocument, FakeCouchDB, MemoryStorage
+
+
+def sync_tasks(**filters):
+    """What the button of the dashboard does for every agent, with the updates."""
+    for agent in Facilitator.objects.filter(**filters):
+        levels = agents.get_agent_doc(agent)["administrative_levels"]
+        agents.plan_tasks(agent, levels, update=True).write()
 
 
 class ProjectTestCase(TestCase):

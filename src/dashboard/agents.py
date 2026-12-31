@@ -7,6 +7,7 @@ The mobile app 1.0.0 reads these documents: their shape must not change.
 
 import logging
 import uuid
+from typing import NamedTuple
 
 from django.contrib.auth.hashers import make_password
 
@@ -15,7 +16,7 @@ from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard import statistics
 from no_sql_client import NoSQLClient
 from process_manager.attachments import merge_attachments
-from process_manager.models import Task
+from process_manager.models import Activity, Task
 
 logger = logging.getLogger(__name__)
 
@@ -77,34 +78,68 @@ def _write(db, docs):
         raise AgentError("Certaines tâches n'ont pas pu être enregistrées.")
 
 
-def create_tasks(agent, assigned):
-    """Create the missing tasks of the localities `assigned` ([{"id", "name"}]).
+class TaskPlan(NamedTuple):
+    """What an agent lacks. Nothing is written before `write`."""
 
-    The existing documents are never changed. Returns the number of tasks created.
+    db: object
+    new: list
+    changed: list  # (document, new values)
+
+    @property
+    def new_tasks(self):
+        return [doc for doc in self.new if doc["type"] == "task"]
+
+    def write(self):
+        _write(self.db, self.new + [{**doc, **values} for doc, values in self.changed])
+
+
+def _process_values(model):
+    """The values of the process copied in the documents of the agents."""
+    values = {
+        "name": model.name,
+        "description": model.description,
+        "order": model.order,
+        "sql_id": model.pk,
+    }
+    if isinstance(model, Activity):
+        values["total_tasks"] = model.total_tasks
+    return values
+
+
+def plan_tasks(agent, assigned, tasks=None, update=False):
+    """Compare the documents of the agent with the process, without writing anything.
+
+    `assigned`: localities [{"id", "name"}]. `tasks`: only these tasks. `update`: also
+    give the existing documents the current names, forms and lists of files; the work
+    of the agent (answers, files, completion, dates) is always kept.
     """
     nsc = NoSQLClient()
     db = nsc.get_db(agent.no_sql_db_name)
     design = {
         doc["_id"]: doc for doc in _find(nsc.get_db("process_design"), PROCESS_TYPES)
     }
-    existing = {}
+    existing, without_sql_id, projects = {}, {}, set()
     for doc in _find(db, PROCESS_TYPES):
+        if doc["type"] == "project":
+            projects.add(doc["_id"])
+            continue
         parent = {"task": "activity_id", "activity": "phase_id"}.get(doc["type"])
-        key = (
-            doc["type"],
-            doc.get("administrative_level_id"),
-            doc.get(parent),
-            doc.get("sql_id"),
-        )
-        existing[key] = doc["_id"]
-    projects = {id for (type_, *_), id in existing.items() if type_ == "project"}
+        place = (doc["type"], doc.get("administrative_level_id"), doc.get(parent))
+        # old documents have no sql_id: they are recognised by their position
+        if doc.get("sql_id"):
+            existing.setdefault((*place, doc["sql_id"]), doc)
+        else:
+            without_sql_id.setdefault((*place, doc.get("order")), doc)
 
-    new = []
+    new, changed, seen = [], [], set()
 
-    def add(model, level, parent_id=None, **fields):
-        """Id of the copy of `model` for this locality, created if it is missing."""
+    def add(model, level, parent_id=None, values=None, **fields):
+        """The copy of `model` for this locality, planned if it is missing."""
         source = design[model.couch_id]
-        key = (source["type"], level["id"], parent_id, model.pk)
+        place = (source["type"], level["id"], parent_id)
+        key = (*place, model.pk)
+        if key not in existing and (*place, model.order) in without_sql_id:
+            existing[key] = without_sql_id[(*place, model.order)]
         if key not in existing:
             doc = {k: v for k, v in source.items() if k not in ("_id", "_rev")}
             doc.update(
@@ -114,14 +149,26 @@ def create_tasks(agent, assigned):
                 **fields,
             )
             new.append(doc)
-            existing[key] = doc["_id"]
-        return existing[key]
+            existing[key] = doc
+        elif update and "_rev" in existing[key] and key not in seen:
+            doc = existing[key]
+            values = {**_process_values(model), **(values(doc) if values else {})}
+            values = {k: v for k, v in values.items() if doc.get(k) != v}
+            # an unchanged document is not written: it would be sent again to the phone
+            # and could conflict with the work done offline
+            if values:
+                changed.append((doc, values))
+        seen.add(key)
+        return existing[key]["_id"]
 
     working = set(working_level_ids(agent.role, assigned))
-    tasks = Task.objects.filter(manager_role=agent.role).select_related(
-        "project", "phase", "activity"
+    if tasks is None:
+        tasks = Task.objects.all()
+    tasks = list(
+        tasks.filter(manager_role=agent.role)
+        .select_related("project", "phase", "activity")
+        .order_by("phase__order", "activity__order", "order")
     )
-    tasks = list(tasks.order_by("phase__order", "activity__order", "order"))
     try:
         for level in assigned:
             if level["id"] not in working:
@@ -142,25 +189,51 @@ def create_tasks(agent, assigned):
                     project_id=project_id,
                     phase_id=phase_id,
                 )
+                model = design[task.couch_id]
+
+                def task_values(doc, task=task, level=level, model=model):
+                    return {
+                        "phase_name": task.phase.name,
+                        "activity_name": task.activity.name,
+                        "administrative_level_name": level["name"],
+                        "form": task.form or model.get("form") or doc.get("form"),
+                        "support_attachments": model.get("support_attachments"),
+                        "attachments": merge_attachments(
+                            model.get("attachments"), doc.get("attachments")
+                        ),
+                    }
+
                 add(
                     task,
                     level,
                     activity_id,
+                    task_values,
                     project_id=project_id,
                     phase_id=phase_id,
                     activity_id=activity_id,
                     administrative_level_name=level["name"],
                     completed_date=None,
                     last_updated=None,
-                    attachments=merge_attachments(
-                        design[task.couch_id].get("attachments"), []
-                    ),
+                    attachments=merge_attachments(model.get("attachments"), []),
                 )
     except KeyError as error:
         logger.error("CouchDB: %s missing in process_design", error)
         raise AgentError("Le modèle des tâches est incomplet dans CouchDB.") from error
-    _write(db, new)
-    return sum(1 for doc in new if doc["type"] == "task")
+    return TaskPlan(db, new, changed)
+
+
+def create_tasks(agent, assigned):
+    """Create the missing tasks of these localities. Returns their number."""
+    plan = plan_tasks(agent, assigned)
+    plan.write()
+    return len(plan.new_tasks)
+
+
+def get_agent_doc(agent):
+    docs = _find(NoSQLClient().get_db(agent.no_sql_db_name), ["facilitator"])
+    if not docs:
+        raise AgentError("La fiche de cet agent est absente de CouchDB.")
+    return docs[0]
 
 
 def full_name(data):
@@ -180,7 +253,7 @@ def create_agent(data):
         role=data["role"],
         fullname=full_name(data),
     )
-    agent.save(replicate_design=False)
+    agent.save()
     try:
         nsc = NoSQLClient()
         nsc.create_document(

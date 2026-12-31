@@ -1,14 +1,15 @@
 import copy
 from unittest import mock
 
+from django.db.models import F
 from django.test import SimpleTestCase
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
-from dashboard.utils import sync_tasks
 from process_manager.attachments import merge_attachments
 from process_manager.models import Task
-from tests.base import ProjectTestCase
+from tests.base import ProjectTestCase, sync_tasks
+from tests.fakes import FakeDatabase
 
 
 def item(name, order, uri=None, **kwargs):
@@ -91,6 +92,7 @@ class SyncTasksTest(ProjectTestCase):
         ]
         self.couch["administrative_levels"].create_document(
             {
+                "type": "administrative_level",
                 "administrative_id": "12",
                 "administrative_level": ADMINISTRATIVE_LEVEL_TYPE.VILLAGE,
             }
@@ -99,10 +101,6 @@ class SyncTasksTest(ProjectTestCase):
             Task.objects.get(pk=self.tasks[0].pk).couch_id
         ]
         self.model["attachments"] = [item("A", 0), item("B", 1), item("C", 3)]
-
-        output = mock.patch("builtins.print")
-        output.start()
-        self.addCleanup(output.stop)
 
     def agent_task(self):
         return next(
@@ -120,9 +118,39 @@ class SyncTasksTest(ProjectTestCase):
     def test_second_run_writes_nothing(self):
         sync_tasks()
         sync_tasks()
-        self.db.writes.clear()
+        with mock.patch.object(FakeDatabase, "bulk_docs") as write:
+            sync_tasks()
+        write.assert_not_called()
+
+    def test_old_documents_without_sql_id_are_recognised(self):
         sync_tasks()
-        self.assertEqual(self.db.writes, [])
+        count = len(self.db)
+        for doc in self.db.values():
+            doc.pop("sql_id", None)
+        sync_tasks()
+        self.assertEqual(len(self.db), count)
+        self.assertEqual(self.agent_task()["name"], "T1")
+
+    def test_task_added_in_the_middle_replaces_no_other_task(self):
+        sync_tasks()
+        self.agent_task().update(completed=True)
+        Task.objects.filter(activity=self.activities[0]).update(order=F("order") + 1)
+        first = Task(
+            name="T0",
+            description="d",
+            project=self.project,
+            phase=self.phase,
+            activity=self.activities[0],
+            order=1,
+            manager_role=AGENT_ROLE.FC,
+        )
+        first.save()
+        sync_tasks()
+        tasks = [d for d in self.db.values() if d["type"] == "task"]
+        self.assertEqual(
+            sorted((d["order"], d["name"], d["completed"]) for d in tasks),
+            [(1, "T0", False), (2, "T1", True), (3, "T2", False)],
+        )
 
     def test_work_of_the_agent_is_kept(self):
         sync_tasks()

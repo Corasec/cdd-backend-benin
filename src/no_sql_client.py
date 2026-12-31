@@ -114,17 +114,6 @@ class NoSQLClient:
         if no_sql_db:
             self.delete_db(no_sql_db)
 
-    def create_replication(self, source_db, target_db, **kwargs):
-        from cloudant.replicator import Replicator
-
-        return Replicator(self.client).create_replication(
-            source_db, target_db, **kwargs
-        )
-
-    def replicate_design_db(self, target_db, **kwargs):
-        source_db = self.get_db("design")
-        return self.create_replication(source_db, target_db, **kwargs)
-
     def add_member_to_database(self, db, username, roles=None):
         security_doc = db.get_security_document()
         members = security_doc["members"]

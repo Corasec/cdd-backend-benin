@@ -48,10 +48,6 @@ class Facilitator(models.Model):
         return super().save(*args, **kwargs)
 
     def save(self, *args, **kwargs):
-        replicate_design = False
-        if "replicate_design" in kwargs:
-            replicate_design = kwargs.pop("replicate_design")
-
         if not self.id:
             self.set_no_sql_user()
 
@@ -69,8 +65,6 @@ class Facilitator(models.Model):
             nsc = NoSQLClient()
             nsc.create_user(self.no_sql_user, self.no_sql_pass)
             facilitator_db = nsc.create_db(self.no_sql_db_name)
-            if replicate_design:
-                nsc.replicate_design_db(facilitator_db)
             nsc.add_member_to_database(facilitator_db, self.no_sql_user)
 
         if self.password and self.password != self.__current_password:

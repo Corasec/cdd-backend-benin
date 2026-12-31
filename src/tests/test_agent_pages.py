@@ -7,8 +7,8 @@ from django.urls import reverse
 from authentication.models import Facilitator
 from cdd.constants import AGENT_ROLE
 from dashboard import agents, statistics
-from dashboard.utils import sync_tasks
 from process_manager.models import Task
+from tests.base import sync_tasks
 from tests.fakes import FakeDatabase
 from tests.test_statistics import StatisticsTestCase
 
@@ -36,9 +36,6 @@ class AgentPagesTestCase(StatisticsTestCase):
         super().setUp()
         Task.objects.filter(pk=self.tasks[1].pk).update(manager_role=AGENT_ROLE.SC)
         self.login(admin=True)
-        output = mock.patch("builtins.print")
-        output.start()
-        self.addCleanup(output.stop)
 
     def form(self, level_ids, **kwargs):
         return {
@@ -102,18 +99,18 @@ class CreateAgentTests(AgentPagesTestCase):
             [("13", "T1"), ("13", "T3"), ("14", "T1"), ("14", "T3")],
         )
 
-    def test_same_documents_as_the_function_used_until_now(self):
+    def test_same_documents_as_the_completion_of_the_tasks(self):
         for role, level in [("FC", "13"), ("SC", "12")]:
             with self.subTest(role=role):
                 self.create([level], role=role, username=f"NEUF_{role}")
                 new = Facilitator.objects.get(username=f"NEUF_{role}")
                 old = self.create_agent(f"ANCIEN_{role}", role, "Mme X", [level])
-                sync_tasks(no_sql_db=old.no_sql_db_name)
+                sync_tasks(pk=old.pk)
                 self.assertTrue(contents(self.db(old)))
                 self.assertEqual(contents(self.db(new)), contents(self.db(old)))
                 # and this function finds nothing to add
                 count = len(self.db(new))
-                sync_tasks(no_sql_db=new.no_sql_db_name)
+                sync_tasks(pk=new.pk)
                 self.assertEqual(len(self.db(new)), count)
 
     def test_nothing_is_left_after_a_failure(self):
