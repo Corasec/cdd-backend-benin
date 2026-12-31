@@ -1,0 +1,10 @@
+<div class="pager">
+    <span>{{ page.paginator.count }} {{ name }}{{ page.paginator.count|pluralize }}</span>
+    {% if page.paginator.num_pages > 1 %}
+        <span>
+            <button type="button" {% if page.has_previous %}data-set="page={{ page.previous_page_number }}"{% else %}disabled{% endif %}>Précédent</button>
+            {{ page.number }} / {{ page.paginator.num_pages }}
+            <button type="button" {% if page.has_next %}data-set="page={{ page.next_page_number }}"{% else %}disabled{% endif %}>Suivant</button>
+        </span>
+    {% endif %}
+</div>

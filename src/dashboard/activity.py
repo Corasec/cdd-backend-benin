@@ -4,12 +4,21 @@ A day is active when the agent logged in, opened the app, or worked on a task of
 localities. The logins and openings are in AgentActivity, the work in CouchDB.
 """
 
+from calendar import monthrange
 from collections import Counter, defaultdict
 from datetime import date
 from typing import NamedTuple
 
 from authentication.activity import local_today
 from authentication.models import AgentActivity
+
+INACTIVE_MONTHS = (3, 6)
+
+
+def months_before(day, count):
+    number = day.year * 12 + day.month - 1 - count
+    year, month = number // 12, number % 12 + 1
+    return date(year, month, min(day.day, monthrange(year, month)[1]))
 
 
 class Month(NamedTuple):
@@ -36,6 +45,11 @@ class Activity:
     @property
     def last_day(self):
         return max(self.days, default=None)
+
+    def is_inactive(self, months, today=None):
+        """No activity for this number of months, or never."""
+        limit = months_before(today or local_today(), months)
+        return self.last_day is None or self.last_day < limit
 
     @property
     def months(self):

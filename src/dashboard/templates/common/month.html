@@ -1,0 +1,1 @@
+<span class="month">{{ month|date:"N" }}</span>{% if forloop.first or month.month == 1 %}<span class="year">{{ month|date:"Y" }}</span>{% endif %}

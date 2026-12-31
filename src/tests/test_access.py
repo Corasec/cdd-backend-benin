@@ -232,9 +232,7 @@ class EveryPageTests(ProjectTestCase):
                 obj = parents.get(page, objects.get(app))
                 kwargs[key] = text[app] if value == "x" else obj.pk
             query = {}
-            if page == "get_tasks_diagnostics_view":
-                query = {"type": "phase", "sql_id": self.phase.pk}
-            elif page == "import_template":
+            if page == "import_template":
                 query = {"role": "FC"}
             with self.subTest(name=name):
                 response = self.client.get(reverse(name, kwargs=kwargs), query, **AJAX)

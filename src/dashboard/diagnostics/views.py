@@ -1,140 +1,235 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
-from django.utils.translation import gettext_lazy
-from django.views.generic import FormView, View as GenericView
+from django.urls import reverse
+from django.views import generic
 
+from authentication.activity import local_today
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from dashboard import statistics
-from dashboard.activity import get_activities
+from dashboard.activity import get_activities, months_before
 from dashboard.diagnostics.forms import DiagnosticsForm
-from dashboard.mixins import AJAXRequestMixin, JSONResponseMixin, PageMixin
-from process_manager.models import Task
+from dashboard.facilitators import listing
+from dashboard.filters import LEVEL_LABELS
+from dashboard.mixins import AJAXRequestMixin, PageMixin
+from dashboard.utils import strip_accents
 
-LEVEL_TYPES = {
-    "departement": ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT,
-    "commune": ADMINISTRATIVE_LEVEL_TYPE.COMMUNE,
-    "arrondissement": ADMINISTRATIVE_LEVEL_TYPE.ARRONDISSEMENT,
-    "village": ADMINISTRATIVE_LEVEL_TYPE.VILLAGE,
-}
-TASK_LOOKUPS = {"phase": "phase_id", "activity": "activity_id", "task": "id"}
+RECENT_DAYS = 30
+BANDS = [  # label, more than, up to
+    ("30 % ou moins", -1, 30),
+    ("30 à 50 %", 30, 50),
+    ("50 à 80 %", 50, 80),
+    ("Plus de 80 %", 80, 100),
+]
+UNKNOWN = "Localité inconnue"
 
 
-class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, FormView):
+class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, generic.TemplateView):
+    """The filters and the map; the figures are loaded by the browser."""
+
     template_name = "diagnostics/diagnostics.html"
-    context_object_name = "Diagnostics"
-    title = gettext_lazy("diagnostics")
+    title = "Diagnostics"
     active_level1 = "diagnostics"
-    form_class = DiagnosticsForm
-    breadcrumb = [
-        {"url": "", "title": title},
-    ]
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["access_token"] = settings.MAPBOX_ACCESS_TOKEN
-        context["lat"] = settings.DIAGNOSTIC_MAP_LATITUDE
-        context["lng"] = settings.DIAGNOSTIC_MAP_LONGITUDE
-        context["zoom"] = settings.DIAGNOSTIC_MAP_ZOOM
-        context["country_iso_code"] = settings.DIAGNOSTIC_MAP_ISO_CODE
-        context["list_fields"] = [*TASK_LOOKUPS, *LEVEL_TYPES]
+        return super().get_context_data(
+            form=DiagnosticsForm(initial=self.request.GET.dict()),
+            access_token=settings.MAPBOX_ACCESS_TOKEN,
+            lat=settings.DIAGNOSTIC_MAP_LATITUDE,
+            lng=settings.DIAGNOSTIC_MAP_LONGITUDE,
+            zoom=settings.DIAGNOSTIC_MAP_ZOOM,
+            country_iso_code=settings.DIAGNOSTIC_MAP_ISO_CODE,
+            **kwargs,
+        )
+
+
+class DiagnosticsResultsView(
+    AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
+):
+    """Figures of the chosen zone and tasks."""
+
+    template_name = "diagnostics/results.html"
+
+    def get_context_data(self, **kwargs):
+        form = DiagnosticsForm(self.request.GET)
+        if not form.is_valid():
+            raise Http404
+        task_ids = form.get_task_ids()
+        levels = statistics.get_levels()
+        zone = levels.get(form.level_id)
 
         agents = list(statistics.real_agents())
         data = statistics.get_agents_data(agents)
-        context["total_fc"] = sum(1 for a in agents if a.role == AGENT_ROLE.FC)
-        context["total_sc"] = sum(1 for a in agents if a.role == AGENT_ROLE.SC)
+        unavailable = sum(1 for d in data.values() if not d.available)
+        if zone:
+            agents = listing.in_zone(agents, data, levels, zone.id)
+        agents = [a for a in agents if data[a.no_sql_db_name].available]
+        activities = get_activities(agents, data)
 
-        read = [data[a.no_sql_db_name] for a in agents]
-        percentages = [d.progress.percentage for d in read if d.available]
-        context["unavailable"] = len(read) - len(percentages)
-        context["percent_le_30"] = sum(1 for p in percentages if p <= 30)
-        context["percent_in_30_50"] = sum(1 for p in percentages if 30 < p <= 50)
-        context["percent_in_50_80"] = sum(1 for p in percentages if 50 < p <= 80)
-        context["percent_gt_80"] = sum(1 for p in percentages if p > 80)
-        context["percent_at_100"] = sum(1 for p in percentages if p == 100)
-        context["monthly_activity"] = self.get_active_agents_by_month(agents, data)
-        return context
+        # the tasks chosen, wherever they are, tell how far each agent is
+        chosen = {
+            agent.pk: [
+                task
+                for task in data[agent.no_sql_db_name].tasks
+                if task_ids is None or task.sql_id in task_ids
+            ]
+            for agent in agents
+        }
+        zone_ids = levels.zone(zone.id) if zone else None
+        pairs = [
+            (agent, task)
+            for agent in agents
+            for task in chosen[agent.pk]
+            if zone_ids is None or task.level_id in zone_ids
+        ]
+        progress = {
+            pk: statistics.Progress.of(tasks) for pk, tasks in chosen.items() if tasks
+        }
+        months = self.get_active_agents_by_month(agents, activities)
+        return super().get_context_data(
+            zone=zone,
+            filtered=task_ids is not None,
+            unavailable=unavailable,
+            summary=statistics.split_by_role(pairs),
+            roles=dict(Counter(agent.role for agent in agents)),
+            nbr_agents=len(agents),
+            nbr_villages=self.count_villages(pairs, levels, zone_ids),
+            recent=self.count_recent(activities),
+            inactive=self.count_inactive(activities),
+            low=sum(map(listing.is_low, progress.values())),
+            not_sent=sum(task.not_sent for _, task in pairs),
+            links=self.get_links(form),
+            groups=self.get_groups(pairs, levels, zone),
+            bands=self.get_bands(progress.values()),
+            done=sum(1 for p in progress.values() if p.percentage == 100),
+            months=list(reversed(months)),
+            **self.get_chart(dict(months)),
+            **kwargs,
+        )
 
     @staticmethod
-    def get_active_agents_by_month(agents, data):
-        """[(month, {"total": n, "SC_M.": n, "FC_Mme": n...})], the oldest first."""
-        activities = get_activities(agents, data)
-        months = defaultdict(lambda: defaultdict(int))
+    def get_links(form):
+        """The list of the agents behind each figure."""
+        filters = {
+            name: value
+            for name, value in form.cleaned_data.items()
+            if value and name in LEVEL_LABELS
+        }
+        url = reverse("dashboard:facilitators:list")
+        return {
+            state: f"{url}?{urlencode({**filters, 'state': state})}"
+            for state in listing.STATES
+            if state
+        }
+
+    @staticmethod
+    def count_villages(pairs, levels, zone_ids):
+        # without a filter on the zone, only the villages with tasks
+        ids = {task.level_id for _, task in pairs} if zone_ids is None else zone_ids
+        return sum(
+            1
+            for id in ids
+            if id in levels and levels[id].type == ADMINISTRATIVE_LEVEL_TYPE.VILLAGE
+        )
+
+    @staticmethod
+    def count_recent(activities):
+        limit = local_today() - timedelta(days=RECENT_DAYS)
+        return sum(1 for a in activities.values() if a.last_day and a.last_day >= limit)
+
+    @staticmethod
+    def count_inactive(activities):
+        months = [listing.get_inactive_months(a) for a in activities.values()]
+        return {
+            "three": sum(1 for count in months if count >= 3),
+            "six": sum(1 for count in months if count >= 6),
+        }
+
+    @staticmethod
+    def get_groups(pairs, levels, zone):
+        """Progress of each locality just below the zone, and of the zone itself."""
+        if zone is None:
+            below = levels.of_type(ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT)
+        else:
+            below = levels.children(zone.id)
+        group_of = {id: level.id for level in below for id in levels.zone(level.id)}
+        by_group = defaultdict(list)
+        for agent, task in pairs:
+            by_group[group_of.get(task.level_id)].append((agent, task))
+        groups = [
+            {
+                "level": level,
+                "name": level.name,
+                "field": strip_accents(level.type),
+                **statistics.split_by_role(by_group[level.id]),
+            }
+            for level in below
+        ]
+        if by_group[None]:
+            name = f"{zone.name} ({zone.type})" if zone else UNKNOWN
+            groups.append(
+                {"name": name, **statistics.split_by_role(by_group[None])},
+            )
+        return groups
+
+    @staticmethod
+    def get_bands(progress):
+        percentages = [p.percentage for p in progress]
+        counts = [
+            sum(1 for p in percentages if more_than < p <= up_to)
+            for _, more_than, up_to in BANDS
+        ]
+        highest = max(counts) or 1
+        return [
+            {"label": label, "count": count, "width": round(count * 100 / highest)}
+            for (label, _, _), count in zip(BANDS, counts)
+        ]
+
+    @staticmethod
+    def get_active_agents_by_month(agents, activities):
+        """[(month, {"total": n, "SC": n, "FC_Mme": n...})], the oldest first."""
+        months = defaultdict(Counter)
         for agent in agents:
             # the full name starts with the title: M. or Mme
             title = (agent.fullname or "").split(" ")[0]
             for month in activities[agent.no_sql_db_name].months:
-                months[month]["total"] += 1
-                months[month][f"{agent.role}_{title}"] += 1
-        return [(month, dict(counts)) for month, counts in sorted(months.items())]
+                months[month].update(["total", agent.role, f"{agent.role}_{title}"])
+        return sorted(months.items())
 
-
-class GetTasksDiagnosticsView(
-    AJAXRequestMixin, LoginRequiredMixin, JSONResponseMixin, GenericView
-):
-    """Progress of a zone, or of a phase, an activity or a task by department."""
-
-    def get(self, request, *args, **kwargs):
-        field = request.GET.get("type")
-        value = request.GET.get("sql_id") or ""
-        agents = list(statistics.real_agents())
-        data = statistics.get_agents_data(agents)
-        levels = statistics.get_levels()
-        agent_tasks = [(a, t) for a in agents for t in data[a.no_sql_db_name].tasks]
-
-        if field in LEVEL_TYPES and value in levels:
-            zone = levels.zone(value)
-            agent_tasks = [(a, t) for a, t in agent_tasks if t.level_id in zone]
-            villages = zone
-            groups = [(levels[value].name, agent_tasks)]
-        elif field in TASK_LOOKUPS and value.isdigit():
-            sql_ids = set(
-                Task.objects.filter(**{TASK_LOOKUPS[field]: value}).values_list(
-                    "id", flat=True
-                )
-            )
-            agent_tasks = [(a, t) for a, t in agent_tasks if t.sql_id in sql_ids]
-            villages = {t.level_id for _, t in agent_tasks}
-            by_departement = defaultdict(list)
-            for agent, task in agent_tasks:
-                departement = levels.ancestor(
-                    task.level_id, ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT
-                )
-                by_departement[departement and departement.id].append((agent, task))
-            groups = [
-                (departement.name, by_departement[departement.id])
-                for departement in levels.of_type(ADMINISTRATIVE_LEVEL_TYPE.DÉPARTEMENT)
-            ]
-            if by_departement[None]:
-                groups.append(("Localité inconnue", by_departement[None]))
+    def get_chart(self, months):
+        """Active agents of the asked year, or of the last 12 months."""
+        years = sorted({month.year for month in months}, reverse=True)
+        year = self.request.GET.get("year", "")
+        year = int(year) if year.isdigit() and int(year) in years else None
+        if year:
+            shown = [date(year, month, 1) for month in range(1, 13)]
         else:
-            raise Http404
-
-        return self.render_to_json_response(
-            {
-                "type": field,
-                "rows": [
-                    {
-                        "name": name,
-                        **{
-                            role: progress.as_dict()
-                            for role, progress in statistics.split_by_role(
-                                tasks
-                            ).items()
-                        },
-                    }
-                    for name, tasks in groups
-                ],
-                "nbr_facilitators": len({agent.pk for agent, _ in agent_tasks}),
-                "nbr_tasks": len(agent_tasks),
-                "nbr_villages": sum(
-                    1
-                    for id in villages
-                    if id in levels
-                    and levels[id].type == ADMINISTRATIVE_LEVEL_TYPE.VILLAGE
-                ),
-                "unavailable": sum(1 for d in data.values() if not d.available),
-            }
-        )
+            this_month = local_today().replace(day=1)
+            shown = [months_before(this_month, n) for n in range(11, -1, -1)]
+        counts = [(month, months.get(month, Counter())) for month in shown]
+        highest = max(count["total"] for _, count in counts)
+        columns = []
+        for month, count in counts:
+            fc, sc = count[AGENT_ROLE.FC], count[AGENT_ROLE.SC]
+            parts = [
+                ("fc", "FC", fc),
+                ("sc", "SC", sc),
+                ("other", "Autres", count["total"] - fc - sc),
+            ]
+            columns.append(
+                {
+                    "month": month,
+                    "total": count["total"],
+                    "parts": [
+                        (key, label, n, round(n * 100 / highest))
+                        for key, label, n in parts
+                        if n
+                    ],
+                }
+            )
+        others = any(key == "other" for c in columns for key, *_ in c["parts"])
+        return {"columns": columns, "others": others, "years": years, "year": year}
