@@ -30,6 +30,8 @@
                     {% include 'layouts/menu_item.html' with key="accounts" icon="fa-user-lock" label=_("Comptes") %}
                     {% url 'dashboard:maintenance:list' as url %}
                     {% include 'layouts/menu_item.html' with key="maintenance" icon="fa-tools" label=_("Entretien") %}
+                    {% url 'dashboard:history:list' as url %}
+                    {% include 'layouts/menu_item.html' with key="history" icon="fa-history" label=_("Historique") %}
                 {% endif %}
             </ul>
         </nav>

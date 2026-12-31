@@ -1,0 +1,21 @@
+{% extends 'layouts/base.html' %}
+{% load static i18n %}
+
+{% block content %}
+    <form class="filters" data-results="#history" data-url="{% url 'dashboard:history:results' %}" data-address>
+        <input type="hidden" name="page" value="{{ request.GET.page }}">
+        <div class="wide">
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nom de ce qui a changé' %}" aria-label="{% translate 'Nom de ce qui a changé' %}">
+        </div>
+        <div><label class="sr-only" for="id_user">{{ form.user.label }}</label>{{ form.user }}</div>
+        <div><label class="sr-only" for="id_kind">{{ form.kind.label }}</label>{{ form.kind }}</div>
+        <div class="day"><label for="id_start">{{ form.start.label }}</label>{{ form.start }}</div>
+        <div class="day"><label for="id_end">{{ form.end.label }}</label>{{ form.end }}</div>
+        <button type="button" class="clear" data-clear>{% translate 'Effacer les filtres' %}</button>
+    </form>
+    <div id="history" data-results-box aria-live="polite"></div>
+{% endblock %}
+
+{% block select2 %}
+    <script src="{% static 'js/filters.js' %}"></script>
+{% endblock %}

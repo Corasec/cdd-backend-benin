@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 
 from dashboard.agents import AgentError
+from dashboard.history.record import record_run
 from dashboard.maintenance.commands import COMMANDS, MAX_LINES
 from dashboard.models import MaintenanceRun
 
@@ -73,7 +74,7 @@ def execute(trial, user):
     targets = [[r["target"], r["label"]] for r in trial.results if r["count"]]
     try:
         with transaction.atomic():
-            return MaintenanceRun.objects.create(
+            run = MaintenanceRun.objects.create(
                 command=trial.command,
                 user=user,
                 user_name=trial.user_name,
@@ -89,6 +90,8 @@ def execute(trial, user):
                 "Une autre commande est en cours. Réessayez quand elle sera terminée."
             )
         ) from error
+    record_run(run)
+    return run
 
 
 @transaction.atomic

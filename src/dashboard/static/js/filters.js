@@ -135,7 +135,7 @@ $(function () {
             cascade.update(name);
         }
 
-        $(form).on("change", "select", function () {
+        $(form).on("change", "select, input[type=date]", function () {
             setFilter(this.name, this.value);
             load();
         });
@@ -149,6 +149,7 @@ $(function () {
         });
         $(form).on("click", "[data-clear]", function () {
             form.querySelectorAll("select, input:not([data-private])").forEach(input => input.value = "");
+            $(form).find("select").trigger("change.select2");  // the text shown
             cascade.update();
             load();
         });

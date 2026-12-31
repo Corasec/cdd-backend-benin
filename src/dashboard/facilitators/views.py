@@ -29,7 +29,9 @@ from dashboard.agents import (
 )
 from dashboard.activity import bars, get_activities
 from dashboard.excel import excel_response
+from dashboard.history.record import agent_values, record_agent
 from dashboard.mixins import AJAXRequestMixin, PageMixin
+from dashboard.models import Change
 from no_sql_client import NoSQLClient
 from authentication.permissions import (
     AdminPermissionRequiredMixin,
@@ -326,6 +328,7 @@ class CreateFacilitatorFormView(
                 None, gettext("{error} L'agent n'a pas été créé.").format(error=error)
             )
             return self.form_invalid(form)
+        record_agent(self.request.user, Change.CREATE, agent)
         messages.success(
             self.request,
             gettext("Agent {agent} créé avec ses tâches.").format(agent=agent.username),
@@ -398,7 +401,9 @@ def import_agent(request):
                 {"error": " ".join(error.messages), "stop": True}, status=400
             )
     try:
-        return JsonResponse(imports.save(request.POST.get("token", ""), password))
+        return JsonResponse(
+            imports.save(request.POST.get("token", ""), request.user, password)
+        )
     except AgentError as error:
         return JsonResponse({"error": str(error)}, status=400)
 
@@ -436,11 +441,19 @@ class UpdateFacilitatorView(
         return context
 
     def form_valid(self, form):
+        before = agent_values(self.agent, self.doc)
         try:
             created = update_agent(self.agent, self.doc, form.cleaned_data)
         except AgentError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
+        record_agent(
+            self.request.user,
+            Change.UPDATE,
+            self.agent,
+            before,
+            new_password=bool(form.cleaned_data["password"]),
+        )
         text = gettext("Agent {agent} modifié.").format(agent=self.agent.username)
         if created:
             text += gettext(" {created} tâche(s) ajoutée(s).").format(created=created)
