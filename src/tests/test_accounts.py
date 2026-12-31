@@ -3,6 +3,7 @@ import re
 from django.contrib.auth.models import Group, User
 from django.urls import resolve, reverse
 
+from dashboard.models import Change
 from tests.base import ProjectTestCase
 from tests.test_access import AJAX, dashboard_routes
 from tests.test_statistics import StatisticsTestCase
@@ -156,3 +157,80 @@ class AccountsTests(ProjectTestCase):
         self.admin = User.objects.get(pk=self.admin.pk)
         self.assertFalse(self.admin.is_superuser)
         self.assertEqual(self.admin.groups.get().name, "Staff")
+
+
+class BulkAccountsTests(ProjectTestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = self.login(admin=True)
+        self.users = [
+            User.objects.create_user(f"u{i}", f"u{i}@exemple.bj", "x") for i in range(3)
+        ]
+        self.boss = User.objects.create_superuser("chef", "chef@exemple.bj", "x")
+
+    def send(self, action, *users, **data):
+        return self.client.post(
+            f"{LIST_URL}bulk/",
+            {"action": action, "accounts": [user.pk for user in users], **data},
+            follow=True,
+        )
+
+    def groups(self):
+        return [
+            sorted(user.groups.values_list("name", flat=True)) for user in self.users
+        ]
+
+    def test_same_role_for_several_accounts(self):
+        self.users[0].groups.add(Group.objects.create(name="Evaluator"))
+        page = self.send("staff", *self.users[:2])
+        self.assertContains(page, "Donner le rôle Consultation à 2 comptes ?")
+        self.assertContains(page, "u1@exemple.bj")
+        self.assertNotContains(page, "u2@exemple.bj")
+        self.assertEqual(self.groups(), [["Evaluator"], [], []])
+        page = self.send("staff", *self.users[:2], confirmed="1")
+        self.assertContains(page, "2 comptes modifiés.")
+        self.assertEqual(self.groups(), [["Evaluator", "Staff"], ["Staff"], []])
+        self.send("admin", self.users[1], confirmed="1")
+        self.assertEqual(self.groups(), [["Evaluator", "Staff"], ["Admin"], []])
+        self.send("none", *self.users, confirmed="1")
+        self.assertEqual(self.groups(), [["Evaluator"], [], []])
+        self.assertEqual(Change.objects.filter(kind="account").count(), 5)
+
+    def test_deletion(self):
+        Change.objects.create(
+            user=self.users[0], user_name="u0", action="update", kind="agent"
+        )
+        page = self.send("delete", *self.users[:2])
+        self.assertContains(page, "Supprimer définitivement 2 comptes ?")
+        self.assertEqual(User.objects.count(), 5)
+        page = self.send("delete", *self.users[:2], confirmed="1")
+        self.assertContains(page, "2 comptes supprimés.")
+        self.assertEqual(User.objects.count(), 3)
+        self.assertEqual(Change.objects.filter(action="delete").count(), 2)
+        self.assertTrue(Change.objects.filter(user=None, user_name="u0").exists())
+
+    def test_protected_accounts(self):
+        for action, users, text in [
+            ("delete", [self.admin, self.users[0]], "ne peut pas être modifié"),
+            ("delete", [self.boss], "ne peut pas être modifié"),
+            ("delete", [], "Cochez au moins un compte"),
+            ("", [self.users[0]], "Choisissez une action"),
+        ]:
+            with self.subTest(action=action, users=users):
+                page = self.send(action, *users, confirmed="1")
+                self.assertContains(page, text)
+        self.client.force_login(self.boss)
+        page = self.send("staff", self.boss, confirmed="1")
+        self.assertContains(page, "ne peut pas être modifié")
+        other = User.objects.create_superuser("chef2", "chef2@exemple.bj", "x")
+        page = self.send("staff", other, self.users[0], confirmed="1")
+        self.assertContains(page, "administrateur principal ne change pas")
+        self.assertEqual(self.groups(), [[], [], []])
+        self.assertEqual(User.objects.count(), 6)
+        self.send("delete", other, confirmed="1")
+        self.assertEqual(User.objects.count(), 5)
+
+    def test_boxes_of_the_list(self):
+        page = self.client.get(LIST_URL)
+        self.assertContains(page, 'name="accounts"', count=3)
+        self.assertContains(page, "data-no-access>", count=3)

@@ -266,7 +266,7 @@ class EveryPageTests(ProjectTestCase):
                 query = {"role": "FC"}
             with self.subTest(name=name):
                 response = self.client.get(reverse(name, kwargs=kwargs), query, **AJAX)
-                redirected = page == "login" or name == "dashboard:zones:detail"
+                redirected = page in ("login", "bulk") or name.endswith("zones:detail")
                 expected = 302 if redirected else 200
                 self.assertEqual(response.status_code, expected)
                 opened += 1

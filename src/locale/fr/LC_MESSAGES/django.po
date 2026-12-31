@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:24+0000\n"
+"POT-Creation-Date: 2026-12-31 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -181,17 +181,77 @@ msgstr "Laisser vide pour le garder."
 msgid "Un compte utilise déjà cet e-mail."
 msgstr "Un compte utilise déjà cet e-mail."
 
+msgid "Cochez au moins un compte."
+msgstr "Cochez au moins un compte."
+
+msgid "Un des comptes ne peut pas être modifié."
+msgstr "Un des comptes ne peut pas être modifié."
+
+msgid "Choisir une action"
+msgstr "Choisir une action"
+
+msgid "Donner le rôle Consultation"
+msgstr "Donner le rôle Consultation"
+
+msgid "Donner le rôle Administrateur"
+msgstr "Donner le rôle Administrateur"
+
+msgid "Retirer l'accès"
+msgstr "Retirer l'accès"
+
+msgid "Supprimer les comptes"
+msgstr "Supprimer les comptes"
+
+msgid "Choisissez une action."
+msgstr "Choisissez une action."
+
+msgid "Le rôle d'un administrateur principal ne change pas ici."
+msgstr "Le rôle d'un administrateur principal ne change pas ici."
+
 msgid "Comptes du tableau de bord"
 msgstr "Comptes du tableau de bord"
+
+msgid "Modifier plusieurs comptes"
+msgstr "Modifier plusieurs comptes"
+
+msgid "Comptes"
+msgstr "Comptes"
+
+msgid "Donner le rôle Consultation à {n} compte ?"
+msgid_plural "Donner le rôle Consultation à {n} comptes ?"
+msgstr[0] "Donner le rôle Consultation à {n} compte ?"
+msgstr[1] "Donner le rôle Consultation à {n} comptes ?"
+
+msgid "Donner le rôle Administrateur à {n} compte ?"
+msgid_plural "Donner le rôle Administrateur à {n} comptes ?"
+msgstr[0] "Donner le rôle Administrateur à {n} compte ?"
+msgstr[1] "Donner le rôle Administrateur à {n} comptes ?"
+
+msgid "Retirer l'accès de {n} compte ?"
+msgid_plural "Retirer l'accès de {n} comptes ?"
+msgstr[0] "Retirer l'accès de {n} compte ?"
+msgstr[1] "Retirer l'accès de {n} comptes ?"
+
+msgid "Supprimer définitivement {n} compte ?"
+msgid_plural "Supprimer définitivement {n} comptes ?"
+msgstr[0] "Supprimer définitivement {n} compte ?"
+msgstr[1] "Supprimer définitivement {n} comptes ?"
+
+msgid "{n} compte supprimé."
+msgid_plural "{n} comptes supprimés."
+msgstr[0] "{n} compte supprimé."
+msgstr[1] "{n} comptes supprimés."
+
+msgid "{n} compte modifié."
+msgid_plural "{n} comptes modifiés."
+msgstr[0] "{n} compte modifié."
+msgstr[1] "{n} comptes modifiés."
 
 msgid "Compte {email} enregistré."
 msgstr "Compte {email} enregistré."
 
 msgid "Créer un compte"
 msgstr "Créer un compte"
-
-msgid "Comptes"
-msgstr "Comptes"
 
 msgid "Modifier le compte"
 msgstr "Modifier le compte"
@@ -433,14 +493,20 @@ msgstr "Terminées"
 msgid "À faire"
 msgstr "À faire"
 
+msgid "Avec photos"
+msgstr "Avec photos"
+
+msgid "Avec pièces jointes"
+msgstr "Avec pièces jointes"
+
 msgid "Pièce non envoyée"
 msgstr "Pièce non envoyée"
 
-msgid "Statut"
-msgstr "Statut"
-
 msgid "Toutes les localités"
 msgstr "Toutes les localités"
+
+msgid "Statut"
+msgstr "Statut"
 
 msgid "Nom et prénoms"
 msgstr "Nom et prénoms"
@@ -1313,8 +1379,39 @@ msgstr "Supprimer la tâche"
 msgid "Détail de la tâche"
 msgstr "Détail de la tâche"
 
+msgid "La suppression est définitive. L'historique garde ce que ces personnes ont fait."
+msgstr ""
+"La suppression est définitive. L'historique garde ce que ces personnes ont fait."
+
+msgid "Supprimer"
+msgstr "Supprimer"
+
+msgid "Valider"
+msgstr "Valider"
+
+msgid "Annuler"
+msgstr "Annuler"
+
+msgid "Cochez les comptes à modifier ensemble."
+msgstr "Cochez les comptes à modifier ensemble."
+
+msgid "Cocher les comptes sans accès"
+msgstr "Cocher les comptes sans accès"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Continuer"
+msgstr "Continuer"
+
+msgid "Tout cocher"
+msgstr "Tout cocher"
+
 msgid "Dernière connexion"
 msgstr "Dernière connexion"
+
+msgid "Cocher"
+msgstr "Cocher"
 
 msgid "Désactivé"
 msgstr "Désactivé"
@@ -1324,6 +1421,9 @@ msgstr "Jamais connecté"
 
 msgid "Éditer"
 msgstr "Éditer"
+
+msgid "Comptes cochés :"
+msgstr "Comptes cochés :"
 
 msgid "Numéro"
 msgstr "Numéro"
@@ -1588,9 +1688,6 @@ msgstr "Ajouter"
 msgid "Enregistrer"
 msgstr "Enregistrer"
 
-msgid "Annuler"
-msgstr "Annuler"
-
 msgid "Click to select location"
 msgstr "Cliquez pour sélectionner un lieu"
 
@@ -1717,6 +1814,24 @@ msgid_plural "%(n)s pièces jointes encore sur le téléphone, jamais envoyées.
 msgstr[0] "%(n)s pièce jointe encore sur le téléphone, jamais envoyée."
 msgstr[1] "%(n)s pièces jointes encore sur le téléphone, jamais envoyées."
 
+#, python-format
+msgid "%(n)s photo"
+msgid_plural "%(n)s photos"
+msgstr[0] "%(n)s photo"
+msgstr[1] "%(n)s photos"
+
+msgid "photo(s)"
+msgstr "photo(s)"
+
+#, python-format
+msgid "%(n)s document"
+msgid_plural "%(n)s documents"
+msgstr[0] "%(n)s document"
+msgstr[1] "%(n)s documents"
+
+msgid "document(s)"
+msgstr "document(s)"
+
 msgid "✓ Terminée"
 msgstr "✓ Terminée"
 
@@ -1731,6 +1846,9 @@ msgstr "Pièce absente"
 
 msgid "Ouvrir le PDF"
 msgstr "Ouvrir le PDF"
+
+msgid "Ouvrir le fichier"
+msgstr "Ouvrir le fichier"
 
 msgid "Aucune pièce jointe"
 msgstr "Aucune pièce jointe"
@@ -1770,9 +1888,6 @@ msgstr "Nom du formulaire"
 
 msgid "Couch Id"
 msgstr "Identifiant CouchDB"
-
-msgid "Action"
-msgstr "Action"
 
 msgid "Edit"
 msgstr "Éditer"
@@ -1844,6 +1959,12 @@ msgid ""
 "Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
 msgstr ""
 "Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
+
+msgid "Chargement des données…"
+msgstr "Chargement des données…"
+
+msgid "Toujours en cours, encore quelques secondes…"
+msgstr "Toujours en cours, encore quelques secondes…"
 
 msgid "Retirer"
 msgstr "Retirer"
@@ -1938,9 +2059,6 @@ msgstr "Monter"
 
 msgid "Descendre"
 msgstr "Descendre"
-
-msgid "Supprimer"
-msgstr "Supprimer"
 
 #, python-format
 msgid "Supprimer définitivement « %(name)s » ?"

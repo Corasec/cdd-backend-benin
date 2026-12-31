@@ -5,7 +5,11 @@
         <summary>
             <span class="sub">{{ row.number|join:"." }}</span>
             <span>{{ task.name }}<span class="sub">{{ task.administrative_level_name }}, {{ task.activity_name }}</span></span>
-            <span>
+            <span class="marks">
+                {% with photos=row.files.0 others=row.files.1 %}
+                    {% if photos %}<span class="label file" title="{% blocktranslate count n=photos %}{{ n }} photo{% plural %}{{ n }} photos{% endblocktranslate %}"><i class="fa fa-image" aria-hidden="true"></i> {{ photos }}<span class="sr-only"> {% translate 'photo(s)' %}</span></span>{% endif %}
+                    {% if others %}<span class="label file" title="{% blocktranslate count n=others %}{{ n }} document{% plural %}{{ n }} documents{% endblocktranslate %}"><i class="fa fa-paperclip" aria-hidden="true"></i> {{ others }}<span class="sr-only"> {% translate 'document(s)' %}</span></span>{% endif %}
+                {% endwith %}
                 {% if row.not_sent %}<span class="label bad">{% translate 'Pièce non envoyée' %}</span>{% endif %}
                 {% if task.completed %}<span class="label good">{% translate '✓ Terminée' %}</span>{% else %}<span class="label">{% translate 'À faire' %}</span>{% endif %}
             </span>
@@ -29,7 +33,7 @@
                             <span class="label">{% translate 'Pièce absente' %}</span>
                         {% else %}
                             {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
-                            <a href="{{ url }}" target="_blank" rel="noopener">{% if ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<img src="{{ url }}" alt="{{ attachment.name }}" loading="lazy">{% endif %}</a>
+                            <a href="{{ url }}" target="_blank" rel="noopener">{% if uri|photo %}<img src="{{ url }}" alt="{{ attachment.name }}" loading="lazy">{% elif ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<i class="fa fa-file"></i> {% translate 'Ouvrir le fichier' %}{% endif %}</a>
                         {% endif %}
                     </li>
                     {% endwith %}

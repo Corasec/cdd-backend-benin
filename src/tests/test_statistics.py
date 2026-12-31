@@ -419,6 +419,25 @@ class AgentPagesTests(StatisticsTestCase):
             with self.subTest(params=params):
                 self.assertEqual(self.count_tasks(**params), number)
 
+    def test_received_files_are_counted(self):
+        for uri in ("file:///data/photo.jpg", ""):
+            self.add_file(self.fc, uri)
+        self.assertEqual(self.count_tasks(status="with_files"), 0)
+        self.add_file(self.fc, "https://storage/cdd/proof_of_work/PV.pdf?signature=1")
+        self.assertEqual(self.count_tasks(status="with_files"), 1)
+        self.assertEqual(self.count_tasks(status="with_photos"), 0)
+        self.add_file(self.fc, "https://storage/cdd/proof_of_work/a.JPG?signature=1")
+        self.add_file(self.fc, "https://storage/cdd/proof_of_work/b.docx?signature=1")
+        self.assertEqual(self.count_tasks(status="with_photos"), 1)
+        url = reverse("dashboard:facilitators:task_list", args=[self.fc.no_sql_db_name])
+        response = self.client.get(url, {"status": "with_files"}, **AJAX)
+        self.assertEqual(response.context["rows"][0]["files"], (1, 2))
+        self.assertContains(response, 'title="1 photo"')
+        self.assertContains(response, 'title="2 documents"')
+        self.assertContains(response, "<img", count=1)
+        self.assertContains(response, "Ouvrir le PDF", count=1)
+        self.assertContains(response, "Ouvrir le fichier", count=1)
+
     def test_task_shows_its_form_and_its_files(self):
         self.add_file(self.fc, "https://storage/a/photo.jpg?signature=1")
         doc = self.add_file(self.fc, "file:///data/photo.jpg")
@@ -583,7 +602,13 @@ class LocalityListTests(StatisticsTestCase):
                 "phase": ["Ph1", "Ph2"],
                 "activity": ["A1", "A2"],
                 "task": ["T1", "T2", "T3"],
-                "status": ["completed", "remaining", "not_sent"],
+                "status": [
+                    "completed",
+                    "remaining",
+                    "with_photos",
+                    "with_files",
+                    "not_sent",
+                ],
             },
         )
 

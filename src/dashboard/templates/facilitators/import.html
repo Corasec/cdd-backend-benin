@@ -8,7 +8,7 @@
                 {% bootstrap_field form.role %}
                 {% bootstrap_field form.file %}
                 <button type="submit" class="btn btn-primary">{% translate 'Vérifier le fichier' %}</button>
-                <a id="model" href="{% url 'dashboard:facilitators:import_template' %}?role=FC" class="btn btn-outline-primary">{% translate 'Télécharger le modèle' %}</a>
+                <a id="model" data-download href="{% url 'dashboard:facilitators:import_template' %}?role=FC" class="btn btn-outline-primary">{% translate 'Télécharger le modèle' %}</a>
             </form>
             <p class="mt-3 mb-0">
                 {% translate "Une ligne par localité. La vérification n'enregistre rien : les agents sont créés après votre confirmation." %}

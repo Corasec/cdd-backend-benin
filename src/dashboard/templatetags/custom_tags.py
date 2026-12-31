@@ -3,7 +3,7 @@ import json
 from django import template
 from django.utils.translation import gettext
 
-from attachments.utils import PROOF_OF_WORK_DIRECTORY
+from attachments.utils import PROOF_OF_WORK_DIRECTORY, is_photo
 from authentication.activity import local_today
 from authentication.permissions import role_name
 from dashboard.statistics import get_levels, is_not_sent
@@ -299,6 +299,11 @@ def ago(day):
 @register.filter
 def not_sent(attachment):
     return is_not_sent(attachment)
+
+
+@register.filter
+def photo(uri):
+    return is_photo(uri)
 
 
 @register.filter
