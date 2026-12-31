@@ -3,6 +3,7 @@ import json
 from django import template
 from django.utils.translation import gettext
 
+from attachments.utils import PROOF_OF_WORK_DIRECTORY
 from authentication.activity import local_today
 from authentication.permissions import role_name
 from dashboard.statistics import get_levels, is_not_sent
@@ -302,7 +303,12 @@ def not_sent(attachment):
 
 @register.filter
 def file_uri(attachment):
-    """The address of the file without its signature, or an empty text."""
+    """The end of the address of the file, or an empty text.
+
+    The pages show neither the signature nor the server of the storage.
+    """
     file = attachment.get("attachment")
     uri = file.get("uri") if isinstance(file, dict) else None
-    return str(uri or "").split("?")[0]
+    uri = str(uri or "").split("?")[0]
+    _, directory, name = uri.partition(PROOF_OF_WORK_DIRECTORY)
+    return directory + name if name else uri
