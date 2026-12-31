@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## Prochaine version
+## v1.5.1 - 2026-12-31
 
 - Photos : un clic les affiche en grand sur la page, avec la photo précédente et la suivante de la même tâche. Un clic
   sur la photo l'agrandit encore. Les PDF s'ouvrent toujours dans un onglet.
