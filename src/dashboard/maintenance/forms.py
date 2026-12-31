@@ -71,6 +71,26 @@ class ReopenTasksForm(AgentsForm):
         )
 
 
+class RepairFormsForm(forms.Form):
+    TEST, ALL = "test", "all"
+
+    scope = forms.ChoiceField(
+        label="Pour qui",
+        choices=[
+            (TEST, "Comptes de test et de formation seulement, pour vérifier"),
+            (ALL, "Modèles des tâches et tous les agents"),
+        ],
+        help_text="Commencez par les comptes de test et regardez le résultat sur un "
+        "téléphone.",
+    )
+    completed = forms.BooleanField(
+        required=False,
+        label="Corriger aussi les tâches déjà terminées",
+        help_text="Sans cette option, seules les tâches à faire sont renvoyées aux "
+        "téléphones.",
+    )
+
+
 class TrainingAccountsForm(forms.Form):
     model = AgentField(
         label="Même rôle et mêmes localités que", queryset=None, empty_label=""

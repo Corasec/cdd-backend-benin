@@ -3,6 +3,7 @@ from unittest import mock
 
 from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import User
+from django.test import SimpleTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -12,6 +13,7 @@ from dashboard.maintenance import runs
 from dashboard.maintenance.commands import COMMANDS, missing_files
 from dashboard.models import MaintenanceRun
 from process_manager.models import Task
+from process_manager.task_forms import repair_form
 from tests.fakes import FakeDatabase
 from tests.test_statistics import StatisticsTestCase
 
@@ -286,3 +288,157 @@ class TrainingAccountsTests(MaintenanceTestCase):
             run = self.finish(self.execute(trial))
         self.assertEqual(run.errors, 1)
         self.assertTrue(Facilitator.objects.filter(pk=agent.pk).exists())
+
+
+def broken_form():
+    """A list with an incomplete i18n, and a label among the texts of its buttons."""
+    return [
+        {
+            "page": {
+                "type": "object",
+                "required": ["membres"],
+                "properties": {
+                    "membres": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "nomComplet": {"type": "string"},
+                                "genre": {"type": "string"},
+                            },
+                        },
+                    },
+                },
+            },
+            "options": {
+                "fields": {
+                    "membres": {
+                        "label": "Membres",
+                        "i18n": {
+                            "add": "Ajouter un membre",
+                            "required": "*",
+                            "genre": {"label": "Sexe", "help": ""},
+                        },
+                    },
+                    "ancien": {"label": "Ancien champ"},
+                }
+            },
+        }
+    ]
+
+
+class RepairFormTests(SimpleTestCase):
+    def test_repair(self):
+        form = broken_form()
+        fixed, fixes, remarks = repair_form(form)
+        self.assertEqual(form, broken_form())
+        options = fixed[0]["options"]["fields"]["membres"]
+        self.assertEqual(
+            options["i18n"],
+            {
+                "add": "Ajouter un membre",
+                "remove": "x",
+                "up": "",
+                "down": "",
+                "required": "*",
+                "optional": "",
+            },
+        )
+        self.assertEqual(
+            options["item"], {"fields": {"genre": {"label": "Sexe", "help": ""}}}
+        )
+        self.assertEqual(fixed[0]["page"], form[0]["page"])
+        self.assertEqual(len(fixes), 2)
+        self.assertIn("ancien", remarks[0])
+        self.assertEqual(repair_form(fixed), (fixed, [], remarks))
+
+    def test_other_forms_do_not_change(self):
+        form = broken_form()
+        del form[0]["options"]["fields"]["membres"]["i18n"]
+        for value in ([], form, [{"page": {"type": "object"}}]):
+            self.assertEqual(repair_form(value)[:2], (value, []))
+        self.assertEqual(repair_form(None)[0], [])
+
+    def test_label_at_the_right_place_is_kept(self):
+        form = broken_form()
+        form[0]["options"]["fields"]["membres"]["item"] = {
+            "fields": {"genre": {"label": "Genre"}}
+        }
+        item = repair_form(form)[0][0]["options"]["fields"]["membres"]["item"]
+        self.assertEqual(item["fields"]["genre"], {"label": "Genre", "help": ""})
+
+
+class RepairFormsTests(MaintenanceTestCase):
+    key = "corriger-formulaires"
+
+    def setUp(self):
+        super().setUp()
+        for agent in (self.fc, self.test_agent):
+            for doc in self.agent_tasks(agent):
+                if doc["sql_id"] == self.tasks[0].pk:
+                    doc.update(form=broken_form(), form_response=[{"membres": []}])
+        self.get_model()["form"] = broken_form()
+
+    def get_model(self):
+        return self.couch["process_design"][self.tasks[0].couch_id]
+
+    def broken(self, agent):
+        docs = self.agent_tasks(agent)
+        return sum(1 for doc in docs if repair_form(doc["form"])[1])
+
+    def run_all(self, **data):
+        before = self.snapshot()
+        trial = self.try_(self.key, **data)
+        self.assertEqual(self.snapshot(), before)
+        run = self.finish(self.execute(trial))
+        self.assertEqual((run.changes, run.errors), (trial.changes, 0))
+        self.assertEqual(self.try_(self.key, **data).changes, 0)
+        return trial
+
+    def test_test_accounts_only(self):
+        before = self.snapshot()
+        trial = self.run_all(scope="test")
+        self.assertEqual([r["label"] for r in trial.results], ["testFC (FC)"])
+        self.assertIn("Sexe", trial.results[0]["lines"][0])
+        self.assertEqual(self.broken(self.test_agent), 0)
+        after = self.snapshot()
+        changed = {name for name in before if after[name] != before[name]}
+        self.assertEqual(changed, {self.test_agent.no_sql_db_name})
+
+    def test_everyone(self):
+        completed = [d for d in self.agent_tasks(self.fc) if d["form"]]
+        self.assertTrue(all(d["completed"] for d in completed))
+        self.run_all(scope="all")
+        self.assertEqual(repair_form(self.get_model()["form"])[1], [])
+        self.assertEqual(self.broken(self.test_agent), 0)
+        # the completed tasks are only sent again when asked
+        self.assertEqual(self.broken(self.fc), len(completed))
+        work = [
+            {k: v for k, v in d.items() if k not in ("form", "_rev")}
+            for d in self.agent_tasks(self.fc)
+        ]
+        self.run_all(scope="all", completed="on")
+        self.assertEqual(self.broken(self.fc), 0)
+        self.assertEqual(
+            [
+                {k: v for k, v in d.items() if k not in ("form", "_rev")}
+                for d in self.agent_tasks(self.fc)
+            ],
+            work,
+        )
+
+    def test_form_in_mysql(self):
+        Task.objects.filter(pk=self.tasks[1].pk).update(form=broken_form())
+        self.run_all(scope="all")
+        self.assertEqual(repair_form(Task.objects.get(pk=self.tasks[1].pk).form)[1], [])
+
+    def test_check_shows_what_is_left(self):
+        def lines():
+            results = self.try_("verifier-donnees").results
+            result = next(r for r in results if r["label"] == "Formulaires des tâches")
+            return " ".join(result["lines"])
+
+        self.assertIn("défaut(s) d'affichage", lines())
+        self.run_all(scope="all")
+        self.assertNotIn("défaut(s) d'affichage", lines())
+        self.assertIn("« ancien »", lines())
