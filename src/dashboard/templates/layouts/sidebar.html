@@ -22,8 +22,6 @@
                 {% include 'layouts/menu_item.html' with key="phases" icon="fa-layer-group" label="Phases" %}
                 {% url 'dashboard:activities:list' as url %}
                 {% include 'layouts/menu_item.html' with key="activities" icon="fa-shoe-prints" label="Étapes" %}
-                {% url 'dashboard:form_builder:list' as url %}
-                {% include 'layouts/menu_item.html' with key="form_types" icon="fa-list-alt" label="Formulaires" %}
                 {% if can_write %}
                     <li class="nav-header">Administration</li>
                     {% url 'dashboard:accounts:list' as url %}
