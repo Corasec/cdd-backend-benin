@@ -89,7 +89,8 @@ class ImportTests(AgentPagesTestCase):
             result = self.save(entry, password="Zk4-tulipe").json()
             agent = Facilitator.objects.get(username=result["username"])
             self.assertTrue(check_password("Zk4-tulipe", agent.password))
-            self.assertNotIn("Zk4", agent.password)
+            # the whole password: its first letters can be in the random salt
+            self.assertNotIn("Zk4-tulipe", agent.password)
         # an existing agent keeps its own password
         before = Facilitator.objects.get(username="SABI_Orou").password
         entry = self.plan([[*PARTAGO, "SABI Orou", "M", ""]])["SABI Orou"]
