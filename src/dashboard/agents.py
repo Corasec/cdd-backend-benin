@@ -71,7 +71,7 @@ def find_documents(db, types):
     )["docs"]
 
 
-def _write(db, docs):
+def save_documents(db, docs):
     """Write the documents in one request."""
     errors = [row for row in db.bulk_docs(docs) if row.get("error")] if docs else []
     if errors:
@@ -91,7 +91,9 @@ class TaskPlan(NamedTuple):
         return [doc for doc in self.new if doc["type"] == "task"]
 
     def write(self):
-        _write(self.db, self.new + [{**doc, **values} for doc, values in self.changed])
+        save_documents(
+            self.db, self.new + [{**doc, **values} for doc, values in self.changed]
+        )
 
 
 def _process_values(model):
@@ -303,7 +305,7 @@ def _remove_untouched_tasks(agent):
         raise AgentError(
             gettext("Cet agent a déjà travaillé : son rôle ne peut plus changer.")
         )
-    _write(
+    save_documents(
         db,
         [{"_id": doc["_id"], "_rev": doc["_rev"], "_deleted": True} for doc in docs],
     )

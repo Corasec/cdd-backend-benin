@@ -13,7 +13,7 @@ from django.core.cache import caches
 from django.db.models import Q
 
 from authentication.models import Facilitator
-from cdd.constants import AGENT_ROLE
+from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
 from no_sql_client import NoSQLClient
 
 logger = logging.getLogger(__name__)
@@ -212,6 +212,13 @@ class Levels(dict):
             path.insert(0, level)
             level = self.get(level.parent_id)
         return path
+
+    def full_name(self, level):
+        """The name with the commune: several localities have the same name."""
+        commune = self.ancestor(level.id, ADMINISTRATIVE_LEVEL_TYPE.COMMUNE)
+        if commune is None or commune.id == level.id:
+            return level.name
+        return f"{level.name} ({commune.name})"
 
     def ancestor(self, level_id, level_type):
         return next((lv for lv in self.path(level_id) if lv.type == level_type), None)

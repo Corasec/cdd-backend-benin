@@ -99,6 +99,8 @@ body { color: var(--ink); }
 .progress-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .progress-rows.long { overflow-y: auto; max-height: 560px; }
 .progress-rows li { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 5em; gap: 12px; align-items: center; }
+.progress-rows small { display: block; }
+.progress-rows small a, .list small a { color: var(--green); text-decoration: underline; }
 .progress-rows li > :last-child { color: var(--soft); text-align: right; white-space: nowrap; }
 
 /* key figures */

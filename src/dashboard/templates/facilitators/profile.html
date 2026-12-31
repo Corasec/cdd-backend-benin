@@ -41,8 +41,8 @@
         <div class="panel w5">
             <h2>{% translate 'Progression par localité' %}</h2>
             <ul class="progress-rows long">
-                {% for name, progress in levels %}
-                    <li><span>{{ name }}</span>{% include "common/progress_cell.html" %}<span>{{ progress.completed }} / {{ progress.total }}</span></li>
+                {% for name, progress, level_id in levels %}
+                    <li><span>{{ name }}{% if can_write %}<small><a href="{% url 'dashboard:maintenance:start' 'transferer-localite' %}?source={{ facilitator.pk }}&amp;level={{ level_id }}">{% translate 'Transférer' %}</a></small>{% endif %}</span>{% include "common/progress_cell.html" %}<span>{{ progress.completed }} / {{ progress.total }}</span></li>
                 {% empty %}
                     <li>{% translate 'Aucune tâche.' %}</li>
                 {% endfor %}

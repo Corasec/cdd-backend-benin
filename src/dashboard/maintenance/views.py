@@ -71,6 +71,10 @@ class StartTrialView(CommandMixin, generic.FormView):
             return self.start({})
         return super().post(request, *args, **kwargs)
 
+    def get_initial(self):
+        # other pages link to a command with some fields already chosen
+        return self.request.GET.dict()
+
     def get_form_class(self):
         return self.command.form_class
 

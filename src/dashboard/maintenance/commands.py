@@ -28,6 +28,7 @@ from dashboard.agents import (
 from dashboard.geo import places
 from dashboard.maintenance import forms
 from dashboard.models import LevelPosition
+from dashboard.transfer import plan_transfer
 from no_sql_client import NoSQLClient, pop_failures
 from process_manager.comparison import compare_facilitators, compare_process
 from process_manager.models import Task
@@ -575,9 +576,63 @@ class ListMissingPositions(PositionsCommand):
         return len(lines), lines
 
 
+class TransferLevel(Command):
+    key = "transferer-localite"
+    title = gettext_lazy("Transférer une localité")
+    description = gettext_lazy(
+        "Donne une localité d'un agent à un autre avec le travail déjà fait : réponses, "
+        "pièces envoyées, tâches terminées et dates. Si le nouvel agent a déjà la "
+        "localité, les tâches qu'il a commencées ne changent pas. Rien n'est effacé chez "
+        "l'ancien agent."
+    )
+    action = gettext_lazy("Transférer la localité")
+    warning = gettext_lazy(
+        "Le travail que l'ancien agent n'a pas encore synchronisé ne sera pas repris, "
+        "et il ne pourra plus envoyer de pièces pour cette localité. Appelez-le avant."
+    )
+    form_class = forms.TransferLevelForm
+
+    def get_options(self, form):
+        data = form.cleaned_data
+        return {
+            "source": data["source"].pk,
+            "target": data["target"].pk,
+            "level": data["level"],
+            "without_files": data["without_files"],
+        }
+
+    def summary(self, form):
+        return self.get_label(form.cleaned_data["source"], form.cleaned_data["target"])
+
+    @staticmethod
+    def get_label(source, target):
+        return gettext("De {source} à {target}").format(
+            source=source.username, target=target.username
+        )
+
+    def targets(self, options):
+        levels = statistics.get_levels()
+        return [[options["level"], levels.full_name(levels[options["level"]])]]
+
+    def run(self, target, options, write):
+        agents = Facilitator.objects.in_bulk([options["source"], options["target"]])
+        if len(agents) < 2:
+            raise AgentError(gettext("Cet agent n'existe plus."))
+        transfer = plan_transfer(
+            agents[options["source"]],
+            agents[options["target"]],
+            target,
+            options["without_files"],
+        )
+        if write:
+            transfer.write()
+        return transfer.count, transfer.lines
+
+
 COMMANDS = {
     command.key: command
     for command in [
+        TransferLevel(),
         CompleteTasks(),
         CheckData(),
         RepairForms(),
