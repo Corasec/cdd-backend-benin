@@ -52,3 +52,6 @@ qui héberge CouchDB et MinIO. Ne pas écraser le fichier déjà configuré d'un
 Après toute modification : `docker compose exec nginx nginx -t`, puis `docker compose exec nginx nginx -s reload`.
 
 Retour arrière : remettre le tag précédent et relancer les mêmes commandes.
+
+Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, un retour à la v1.3.0 ou avant :
+`docker compose exec dango-app python manage.py collectstatic --noinput --clear`.
