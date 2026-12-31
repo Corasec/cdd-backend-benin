@@ -13,6 +13,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple, Optional
 
+from django.utils.translation import gettext
+
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard.utils import strip_accents
 
@@ -119,20 +121,27 @@ def find_place(level, places, same_names=1, arrondissement=None):
     """Match of one locality among the places of its commune."""
     found, same = search(level.name, places)
     if not found:
-        return Match(None, "introuvable")
+        return Match(None, gettext("introuvable"))
     names = ", ".join(sorted({place.names[0] for place in found})[:3])
     if not same:
-        return Match(None, f"nom seulement ressemblant : {names}")
+        return Match(
+            None, gettext("nom seulement ressemblant : {names}").format(names=names)
+        )
     if same_names > 1:
-        return Match(None, "plusieurs localités de la commune ont ce nom")
+        return Match(None, gettext("plusieurs localités de la commune ont ce nom"))
     if level.type != ADMINISTRATIVE_LEVEL_TYPE.VILLAGE and not are_together(found):
         # the chief town rather than a hamlet with the same name
         highest = max(place.rank for place in found)
         found = [place for place in found if place.rank == highest]
     if not are_together(found):
-        return Match(None, f"{len(found)} lieux possibles, éloignés l'un de l'autre")
+        return Match(
+            None,
+            gettext("{count} lieux possibles, éloignés l'un de l'autre").format(
+                count=len(found)
+            ),
+        )
     if arrondissement and get_distance(found[0], arrondissement) > FAR_KM:
-        return Match(None, "lieu trop loin de son arrondissement")
+        return Match(None, gettext("lieu trop loin de son arrondissement"))
     return Match(found[0], "")
 
 

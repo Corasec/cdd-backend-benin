@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy
 from django.views.defaults import page_not_found
 
 from authentication.permissions import can_read, can_write
 from no_sql_client import pop_failures
 
-COUCHDB_FAILURE_MESSAGE = (
+COUCHDB_FAILURE_MESSAGE = gettext_lazy(
     "Attention : la modification n'a pas été entièrement enregistrée pour "
     "l'application mobile. Réessayez, puis prévenez l'administrateur si le message revient."
 )

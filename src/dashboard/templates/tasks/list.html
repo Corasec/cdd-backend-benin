@@ -1,10 +1,10 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
     <form class="filters" data-results="#tasks" data-url="{% url 'dashboard:tasks:results' %}" data-address>
         <div class="wide">
-            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Nom de la tâche" aria-label="Rechercher une tâche">
+            <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Nom de la tâche' %}" aria-label="{% translate 'Rechercher une tâche' %}">
         </div>
         {% include "common/filter_fields.html" %}
     </form>

@@ -7,7 +7,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
 from process_manager.models import Phase, Activity
@@ -160,7 +160,7 @@ class FacilitatorDetailView(
 ):
     template_name = "facilitators/profile.html"
     context_object_name = "facilitator_doc"
-    title = "Fiche de l'agent"
+    title = gettext_lazy("Fiche de l'agent")
     active_level1 = "facilitators"
     breadcrumb = [
         {
@@ -194,8 +194,8 @@ class FacilitatorDetailView(
             zones=listing.get_zones(self.obj, data, statistics.get_levels()),
             levels=self.get_progress_by_level(data),
             charts=[
-                ("Tâches terminées par mois", bars(last_months, "completed")),
-                ("Jours actifs par mois", bars(last_months, "days")),
+                (gettext("Tâches terminées par mois"), bars(last_months, "completed")),
+                (gettext("Jours actifs par mois"), bars(last_months, "days")),
             ],
             months=list(reversed(activity.months.items())),
             **kwargs,
@@ -287,9 +287,14 @@ class CreateFacilitatorFormView(
         try:
             agent = create_agent(form.cleaned_data)
         except AgentError as error:
-            form.add_error(None, f"{error} L'agent n'a pas été créé.")
+            form.add_error(
+                None, gettext("{error} L'agent n'a pas été créé.").format(error=error)
+            )
             return self.form_invalid(form)
-        messages.success(self.request, f"Agent {agent.username} créé avec ses tâches.")
+        messages.success(
+            self.request,
+            gettext("Agent {agent} créé avec ses tâches.").format(agent=agent.username),
+        )
         return super().form_valid(form)
 
 
@@ -299,7 +304,7 @@ class ImportAgentsView(
     """The file, then the preview of what would be created. Writes nothing."""
 
     template_name = "facilitators/import.html"
-    title = "Importer des agents"
+    title = gettext_lazy("Importer des agents")
     active_level1 = "facilitators"
     form_class = ImportAgentsForm
     breadcrumb = [
@@ -401,9 +406,9 @@ class UpdateFacilitatorView(
         except AgentError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
-        text = f"Agent {self.agent.username} modifié."
+        text = gettext("Agent {agent} modifié.").format(agent=self.agent.username)
         if created:
-            text += f" {created} tâche(s) ajoutée(s)."
+            text += gettext(" {created} tâche(s) ajoutée(s).").format(created=created)
         messages.success(self.request, text)
         return super().form_valid(form)
 

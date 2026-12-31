@@ -1,4 +1,4 @@
-{% load static custom_tags %}
+{% load static custom_tags i18n %}
 
 <aside class="main-sidebar sidebar-light-primary sidebar-no-expand app-menu">
     <div class="sidebar">
@@ -6,28 +6,28 @@
             <img src="{% static 'images/coso_logo.png' %}" alt="">
             <span>eDCC</span>
         </a>
-        <nav aria-label="Menu principal">
+        <nav aria-label="{% translate 'Menu principal' %}">
             <ul class="nav nav-pills nav-sidebar flex-column">
-                <li class="nav-header">Suivi</li>
+                <li class="nav-header">{% translate 'Suivi' %}</li>
                 {% url 'dashboard:facilitators:list' as url %}
-                {% include 'layouts/menu_item.html' with key="facilitators" icon="fa-user-friends" label="Agents" %}
+                {% include 'layouts/menu_item.html' with key="facilitators" icon="fa-user-friends" label=_("Agents") %}
                 {% url 'dashboard:diagnostics:diagnostics' as url %}
-                {% include 'layouts/menu_item.html' with key="diagnostics" icon="fa-chart-bar" label="Diagnostics" %}
+                {% include 'layouts/menu_item.html' with key="diagnostics" icon="fa-chart-bar" label=_("Diagnostics") %}
                 {% url 'dashboard:zones:list' as url %}
-                {% include 'layouts/menu_item.html' with key="zones" icon="fa-map-marker-alt" label="Évolution par zone" %}
-                <li class="nav-header">Processus</li>
+                {% include 'layouts/menu_item.html' with key="zones" icon="fa-map-marker-alt" label=_("Évolution par zone") %}
+                <li class="nav-header">{% translate 'Processus' %}</li>
                 {% url 'dashboard:projects:list' as url %}
-                {% include 'layouts/menu_item.html' with key="projects" icon="fa-folder" label="Projets" %}
+                {% include 'layouts/menu_item.html' with key="projects" icon="fa-folder" label=_("Projets") %}
                 {% url 'dashboard:phases:list' as url %}
-                {% include 'layouts/menu_item.html' with key="phases" icon="fa-layer-group" label="Phases" %}
+                {% include 'layouts/menu_item.html' with key="phases" icon="fa-layer-group" label=_("Phases") %}
                 {% url 'dashboard:activities:list' as url %}
-                {% include 'layouts/menu_item.html' with key="activities" icon="fa-shoe-prints" label="Étapes" %}
+                {% include 'layouts/menu_item.html' with key="activities" icon="fa-shoe-prints" label=_("Étapes") %}
                 {% if can_write %}
-                    <li class="nav-header">Administration</li>
+                    <li class="nav-header">{% translate 'Administration' %}</li>
                     {% url 'dashboard:accounts:list' as url %}
-                    {% include 'layouts/menu_item.html' with key="accounts" icon="fa-user-lock" label="Comptes" %}
+                    {% include 'layouts/menu_item.html' with key="accounts" icon="fa-user-lock" label=_("Comptes") %}
                     {% url 'dashboard:maintenance:list' as url %}
-                    {% include 'layouts/menu_item.html' with key="maintenance" icon="fa-tools" label="Entretien" %}
+                    {% include 'layouts/menu_item.html' with key="maintenance" icon="fa-tools" label=_("Entretien") %}
                 {% endif %}
             </ul>
         </nav>

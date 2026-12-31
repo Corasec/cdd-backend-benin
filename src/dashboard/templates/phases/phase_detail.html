@@ -1,4 +1,5 @@
 {% extends 'layouts/base.html' %}
+{% load i18n %}
 
 {% block content %}
     <div class="panel">
@@ -8,18 +9,18 @@
         </div>
         <p>{{ element.description|linebreaksbr }}</p>
         <dl class="facts">
-            <div><dt>Numéro</dt><dd>{{ element.order }}</dd></div>
-            <div><dt>Projet</dt><dd>{{ element.project.name }}</dd></div>
+            <div><dt>{% translate 'Numéro' %}</dt><dd>{{ element.order }}</dd></div>
+            <div><dt>{% translate 'Projet' %}</dt><dd>{{ element.project.name }}</dd></div>
         </dl>
     </div>
     <div class="panel">
         <div class="panel-head">
-            <h2>Étapes</h2>
-            {% if can_write %}<a href="{% url 'dashboard:activities:create_activity' element.pk %}" class="btn btn-primary">Créer une étape</a>{% endif %}
+            <h2>{% translate 'Étapes' %}</h2>
+            {% if can_write %}<a href="{% url 'dashboard:activities:create_activity' element.pk %}" class="btn btn-primary">{% translate 'Créer une étape' %}</a>{% endif %}
         </div>
         <div class="table-responsive">
             <table class="list">
-                <thead><tr><th>N°</th><th>Nom</th><th>Tâches</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <thead><tr><th>N°</th><th>{% translate 'Nom' %}</th><th>{% translate 'Tâches' %}</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
                 <tbody>
                 {% for child in activities %}
                     <tr>
@@ -29,7 +30,7 @@
                         {% if can_write %}<td>{% include "process/actions.html" with element=child key="activities" movable=True first=forloop.first last=forloop.last %}</td>{% endif %}
                     </tr>
                 {% empty %}
-                    <tr><td colspan="4">Aucune étape.</td></tr>
+                    <tr><td colspan="4">{% translate 'Aucune étape.' %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

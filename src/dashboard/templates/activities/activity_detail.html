@@ -1,4 +1,5 @@
 {% extends 'layouts/base.html' %}
+{% load i18n %}
 
 {% block content %}
     <div class="panel">
@@ -8,19 +9,19 @@
         </div>
         <p>{{ element.description|linebreaksbr }}</p>
         <dl class="facts">
-            <div><dt>Numéro</dt><dd>{{ element.phase.order }}.{{ element.order }}</dd></div>
-            <div><dt>Phase</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.phase_id %}">{{ element.phase.name }}</a></dd></div>
-            <div><dt>Projet</dt><dd>{{ element.phase.project.name }}</dd></div>
+            <div><dt>{% translate 'Numéro' %}</dt><dd>{{ element.phase.order }}.{{ element.order }}</dd></div>
+            <div><dt>{% translate 'Phase' %}</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.phase_id %}">{{ element.phase.name }}</a></dd></div>
+            <div><dt>{% translate 'Projet' %}</dt><dd>{{ element.phase.project.name }}</dd></div>
         </dl>
     </div>
     <div class="panel">
         <div class="panel-head">
-            <h2>Tâches</h2>
-            {% if can_write %}<a href="{% url 'dashboard:tasks:create_task' element.pk %}" class="btn btn-primary">Créer une tâche</a>{% endif %}
+            <h2>{% translate 'Tâches' %}</h2>
+            {% if can_write %}<a href="{% url 'dashboard:tasks:create_task' element.pk %}" class="btn btn-primary">{% translate 'Créer une tâche' %}</a>{% endif %}
         </div>
         <div class="table-responsive">
             <table class="list">
-                <thead><tr><th>N°</th><th>Nom</th><th>Responsable</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <thead><tr><th>N°</th><th>{% translate 'Nom' %}</th><th>{% translate 'Responsable' %}</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
                 <tbody>
                 {% for child in tasks %}
                     <tr>
@@ -30,7 +31,7 @@
                         {% if can_write %}<td>{% include "process/actions.html" with element=child key="tasks" movable=True first=forloop.first last=forloop.last %}</td>{% endif %}
                     </tr>
                 {% empty %}
-                    <tr><td colspan="4">Aucune tâche.</td></tr>
+                    <tr><td colspan="4">{% translate 'Aucune tâche.' %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

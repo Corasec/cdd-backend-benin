@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 
 class MaintenanceRun(models.Model):
@@ -33,7 +34,11 @@ class MaintenanceRun(models.Model):
     status = models.CharField(
         max_length=8,
         default=RUNNING,
-        choices=[(RUNNING, "En cours"), (DONE, "Terminé"), (STOPPED, "Interrompu")],
+        choices=[
+            (RUNNING, gettext_lazy("En cours")),
+            (DONE, gettext_lazy("Terminé")),
+            (STOPPED, gettext_lazy("Interrompu")),
+        ],
     )
     # unique: the database refuses two executions at the same time
     lock = models.CharField(max_length=16, null=True, unique=True)
@@ -87,7 +92,10 @@ class LevelPosition(models.Model):
     status = models.CharField(
         max_length=16,
         default=APPROXIMATE,
-        choices=[(APPROXIMATE, "Approximative"), (VALIDATED, "Validée")],
+        choices=[
+            (APPROXIMATE, gettext_lazy("Approximative")),
+            (VALIDATED, gettext_lazy("Validée")),
+        ],
     )
     updated_at = models.DateTimeField(auto_now=True)
 

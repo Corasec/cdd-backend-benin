@@ -22,7 +22,7 @@ class EmailAuthenticationForm(AuthenticationForm):
         if not user:
             raise self.get_invalid_login_error()
         if login_limit.is_blocked("user", user.pk):
-            raise ValidationError(login_limit.BLOCKED_MESSAGE, code="blocked")
+            raise ValidationError(_(login_limit.BLOCKED_MESSAGE), code="blocked")
         if email and password:
             self.user_cache = authenticate(
                 self.request, username=user.username, password=password

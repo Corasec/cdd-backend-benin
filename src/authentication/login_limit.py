@@ -11,8 +11,12 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import user_logged_in, user_login_failed
 from django.core.cache import caches
 from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext_noop
 
-BLOCKED_MESSAGE = "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+# also sent to the mobile app: translated by the pages of the dashboard only
+BLOCKED_MESSAGE = gettext_noop(
+    "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+)
 
 
 def _cache():

@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 
 from process_manager.models import Activity, Phase, Project, Task
 
@@ -9,14 +10,14 @@ class ElementForm(forms.ModelForm):
         if "name" in self.changed_data:
             others = self._meta.model.objects.filter(name=name)
             if others.exclude(pk=self.instance.pk).exists():
-                raise forms.ValidationError("Ce nom est déjà utilisé.")
+                raise forms.ValidationError(gettext("Ce nom est déjà utilisé."))
         return name
 
 
 LABELS = {
-    "name": "Nom",
-    "description": "Description",
-    "manager_role": "Responsable",
+    "name": gettext_lazy("Nom"),
+    "description": gettext_lazy("Description"),
+    "manager_role": gettext_lazy("Responsable"),
 }
 
 

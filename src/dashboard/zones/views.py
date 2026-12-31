@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE, AGENT_ROLE
@@ -48,13 +49,12 @@ def count_warnings(zone, levels, in_charge):
             if id in levels and levels[id].type == level_type
         ]
         for number, text in [
-            (counts.count(0), "sans agent"),
-            (sum(1 for n in counts if n > 1), "avec plusieurs agents"),
+            (counts.count(0), gettext("sans agent")),
+            (sum(1 for n in counts if n > 1), gettext("avec plusieurs agents")),
         ]:
             if number:
-                warnings.append(
-                    f"{number} {level_type}{'s' if number > 1 else ''} {text}"
-                )
+                name = level_type + "s" if number > 1 else level_type
+                warnings.append(f"{number} {gettext(name)} {text}")
     return warnings
 
 
@@ -67,7 +67,7 @@ class ZoneProgressView(PageMixin, LoginRequiredMixin, generic.TemplateView):
     """The filters; the figures are loaded by the browser."""
 
     template_name = "zones/zone.html"
-    title = "Évolution par zone"
+    title = gettext_lazy("Évolution par zone")
     active_level1 = "zones"
 
     def get_context_data(self, **kwargs):
@@ -184,9 +184,9 @@ class ZoneResultsView(AJAXRequestMixin, LoginRequiredMixin, generic.TemplateView
             context["states"] = [
                 (key, label, count, key == (status or ""))
                 for key, label, count in (
-                    ("", "Toutes", len(pairs)),
-                    ("remaining", "Non terminées", len(pairs) - done),
-                    ("completed", "Terminées", done),
+                    ("", gettext("Toutes"), len(pairs)),
+                    ("remaining", gettext("Non terminées"), len(pairs) - done),
+                    ("completed", gettext("Terminées"), done),
                 )
             ]
             context["tasks"] = self.get_tasks(pairs, models, status)

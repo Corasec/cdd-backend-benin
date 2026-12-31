@@ -1,20 +1,32 @@
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from extended_choices import Choices
 
 ADMINISTRATIVE_LEVEL_TYPE = Choices(
-    ("DÉPARTEMENT", "département", "Département"),
-    ("COMMUNE", "commune", "Commune"),
-    ("ARRONDISSEMENT", "arrondissement", "Arrondissement"),
-    ("VILLAGE", "village", "Village"),
+    ("DÉPARTEMENT", "département", _("Département")),
+    ("COMMUNE", "commune", _("Commune")),
+    ("ARRONDISSEMENT", "arrondissement", _("Arrondissement")),
+    ("VILLAGE", "village", _("Village")),
 )
+
+# the values above are data: they are translated when they are displayed
+LEVEL_TYPE_NAMES = [
+    gettext_noop("département"),
+    gettext_noop("commune"),
+    gettext_noop("arrondissement"),
+    gettext_noop("village"),
+    gettext_noop("arrondissements"),
+    gettext_noop("villages"),
+]
 
 PROJECT_STRUCTURE = {"phase": "phase", "activity": "étape", "task": "tâche"}
 
 AGENT_ROLE = Choices(
-    ("ACSDCC", "AC-SDCC", "Assistant coordonnateur spécialiste du dcc"),
-    ("FGB", "FGB", "Formateur en gestion à la base"),
-    ("SC", "SC", "Superviseur communal"),
-    ("FT", "FT", "Facilitateur technique"),
-    ("FC", "FC", "Facilitateur communautaire"),
+    ("ACSDCC", "AC-SDCC", _("Assistant coordonnateur spécialiste du dcc")),
+    ("FGB", "FGB", _("Formateur en gestion à la base")),
+    ("SC", "SC", _("Superviseur communal")),
+    ("FT", "FT", _("Facilitateur technique")),
+    ("FC", "FC", _("Facilitateur communautaire")),
 )
 AGENT_ROLE_CH = (
     ("", ""),

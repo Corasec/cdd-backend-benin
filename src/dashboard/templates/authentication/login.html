@@ -14,9 +14,9 @@
 </head>
 <body class="login">
     <main>
-        <img src="{% static 'images/coso_logo.png' %}" alt="Projet COSO">
+        <img src="{% static 'images/coso_logo.png' %}" alt="{% translate 'Projet COSO' %}">
         <h1>eDCC</h1>
-        <p>Suivi du développement conduit par les communautés</p>
+        <p>{% translate 'Suivi du développement conduit par les communautés' %}</p>
         <form method="post">
             {% csrf_token %}
             {% bootstrap_form form %}

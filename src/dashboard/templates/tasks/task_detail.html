@@ -1,4 +1,5 @@
 {% extends 'layouts/base.html' %}
+{% load i18n %}
 
 {% block content %}
     <div class="panel">
@@ -8,39 +9,39 @@
         </div>
         <p>{{ element.description|linebreaksbr }}</p>
         <dl class="facts">
-            <div><dt>Numéro</dt><dd>{{ element.activity.phase.order }}.{{ element.activity.order }}.{{ element.order }}</dd></div>
-            <div><dt>Étape</dt><dd><a href="{% url 'dashboard:activities:activity_Detail' element.activity_id %}">{{ element.activity.name }}</a></dd></div>
-            <div><dt>Phase</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.activity.phase_id %}">{{ element.activity.phase.name }}</a></dd></div>
-            <div><dt>Projet</dt><dd>{{ element.activity.phase.project.name }}</dd></div>
-            <div><dt>Responsable</dt><dd>{{ element.manager_role }}</dd></div>
+            <div><dt>{% translate 'Numéro' %}</dt><dd>{{ element.activity.phase.order }}.{{ element.activity.order }}.{{ element.order }}</dd></div>
+            <div><dt>{% translate 'Étape' %}</dt><dd><a href="{% url 'dashboard:activities:activity_Detail' element.activity_id %}">{{ element.activity.name }}</a></dd></div>
+            <div><dt>{% translate 'Phase' %}</dt><dd><a href="{% url 'dashboard:phases:phase_Detail' element.activity.phase_id %}">{{ element.activity.phase.name }}</a></dd></div>
+            <div><dt>{% translate 'Projet' %}</dt><dd>{{ element.activity.phase.project.name }}</dd></div>
+            <div><dt>{% translate 'Responsable' %}</dt><dd>{{ element.manager_role }}</dd></div>
         </dl>
     </div>
-    {% if missing %}<div class="alert alert-warning">Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être lus.</div>{% endif %}
+    {% if missing %}<div class="alert alert-warning">{% translate 'Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être lus.' %}</div>{% endif %}
     <div class="panel-grid">
         <div class="panel w7">
-            <h2>Formulaire</h2>
+            <h2>{% translate 'Formulaire' %}</h2>
             {% if fields %}
                 <div class="table-responsive">
                     <table class="list">
-                        <thead><tr><th>Question</th><th>Réponse</th><th></th></tr></thead>
+                        <thead><tr><th>{% translate 'Question' %}</th><th>{% translate 'Réponse' %}</th><th></th></tr></thead>
                         <tbody>
                         {% for field in fields %}
                             <tr>
                                 <td class="depth{{ field.depth }}">{{ field.label }}{% if field.help %}<small>{{ field.help }}</small>{% endif %}</td>
                                 <td>{{ field.type }}</td>
-                                <td>{% if not field.required %}<span class="label">Facultatif</span>{% endif %}</td>
+                                <td>{% if not field.required %}<span class="label">{% translate 'Facultatif' %}</span>{% endif %}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                 </div>
             {% else %}
-                <p class="mb-0">Aucune question dans cette tâche.</p>
+                <p class="mb-0">{% translate 'Aucune question dans cette tâche.' %}</p>
             {% endif %}
         </div>
         <div class="panel w5">
-            <h2>Pièces demandées</h2>
-            {% if files %}<ol class="mb-0 pl-3">{% for name in files %}<li>{{ name }}</li>{% endfor %}</ol>{% else %}<p class="mb-0">Aucune pièce.</p>{% endif %}
+            <h2>{% translate 'Pièces demandées' %}</h2>
+            {% if files %}<ol class="mb-0 pl-3">{% for name in files %}<li>{{ name }}</li>{% endfor %}</ol>{% else %}<p class="mb-0">{% translate 'Aucune pièce.' %}</p>{% endif %}
         </div>
     </div>
 {% endblock %}

@@ -1,4 +1,4 @@
-{% load custom_tags %}
+{% load custom_tags i18n %}
 <div class="chips">
     {% for state in states %}
         <button type="button" data-set="state={{ state.key }}" aria-pressed="{{ state.current|yesno:'true,false' }}">{{ state.label }} ({{ state.count }})</button>
@@ -22,22 +22,22 @@
                     <td><span class="label">{{ agent.role }}</span></td>
                     <td class="large-only">{{ agent.zones|join:", "|default:"-" }}</td>
                     <td class="large-only">{{ agent.level_count }}</td>
-                    <td class="full">{% if agent.progress is None %}Données non lues{% else %}{% include "common/progress_cell.html" with progress=agent.progress %}{% endif %}</td>
+                    <td class="full">{% if agent.progress is None %}{% translate 'Données non lues' %}{% else %}{% include "common/progress_cell.html" with progress=agent.progress %}{% endif %}</td>
                     <td class="text-nowrap">{{ agent.last_day|ago }}{% if agent.last_day %}<small>{{ agent.last_day|date:"d/m/Y" }}</small>{% endif %}</td>
                     <td class="check">
-                        {% if agent.progress.is_done %}<span class="label good">✓ Terminé</span>{% endif %}
-                        {% if agent.inactive_months %}<span class="label {% if agent.inactive_months >= 6 %}bad{% endif %}">{% if agent.last_day %}Inactif {{ agent.inactive_months }} mois{% else %}Jamais actif{% endif %}</span>{% endif %}
-                        {% if agent.not_sent %}<span class="label bad">{{ agent.not_sent }} pièce{{ agent.not_sent|pluralize }} non envoyée{{ agent.not_sent|pluralize }}</span>{% endif %}
-                        {% if not agent.active %}<span class="label">Compte désactivé</span>{% endif %}
+                        {% if agent.progress.is_done %}<span class="label good">{% translate '✓ Terminé' %}</span>{% endif %}
+                        {% if agent.inactive_months %}<span class="label {% if agent.inactive_months >= 6 %}bad{% endif %}">{% if agent.last_day %}{% blocktranslate with n=agent.inactive_months %}Inactif {{ n }} mois{% endblocktranslate %}{% else %}{% translate 'Jamais actif' %}{% endif %}</span>{% endif %}
+                        {% if agent.not_sent %}<span class="label bad">{% blocktranslate count n=agent.not_sent %}{{ n }} pièce non envoyée{% plural %}{{ n }} pièces non envoyées{% endblocktranslate %}</span>{% endif %}
+                        {% if not agent.active %}<span class="label">{% translate 'Compte désactivé' %}</span>{% endif %}
                         {% if agent.develop_mode or agent.training_mode %}<span class="label">{{ agent.get_type }}</span>{% endif %}
                     </td>
-                    {% if can_write %}<td class="edit"><a href="{% url 'dashboard:facilitators:update' agent.pk %}" title="Éditer {{ agent.username }}" aria-label="Éditer {{ agent.username }}"><i class="fa fa-edit"></i></a></td>{% endif %}
+                    {% if can_write %}<td class="edit"><a href="{% url 'dashboard:facilitators:update' agent.pk %}" title="{% translate 'Éditer' %} {{ agent.username }}" aria-label="{% translate 'Éditer' %} {{ agent.username }}"><i class="fa fa-edit"></i></a></td>{% endif %}
                 </tr>
             {% empty %}
-                <tr><td colspan="8">Aucun agent ne correspond à ces filtres.</td></tr>
+                <tr><td colspan="8">{% translate 'Aucun agent ne correspond à ces filtres.' %}</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
-    {% include "common/pager.html" with name="agent" %}
+    {% include "common/pager.html" with name=_("agent") %}
 </div>

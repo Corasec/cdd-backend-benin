@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="panel-grid">
     {% for title, chart in charts %}
         <div class="panel w6">
@@ -12,23 +13,23 @@
                     {% endfor %}
                 </ol>
             {% else %}
-                <p class="sub">Aucune activité sur les 12 derniers mois.</p>
+                <p class="sub">{% translate 'Aucune activité sur les 12 derniers mois.' %}</p>
             {% endif %}
         </div>
     {% endfor %}
 </div>
 <div class="panel">
-    <h2>Dernière activité : {{ activity.last_day|date:"d/m/Y"|default:"aucune" }}</h2>
+    <h2>{% translate "Dernière activité" %} : {{ activity.last_day|date:"d/m/Y"|default:_("aucune") }}</h2>
     <p class="mb-1">
-        Travail sur une tâche : {{ activity.last_work|date:"d/m/Y H:i"|default:"-" }}.
-        Connexion ou ouverture de l'application : {{ activity.last_connection|date:"d/m/Y"|default:"-" }}.
+        {% blocktranslate with day=activity.last_work|date:"d/m/Y H:i"|default:"-" %}Travail sur une tâche : {{ day }}.{% endblocktranslate %}
+        {% blocktranslate with day=activity.last_connection|date:"d/m/Y"|default:"-" %}Connexion ou ouverture de l'application : {{ day }}.{% endblocktranslate %}
     </p>
     {% if months %}
         <details>
-            <summary>Détail des {{ months|length }} mois actifs</summary>
+            <summary>{% blocktranslate with n=months|length %}Détail des {{ n }} mois actifs{% endblocktranslate %}</summary>
             <div class="short-table">
                 <table class="list">
-                    <thead><tr><th>Mois</th><th>Tâches terminées</th><th>Jours actifs</th></tr></thead>
+                    <thead><tr><th>{% translate 'Mois' %}</th><th>{% translate 'Tâches terminées' %}</th><th>{% translate 'Jours actifs' %}</th></tr></thead>
                     <tbody>
                         {% for month, values in months %}
                             <tr><td>{{ month|date:"F Y"|capfirst }}</td><td>{{ values.completed }}</td><td>{{ values.days }}</td></tr>
@@ -39,7 +40,7 @@
         </details>
     {% endif %}
     <p class="sub mt-2 mb-0">
-        Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur une tâche.
-        La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures.
+        {% translate "Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur une tâche." %}
+        {% translate "La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures." %}
     </p>
 </div>

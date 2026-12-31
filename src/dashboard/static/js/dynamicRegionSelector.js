@@ -1,8 +1,7 @@
 let ancestors = [];
 let selected_regions = [];
 let selected_regions_json = [];
-let adv_level = ["Dép", "Com", "Arr", "Vlg"];
-let short_types = {"département": "Dép", "commune": "Com", "arrondissement": "Arr", "village": "Vlg"};
+let adv_level = Object.values(TEXTS.levels);
 
 $("#id_administrative_level").val(null).trigger('change.select2');
 
@@ -43,7 +42,7 @@ function addLevel(id, name, type) {
     // text(): a name may contain an apostrophe or any other character
     $("#selected_regions").append(
         $("<a class='tag mt-2'></a>").append(
-            $("<i class='fa fa-remove mr-2 link remove-region' title='Retirer'></i>").attr("value", id),
+            $("<i class='fa fa-remove mr-2 link remove-region' ></i>").attr("title", TEXTS.remove).attr("value", id),
             $("<span></span>").text(name + (type ? " (" + type + ")" : ""))
         )
     );
@@ -52,7 +51,7 @@ function addLevel(id, name, type) {
 // the localities already chosen, when the page opens
 function showSelectedLevels(levels) {
     levels.forEach(function (level) {
-        addLevel(level.id, level.name, short_types[level.type]);
+        addLevel(level.id, level.name, TEXTS.levels[level.type]);
     });
     saveSelectedLevels();
 }
@@ -97,7 +96,8 @@ function loadNextLevelRegions(current_level, url, placeholder) {
             success: function (data) {
                 if (data.length > 0) {
                     let id_select = 'id_' + slugify(data[0].administrative_level, '_');
-                    let label = data[0].administrative_level.toUpperCase();
+                    let type = data[0].administrative_level;
+                    let label = (TEXTS.levels[type] || type).toUpperCase();
                     let child;
                     let new_input = document.createElement('div');
                     new_input.className = 'form-group row dynamic-select';

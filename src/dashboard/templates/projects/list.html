@@ -1,13 +1,14 @@
 {% extends 'layouts/base.html' %}
+{% load i18n %}
 
 {% block content %}
     {% if can_write %}
-        <div class="text-right mb-3"><a href="{% url 'dashboard:projects:create' %}" class="btn btn-primary">Créer un projet</a></div>
+        <div class="text-right mb-3"><a href="{% url 'dashboard:projects:create' %}" class="btn btn-primary">{% translate 'Créer un projet' %}</a></div>
     {% endif %}
     <div class="panel">
         <div class="table-responsive">
             <table class="list">
-                <thead><tr><th>Nom</th><th>Description</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
+                <thead><tr><th>{% translate 'Nom' %}</th><th>{% translate 'Description' %}</th>{% if can_write %}<th></th>{% endif %}</tr></thead>
                 <tbody>
                 {% for element in elements %}
                     <tr>
@@ -16,7 +17,7 @@
                         {% if can_write %}<td>{% include "process/actions.html" with key="projects" %}</td>{% endif %}
                     </tr>
                 {% empty %}
-                    <tr><td colspan="3">Aucun projet.</td></tr>
+                    <tr><td colspan="3">{% translate 'Aucun projet.' %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

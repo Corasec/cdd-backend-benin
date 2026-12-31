@@ -5,6 +5,7 @@ consistent in the browser.
 """
 
 from django import forms
+from django.utils.translation import gettext_lazy
 
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
 from dashboard.statistics import get_levels
@@ -12,24 +13,24 @@ from dashboard.utils import strip_accents
 from process_manager.models import Activity, Phase, Task
 
 LEVEL_LABELS = {
-    "departement": "Tous les départements",
-    "commune": "Toutes les communes",
-    "arrondissement": "Tous les arrondissements",
-    "village": "Tous les villages",
+    "departement": gettext_lazy("Tous les départements"),
+    "commune": gettext_lazy("Toutes les communes"),
+    "arrondissement": gettext_lazy("Tous les arrondissements"),
+    "village": gettext_lazy("Tous les villages"),
 }
 PROCESS_LABELS = {
-    "phase": "Toutes les phases",
-    "activity": "Toutes les étapes",
-    "task": "Toutes les tâches",
+    "phase": gettext_lazy("Toutes les phases"),
+    "activity": gettext_lazy("Toutes les étapes"),
+    "task": gettext_lazy("Toutes les tâches"),
 }
 NAMES = {
-    "departement": "Département",
-    "commune": "Commune",
-    "arrondissement": "Arrondissement",
-    "village": "Village",
-    "phase": "Phase",
-    "activity": "Étape",
-    "task": "Tâche",
+    "departement": gettext_lazy("Département"),
+    "commune": gettext_lazy("Commune"),
+    "arrondissement": gettext_lazy("Arrondissement"),
+    "village": gettext_lazy("Village"),
+    "phase": gettext_lazy("Phase"),
+    "activity": gettext_lazy("Étape"),
+    "task": gettext_lazy("Tâche"),
 }
 
 

@@ -3,37 +3,42 @@ from django.contrib.auth.models import Group, User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext, gettext_lazy
 
 from authentication.permissions import ADMIN, STAFF
 
 ROLES = [
-    (STAFF, "Consultation : voit tout, ne modifie rien"),
-    (ADMIN, "Administrateur : voit et modifie tout"),
-    ("", "Aucun accès"),
+    (STAFF, gettext_lazy("Consultation : voit tout, ne modifie rien")),
+    (ADMIN, gettext_lazy("Administrateur : voit et modifie tout")),
+    ("", gettext_lazy("Aucun accès")),
 ]
 
 
 class AccountForm(forms.ModelForm):
     """An account of the dashboard. The email is the login."""
 
-    role = forms.ChoiceField(label="Rôle", choices=ROLES, required=False, initial=STAFF)
+    role = forms.ChoiceField(
+        label=gettext_lazy("Rôle"), choices=ROLES, required=False, initial=STAFF
+    )
     password = forms.CharField(
-        label="Mot de passe",
+        label=gettext_lazy("Mot de passe"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-        help_text="Au moins 8 caractères, pas uniquement des chiffres.",
+        help_text=gettext_lazy("Au moins 8 caractères, pas uniquement des chiffres."),
     )
 
     class Meta:
         model = User
         fields = ["first_name", "last_name", "email", "role", "password", "is_active"]
         labels = {
-            "first_name": "Prénoms",
-            "last_name": "Nom",
-            "email": "E-mail (identifiant de connexion)",
-            "is_active": "Compte actif",
+            "first_name": gettext_lazy("Prénoms"),
+            "last_name": gettext_lazy("Nom"),
+            "email": gettext_lazy("E-mail (identifiant de connexion)"),
+            "is_active": gettext_lazy("Compte actif"),
         }
-        help_texts = {"is_active": "Décocher au lieu de supprimer un compte."}
+        help_texts = {
+            "is_active": gettext_lazy("Décocher au lieu de supprimer un compte.")
+        }
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
@@ -42,8 +47,8 @@ class AccountForm(forms.ModelForm):
             groups = set(self.instance.groups.values_list("name", flat=True))
             self.initial["role"] = next((r for r in (ADMIN, STAFF) if r in groups), "")
             self.fields["password"].required = False
-            self.fields["password"].label = "Nouveau mot de passe"
-            self.fields["password"].help_text = "Laisser vide pour le garder."
+            self.fields["password"].label = gettext("Nouveau mot de passe")
+            self.fields["password"].help_text = gettext("Laisser vide pour le garder.")
         # nobody can lose their own access by mistake
         if self.instance.is_superuser or self.instance == user:
             del self.fields["role"]
@@ -57,7 +62,7 @@ class AccountForm(forms.ModelForm):
             others.filter(email__iexact=email).exists()
             or others.filter(username__iexact=email).exists()
         ):
-            raise ValidationError("Un compte utilise déjà cet e-mail.")
+            raise ValidationError(gettext("Un compte utilise déjà cet e-mail."))
         return email
 
     def clean_password(self):

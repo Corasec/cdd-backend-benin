@@ -1,4 +1,5 @@
+{% load i18n %}
 {% for field in form %}
     <div><label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
 {% endfor %}
-<button type="button" class="clear" data-clear>Effacer les filtres</button>
+<button type="button" class="clear" data-clear>{% translate 'Effacer les filtres' %}</button>

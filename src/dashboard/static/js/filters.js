@@ -119,8 +119,7 @@ $(function () {
                 results.innerHTML = await response.text();
             } catch (error) {
                 if (error.name === "AbortError") return;
-                results.innerHTML = `<div class="alert alert-danger">Les données n'ont pas pu être chargées (${
-                    error.message}). Vérifiez la connexion, puis rechargez la page.</div>`;
+                results.innerHTML = `<div class="alert alert-danger">${TEXTS.loadError} (${error.message})</div>`;
             }
             if (current === request) results.removeAttribute("aria-busy");
             if (form.hasAttribute("data-address")) {

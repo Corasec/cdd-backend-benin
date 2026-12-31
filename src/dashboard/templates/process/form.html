@@ -1,11 +1,11 @@
 {% extends 'layouts/base.html' %}
-{% load bootstrap4 %}
+{% load bootstrap4 i18n %}
 
 {% block content %}
     <form method="post" class="panel narrow">
         {% csrf_token %}
         {% bootstrap_form form %}
-        <button id="submit" type="submit" class="btn btn-primary">Enregistrer</button>
-        {% if back_url %}<a href="{{ back_url }}" class="btn btn-link">Annuler</a>{% endif %}
+        <button id="submit" type="submit" class="btn btn-primary">{% translate 'Enregistrer' %}</button>
+        {% if back_url %}<a href="{{ back_url }}" class="btn btn-link">{% translate 'Annuler' %}</a>{% endif %}
     </form>
 {% endblock content %}

@@ -2,473 +2,1847 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+#
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-03-16 09:57+0000\n"
+"POT-Creation-Date: 2026-12-31 10:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: .\api\decorators.py:16
-msgid "You don't have access to this resource"
-msgstr "Vous n'avez pas accès à cette ressource"
-
-#: .\attachments\serializers.py:26
 msgid "Unauthorized access with the credentials provided."
 msgstr "Accès non autorisé avec les informations d'identification fournies."
 
-#: .\attachments\serializers.py:44 .\dashboard\forms\forms.py:11
 #, python-format
 msgid ""
-"Select a file size less than or equal to %(max_size)s. The selected file "
-"size is %(size)s."
+"Select a file size less than or equal to %(max_size)s. The selected file size is "
+"%(size)s."
 msgstr ""
-"Sélectionnez une taille de fichier inférieure ou égale à %(max_size)s. Le fichier sélectionné "
-"est %(size)s."
+"Sélectionnez une taille de fichier inférieure ou égale à %(max_size)s. Le fichier "
+"sélectionné est %(size)s."
 
-#: .\authentication\admin.py:17
 msgid "Default value: ChangeItNow[code]"
 msgstr "Valeur par défaut : ChangeItNow[code]"
 
-#: .\authentication\models.py:15
+msgid "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+msgstr "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+
 msgid "username"
 msgstr "nom d'utilisateur"
 
-#: .\authentication\models.py:16
 msgid "password"
 msgstr "mot de passe"
 
-#: .\authentication\models.py:17
 msgid "code"
 msgstr "code"
 
-#: .\authentication\models.py:18
 msgid "active"
 msgstr "active"
 
-#: .\authentication\models.py:19 .\authentication\models.py:20
 msgid "test mode"
 msgstr "mode test"
 
-#: .\authentication\models.py:190
 msgid "Facilitator"
 msgstr "Agent"
 
-#: .\authentication\models.py:191 .\dashboard\facilitators\views.py:30
-#: .\dashboard\facilitators\views.py:234 .\dashboard\facilitators\views.py:423
-#: .\dashboard\facilitators\views.py:462
-#: .\dashboard\templates\layouts\sidebar.html:
 msgid "Facilitators"
 msgstr "Agents"
 
-#: .\authentication\permissions.py:26 .\authentication\permissions.py:45
-#: .\authentication\permissions.py:69 .\authentication\permissions.py:90
-#: .\authentication\permissions.py:111
+msgid "Administrateur principal"
+msgstr "Administrateur principal"
+
+msgid "Administrateur"
+msgstr "Administrateur"
+
+msgid "Consultation"
+msgstr "Consultation"
+
+msgid "Aucun accès"
+msgstr "Aucun accès"
+
 msgid "Page not found"
 msgstr "Page non trouvée"
 
-#: .\authentication\serializers.py:17 .\dashboard\facilitators\forms.py:85
 msgid "Password"
 msgstr "Mot de passe"
 
-#: .\authentication\serializers.py:22
-#, python-brace-format
 msgid "Invalid data. Expected a dictionary, but got {datatype}."
-msgstr "Données non valides. Je m'attendais à un dictionnaire, mais j'ai obtenu {datatype}."
+msgstr ""
+"Données non valides. Je m'attendais à un dictionnaire, mais j'ai obtenu {datatype}."
 
-#: .\authentication\serializers.py:23
 msgid "Unable to log in with provided credentials."
 msgstr "Impossible de se connecter avec les informations d'identification fournies."
 
-#: .\authentication\serializers.py:36
 msgid "Must include \"username\" and \"password\"."
 msgstr "Doit inclure \"nom d'utilisateur\" et \"mot de passe\"."
 
-#: .\authentication\views.py:72
-msgid "Your current password does not match. Please try again!!!"
-msgstr "Votre mot de passe actuel ne correspond pas. Veuillez réessayer !!!"
+msgid "Département"
+msgstr "Département"
 
-#: .\authentication\views.py:76 .\authentication\views.py:107
-msgid "Both passwords must be the same."
-msgstr "Les deux mots de passe doivent être identiques."
-
-#: .\authentication\views.py:80 .\authentication\views.py:111
-msgid "Your password is successfully reset..."
-msgstr "Votre mot de passe a été réinitialisé avec succès..."
-
-#: .\cdd\settings.py:138
-msgid "English"
-msgstr "Anglais"
-
-#: .\cdd\settings.py:139
-msgid "French"
-msgstr "Français"
-
-#: .\dashboard\authentication\forms.py:11
-#: .\dashboard\templates\facilitators\profile.html:66
-#: .\dashboard\templates\facilitators\update.html:41
-msgid "Email"
-msgstr "E-mail"
-
-#: .\dashboard\diagnostics\views.py:22
-msgid "diagnostics"
-msgstr "diagnostics"
-
-#: .\dashboard\facilitators\forms.py:76
-msgid "The two password fields didn't match."
-msgstr "Les deux champs du mot de passe ne correspondent pas."
-
-#: .\dashboard\facilitators\forms.py:77 .\dashboard\facilitators\forms.py:152
-msgid "A facilitator with that username is already registered."
-msgstr "Un agent portant ce nom d'utilisateur est déjà enregistré."
-
-#: .\dashboard\facilitators\forms.py:78 .\dashboard\facilitators\forms.py:153
-msgid "At least one administrative level is required."
-msgstr "Au moins un niveau administratif est requis."
-
-#: .\dashboard\facilitators\forms.py:91
-msgid "Password confirmation"
-msgstr "Confirmation du mot de passe"
-
-#: .\dashboard\facilitators\forms.py:
-#: .\dashboard\templates\facilitators\facilitator_list.html:10
-msgid "Username"
-msgstr "Nom d'utilisateur"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:9
-#: .\dashboard\facilitators\forms.py:
-msgid "Name"
-msgstr "Nom"
-
-#: .\dashboard\facilitators\forms.py
-msgid "Phone"
-msgstr "Numéro de téléphone"
-
-#: .\dashboard\facilitators\forms.py:94
-msgid "Enter the same password as before, for verification."
-msgstr "Entrez le même mot de passe que précédemment, pour vérification."
-
-#: .\dashboard\facilitators\views.py:228
-msgid "Facilitator Profile"
-msgstr "Profil du facilitateur"
-
-#: .\dashboard\facilitators\views.py:416
-#: .\dashboard\templates\facilitators\list.html:13
-msgid "Create Facilitator"
-msgstr "Créer un agent"
-
-#: .\dashboard\facilitators\views.py:455
-msgid "Edit Facilitator"
-msgstr "Editer l'agent"
-
-#: .\dashboard\forms\forms.py:8
-msgid "Allowed file size less than or equal to 2 MB"
-msgstr "Taille de fichier autorisée inférieure ou égale à 2 Mo"
-
-#: .\dashboard\templates\authentication\login.html:17
-#: .\dashboard\templates\authentication\login.html:54
-msgid "Log in"
-msgstr "Se connecter"
-
-#: .\dashboard\templates\authentication\login.html:45
-msgid "Log in to start your session"
-msgstr "Connectez-vous pour commencer votre session"
-
-#: .\dashboard\templates\common\400.html:10
-msgid "BAD REQUEST"
-msgstr "MAUVAISE DEMANDE"
-
-#: .\dashboard\templates\common\400.html:13
-msgid "The server could not understand the request due to invalid syntax."
-msgstr "Le serveur n'a pas pu comprendre la demande en raison d'une syntaxe non valide."
-
-#: .\dashboard\templates\common\403.html:10
-msgid "Access Denied"
-msgstr "Accès refusé"
-
-#: .\dashboard\templates\common\403.html:13
-msgid "Full authentication is required to access this resource."
-msgstr "Une authentification complète est requise pour accéder à cette ressource."
-
-#: .\dashboard\templates\common\404.html:10
-msgid "Sorry but we couldn't find this page"
-msgstr "Désolé, mais nous n'avons pas trouvé cette page"
-
-#: .\dashboard\templates\common\404.html:13
-msgid "This page you are looking for does not exist."
-msgstr "La page que vous recherchez n'existe pas."
-
-#: .\dashboard\templates\common\500.html:10
-msgid "Internal Server Error"
-msgstr "Erreur de serveur interne"
-
-#: .\dashboard\templates\common\500.html:13
-msgid ""
-"We track these errors automatically, but if the problem persists feel free "
-"to contact us. In the meantime, try refreshing."
-msgstr ""
-"Nous suivons ces erreurs automatiquement, mais si le problème persiste, n'hésitez pas à nous contacter."
-"En attendant, essayez d'actualiser."
-
-#: .\dashboard\templates\common\progress_bar.html:6
-#: .\dashboard\templates\facilitators\task_list.html:24
-#: .\dashboard\templates\facilitators\task_list.html:112
-#: .\dashboard\templates\facilitators\task_list.html:137
-msgid "Completed"
-msgstr "Achevée"
-
-#: .\dashboard\templates\common\under_construction.html:7
-#: .\dashboard\templates\common\under_construction_col.html:5
-msgid "Oops!"
-msgstr "Oups !"
-
-#: .\dashboard\templates\common\under_construction.html:9
-msgid "This section is under construction"
-msgstr "Cette section est en cours de réalisation"
-
-#: .\dashboard\templates\common\under_construction_col.html:6
-msgid "Under construction"
-msgstr "En cours de réalisation"
-
-#: .\dashboard\templates\diagnostics\diagnostics.html:22
-#: .\dashboard\templates\facilitators\profile.html:141
-msgid "Filter by"
-msgstr "Filtrer par"
-
-#: .\dashboard\templates\diagnostics\diagnostics.html:53
-#: .\dashboard\templates\diagnostics\diagnostics.html:292
-#: .\dashboard\templates\facilitators\list.html:206
-msgid "Region"
-msgstr "Région"
-
-#: .\dashboard\templates\diagnostics\diagnostics.html:54
-#: .\dashboard\templates\diagnostics\diagnostics.html:273
-#: .\dashboard\templates\diagnostics\diagnostics.html:293
-msgid "Task Completed"
-msgstr "Tâche achevée"
-
-#: .\dashboard\templates\diagnostics\diagnostics.html:55
-#: .\dashboard\templates\diagnostics\diagnostics.html:274
-#: .\dashboard\templates\diagnostics\diagnostics.html:294
-#: .\dashboard\templates\facilitators\task_list.html:26
-msgid "Percentage"
-msgstr "Pourcentage"
-
-#: .\dashboard\templates\diagnostics\diagnostics.html:272
-msgid "`+data.type+`"
-msgstr "`+data.type+`"
-
-#: .\dashboard\templates\facilitators\create.html:45
-#: .\dashboard\templates\facilitators\update.html:64
-msgid "Add administrative levels"
-msgstr "Ajouter des niveaux administratifs"
-
-#: .\dashboard\templates\facilitators\create.html:49
-#: .\dashboard\templates\facilitators\update.html:68
-msgid "ADD"
-msgstr "AJOUTER"
-
-#: .\dashboard\templates\facilitators\create.html:62
-#: .\dashboard\templates\facilitators\update.html:88
-msgid "SAVE"
-msgstr "ENREGISTRER"
-
-#: .\dashboard\templates\facilitators\create.html:78
-#: .\dashboard\templates\facilitators\create.html:88
-#: .\dashboard\templates\facilitators\update.html:121
-#: .\dashboard\templates\facilitators\update.html:131
-msgid "Click to select location"
-msgstr "Cliquez pour sélectionner un lieu"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:11
-msgid "Type"
-msgstr "Type"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:12
-#: .\dashboard\templates\facilitators\facilitator_list.html:23
-#, python-format
-msgid "Red: <10% ; Orange: <30% ; Purple: <50% ; Black: <70% ; Blue sky: <90% ; Blue: <100% ; Green: 100%"
-msgstr "Rouge : <10% ; Orange : <30% ; Violet : <50% ; Noir : <70% ; Bleu ciel : <90% ; Bleu : <100% ; Vert : 100%"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:12
-msgid "Percent"
-msgstr "Pourcentage"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:13
-msgid "Action"
-msgstr "Action"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:29
-#: .\dashboard\templates\facilitators\facilitator_list.html:30
-#: .\dashboard\templates\facilitators\facilitator_list.html:35
-msgid "See profile"
-msgstr "Voir le profil"
-
-#: .\dashboard\templates\facilitators\facilitator_list.html:36
-msgid "Edit profile"
-msgstr "Editer le profil"
-
-#: .\dashboard\templates\facilitators\list.html:38
-#: .\dashboard\templates\facilitators\profile.html:160
-msgid "Clear all filters"
-msgstr "Effacer tous les filtres"
-
-#: .\dashboard\templates\facilitators\list.html:47
-msgid "Search by name"
-msgstr "Recherche par nom"
-
-#: .\dashboard\templates\facilitators\list.html:210
-msgid "Prefecture"
-msgstr "Préfecture"
-
-#: .\dashboard\templates\facilitators\list.html:214
 msgid "Commune"
 msgstr "Commune"
 
-#: .\dashboard\templates\facilitators\list.html:218
-msgid "Canton"
-msgstr "Canton"
+msgid "Arrondissement"
+msgstr "Arrondissement"
 
-#: .\dashboard\templates\facilitators\list.html:222
-#: .\dashboard\templates\facilitators\profile.html:279
-#: .\dashboard\templates\facilitators\task_list.html:23
 msgid "Village"
 msgstr "Village"
 
-#: .\dashboard\templates\facilitators\profile.html:48
-#: .\dashboard\templates\facilitators\update.html:32
-msgid "Facilitator not assigned"
-msgstr "Agent non désigné"
+msgid "département"
+msgstr "département"
 
-#: .\dashboard\templates\facilitators\profile.html:64
-#: .\dashboard\templates\facilitators\update.html:39
-msgid "Tel"
-msgstr "Tél"
+msgid "commune"
+msgstr "commune"
 
-#: .\dashboard\templates\facilitators\profile.html:115
-msgid "Last Activity"
-msgstr "Dernière activité"
+msgid "arrondissement"
+msgstr "arrondissement"
 
-#: .\dashboard\templates\facilitators\profile.html:121
-msgid "Facilitator Code"
-msgstr "Code de l'agent"
+msgid "village"
+msgstr "village"
 
-#: .\dashboard\templates\facilitators\profile.html:135
-msgid "Task List"
-msgstr "Liste des tâches"
+msgid "arrondissements"
+msgstr "arrondissements"
 
-#: .\dashboard\templates\facilitators\profile.html:283
-#: .\dashboard\templates\facilitators\task_list.html:66
-msgid "Phase"
-msgstr "Phase"
+msgid "villages"
+msgstr "villages"
 
-#: .\dashboard\templates\facilitators\profile.html:287
-#: .\dashboard\templates\facilitators\task_list.html:67
-msgid "Activity"
-msgstr "Activité"
+msgid "Assistant coordonnateur spécialiste du dcc"
+msgstr "Assistant coordonnateur spécialiste du dcc"
 
-#: .\dashboard\templates\facilitators\profile.html:291
-msgid "Task"
-msgstr "Tâche"
+msgid "Formateur en gestion à la base"
+msgstr "Formateur en gestion à la base"
 
-#: .\dashboard\templates\facilitators\task_list.html:22
-msgid "N°"
-msgstr "N°"
+msgid "Superviseur communal"
+msgstr "Superviseur communal"
 
-#: .\dashboard\templates\facilitators\task_list.html:25
-msgid "Uncompleted"
-msgstr "Inachevée"
+msgid "Facilitateur technique"
+msgstr "Facilitateur technique"
 
-#: .\dashboard\templates\facilitators\task_list.html:73
-msgid "Attachments"
-msgstr "Pièces jointes"
+msgid "Facilitateur communautaire"
+msgstr "Facilitateur communautaire"
 
-#: .\dashboard\templates\facilitators\task_list.html:75
-msgid "No attachments"
-msgstr "Aucune pièce jointe"
+msgid ""
+"Attention : la modification n'a pas été entièrement enregistrée pour l'application "
+"mobile. Réessayez, puis prévenez l'administrateur si le message revient."
+msgstr ""
+"Attention : la modification n'a pas été entièrement enregistrée pour l'application "
+"mobile. Réessayez, puis prévenez l'administrateur si le message revient."
 
-#: .\dashboard\templates\facilitators\task_list.html:95
-msgid "Completed on"
-msgstr "Achevée le"
+msgid "English"
+msgstr "Anglais"
 
-#: .\dashboard\templates\facilitators\task_list.html:106
-msgid "Proof of completion"
-msgstr "Preuve d'achèvement"
+msgid "French"
+msgstr "Français"
 
-#: .\dashboard\templates\facilitators\task_list.html:116
-#: .\dashboard\templates\facilitators\task_list.html:141
-msgid "Pending"
-msgstr "En attente"
+msgid "Consultation : voit tout, ne modifie rien"
+msgstr "Consultation : voit tout, ne modifie rien"
 
-#: .\dashboard\templates\facilitators\task_list.html:309
-msgid "Not synchronized"
-msgstr "Non synchronisé(e)"
+msgid "Administrateur : voit et modifie tout"
+msgstr "Administrateur : voit et modifie tout"
 
-#: .\dashboard\templates\facilitators\task_list.html:322
-msgid "Not present"
-msgstr "Non présent(e)"
+msgid "Rôle"
+msgstr "Rôle"
 
-#: .\dashboard\templates\facilitators\task_list.html:364
-msgid "No tasks found"
-msgstr "Aucune tâche trouvée"
+msgid "Mot de passe"
+msgstr "Mot de passe"
 
-#: .\dashboard\templates\layouts\base_error.html:14
-msgid "Error"
-msgstr "Erreur"
+msgid "Au moins 8 caractères, pas uniquement des chiffres."
+msgstr "Au moins 8 caractères, pas uniquement des chiffres."
 
-#: .\dashboard\templates\layouts\footer.html:5
-msgid "Copyright"
-msgstr "Droit d'auteur"
+msgid "Prénoms"
+msgstr "Prénoms"
 
-#: .\dashboard\templates\layouts\footer.html:7
-msgid "All rights reserved"
-msgstr "Tous droits réservés"
+msgid "Nom"
+msgstr "Nom"
 
-#: .\dashboard\templates\layouts\footer.html:9
-msgid "Version"
-msgstr "Version"
+msgid "E-mail (identifiant de connexion)"
+msgstr "E-mail (identifiant de connexion)"
 
-#: .\dashboard\templates\layouts\navbar.html:21
-msgid "Welcome"
-msgstr "Bienvenue"
+msgid "Compte actif"
+msgstr "Compte actif"
 
-#: .\dashboard\templates\layouts\navbar.html:63
-msgid "Logout"
-msgstr "Se déconnecter"
+msgid "Décocher au lieu de supprimer un compte."
+msgstr "Décocher au lieu de supprimer un compte."
 
-#: .\dashboard\templates\layouts\sidebar.html:42
+msgid "Nouveau mot de passe"
+msgstr "Nouveau mot de passe"
+
+msgid "Laisser vide pour le garder."
+msgstr "Laisser vide pour le garder."
+
+msgid "Un compte utilise déjà cet e-mail."
+msgstr "Un compte utilise déjà cet e-mail."
+
+msgid "Comptes du tableau de bord"
+msgstr "Comptes du tableau de bord"
+
+msgid "Compte {email} enregistré."
+msgstr "Compte {email} enregistré."
+
+msgid "Créer un compte"
+msgstr "Créer un compte"
+
+msgid "Comptes"
+msgstr "Comptes"
+
+msgid "Modifier le compte"
+msgstr "Modifier le compte"
+
+msgid "Étapes"
+msgstr "Étapes"
+
+msgid "Créer une étape"
+msgstr "Créer une étape"
+
+msgid "Modifier l'étape"
+msgstr "Modifier l'étape"
+
+msgid "Supprimer l'étape"
+msgstr "Supprimer l'étape"
+
+msgid "Détail de l'étape"
+msgstr "Détail de l'étape"
+
+msgid "Certaines tâches n'ont pas pu être enregistrées."
+msgstr "Certaines tâches n'ont pas pu être enregistrées."
+
+msgid "Le modèle des tâches est incomplet dans CouchDB."
+msgstr "Le modèle des tâches est incomplet dans CouchDB."
+
+msgid "La fiche de cet agent est absente de CouchDB."
+msgstr "La fiche de cet agent est absente de CouchDB."
+
+msgid "Cet agent a déjà travaillé : son rôle ne peut plus changer."
+msgstr "Cet agent a déjà travaillé : son rôle ne peut plus changer."
+
+msgid "Email"
+msgstr "E-mail"
+
+#, no-python-format
+msgid "30 % ou moins"
+msgstr "30 % ou moins"
+
+msgid "30 à 50 %"
+msgstr "30 à 50 %"
+
+msgid "50 à 80 %"
+msgstr "50 à 80 %"
+
+msgid "Plus de 80 %"
+msgstr "Plus de 80 %"
+
+msgid "Localité inconnue"
+msgstr "Localité inconnue"
+
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
-#: .\dashboard\templates\layouts\sidebar.html:54
-msgid "Toggle Sidebar"
-msgstr "Barre latérale basculante"
+msgid "Autres"
+msgstr "Autres"
 
-#: .\dashboard\templatetags\custom_tags.py
-msgid "Principal Administrator"
-msgstr "Administrateur principal"
+msgid "Tous les statuts"
+msgstr "Tous les statuts"
 
-#: .\dashboard\templatetags\custom_tags.py
-msgid "Administrator"
-msgstr "Administrateur"
+msgid "Terminées"
+msgstr "Terminées"
 
-#: .\dashboard\templatetags\custom_tags.py
-msgid "CDD Specialist"
-msgstr "Spécialiste DCC"
+msgid "À faire"
+msgstr "À faire"
 
-#: .\dashboard\templatetags\custom_tags.py
-msgid "Evaluator"
-msgstr "Évaluateur"
+msgid "Pièce non envoyée"
+msgstr "Pièce non envoyée"
 
-#: .\dashboard\templatetags\custom_tags.py
-msgid "Accountant"
-msgstr "Comptable"
+msgid "Localité"
+msgstr "Localité"
+
+msgid "Statut"
+msgstr "Statut"
+
+msgid "Toutes les localités"
+msgstr "Toutes les localités"
+
+msgid "Nom et prénoms"
+msgstr "Nom et prénoms"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Téléphone"
+msgstr "Téléphone"
+
+msgid "Genre"
+msgstr "Genre"
+
+msgid "Confirmation du mot de passe"
+msgstr "Confirmation du mot de passe"
+
+msgid "Choisissez au moins une localité."
+msgstr "Choisissez au moins une localité."
+
+msgid "La liste des localités est illisible."
+msgstr "La liste des localités est illisible."
+
+msgid "Un agent {role} doit avoir au moins un niveau « {value} »."
+msgstr "Un agent {role} doit avoir au moins un niveau « {value} »."
+
+msgid "Les deux mots de passe sont différents."
+msgstr "Les deux mots de passe sont différents."
+
+msgid "Nom d'utilisateur"
+msgstr "Nom d'utilisateur"
+
+msgid "Ce nom d'utilisateur est déjà utilisé."
+msgstr "Ce nom d'utilisateur est déjà utilisé."
+
+msgid "Une localité n'existe plus."
+msgstr "Une localité n'existe plus."
+
+msgid ""
+"Un compte désactivé ne peut plus se connecter. Un téléphone déjà connecté continue "
+"d'envoyer son travail."
+msgstr ""
+"Un compte désactivé ne peut plus se connecter. Un téléphone déjà connecté continue "
+"d'envoyer son travail."
+
+msgid "Le rôle ne peut changer que si l'agent n'a commencé aucune tâche."
+msgstr "Le rôle ne peut changer que si l'agent n'a commencé aucune tâche."
+
+msgid "Fichier Excel (.xlsx)"
+msgstr "Fichier Excel (.xlsx)"
+
+msgid "Ce fichier dépasse 2 Mo."
+msgstr "Ce fichier dépasse 2 Mo."
+
+msgid "Tous les rôles"
+msgstr "Tous les rôles"
+
+msgid "Ce fichier n'est pas un fichier Excel (.xlsx)."
+msgstr "Ce fichier n'est pas un fichier Excel (.xlsx)."
+
+msgid "Colonnes manquantes : "
+msgstr "Colonnes manquantes : "
+
+msgid "Le fichier dépasse {MAX_ROWS} lignes."
+msgstr "Le fichier dépasse {MAX_ROWS} lignes."
+
+msgid "Le fichier ne contient aucune ligne."
+msgstr "Le fichier ne contient aucune ligne."
+
+msgid "ligne {line} : {type_} non renseigné"
+msgstr "ligne {line} : {type_} non renseigné"
+
+msgid "ligne {line} : {type_} « {asked} » introuvable"
+msgstr "ligne {line} : {type_} « {asked} » introuvable"
+
+msgid " dans {previous}"
+msgstr " dans {previous}"
+
+msgid " (peut-être {name})"
+msgstr " (peut-être {name})"
+
+msgid "remplir la colonne IDENTIFIANT"
+msgstr "remplir la colonne IDENTIFIANT"
+
+msgid "plusieurs agents existants portent ce nom : {advice}"
+msgstr "plusieurs agents existants portent ce nom : {advice}"
+
+msgid ""
+"{username} porte le même nom avec un autre téléphone : {advice} (« {username} » si "
+"c'est la même personne)"
+msgstr ""
+"{username} porte le même nom avec un autre téléphone : {advice} (« {username} » si "
+"c'est la même personne)"
+
+msgid "nom non renseigné"
+msgstr "nom non renseigné"
+
+msgid ""
+"plusieurs téléphones pour ce nom : s'il s'agit de deux personnes, remplir la colonne "
+"IDENTIFIANT"
+msgstr ""
+"plusieurs téléphones pour ce nom : s'il s'agit de deux personnes, remplir la colonne "
+"IDENTIFIANT"
+
+msgid "{level} : déjà confié à {names}"
+msgstr "{level} : déjà confié à {names}"
+
+msgid "cet agent existe avec le rôle {role}"
+msgstr "cet agent existe avec le rôle {role}"
+
+msgid "SEXE : indiquer Masculin ou Féminin"
+msgstr "SEXE : indiquer Masculin ou Féminin"
+
+msgid "identifiant {wanted} déjà pris par un autre agent"
+msgstr "identifiant {wanted} déjà pris par un autre agent"
+
+msgid "L'aperçu a expiré : envoyer le fichier de nouveau."
+msgstr "L'aperçu a expiré : envoyer le fichier de nouveau."
+
+msgid "Cet agent n'existe plus."
+msgstr "Cet agent n'existe plus."
+
+msgid "L'identifiant {username} est déjà utilisé."
+msgstr "L'identifiant {username} est déjà utilisé."
+
+msgid "Tous"
+msgstr "Tous"
+
+msgid "Sans activité depuis 3 mois"
+msgstr "Sans activité depuis 3 mois"
+
+msgid "Depuis 6 mois"
+msgstr "Depuis 6 mois"
+
+msgid "Pièces restées sur le téléphone"
+msgstr "Pièces restées sur le téléphone"
+
+msgid "Terminé"
+msgstr "Terminé"
+
+msgid "Comptes de test"
+msgstr "Comptes de test"
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Zone"
+msgstr "Zone"
+
+msgid "Localités"
+msgstr "Localités"
+
+msgid "Progression"
+msgstr "Progression"
+
+msgid "Dernière activité"
+msgstr "Dernière activité"
+
+msgid "État"
+msgstr "État"
+
+msgid "Fiche de l'agent"
+msgstr "Fiche de l'agent"
+
+msgid "Tâches terminées par mois"
+msgstr "Tâches terminées par mois"
+
+msgid "Jours actifs par mois"
+msgstr "Jours actifs par mois"
+
+msgid "Create Facilitator"
+msgstr "Créer un agent"
+
+msgid "{error} L'agent n'a pas été créé."
+msgstr "{error} L'agent n'a pas été créé."
+
+msgid "Agent {agent} créé avec ses tâches."
+msgstr "Agent {agent} créé avec ses tâches."
+
+msgid "Importer des agents"
+msgstr "Importer des agents"
+
+msgid "Edit Facilitator"
+msgstr "Editer l'agent"
+
+msgid "Agent {agent} modifié."
+msgstr "Agent {agent} modifié."
+
+msgid " {created} tâche(s) ajoutée(s)."
+msgstr " {created} tâche(s) ajoutée(s)."
+
+msgid "Tous les départements"
+msgstr "Tous les départements"
+
+msgid "Toutes les communes"
+msgstr "Toutes les communes"
+
+msgid "Tous les arrondissements"
+msgstr "Tous les arrondissements"
+
+msgid "Tous les villages"
+msgstr "Tous les villages"
+
+msgid "Toutes les phases"
+msgstr "Toutes les phases"
+
+msgid "Toutes les étapes"
+msgstr "Toutes les étapes"
+
+msgid "Toutes les tâches"
+msgstr "Toutes les tâches"
+
+msgid "Phase"
+msgstr "Phase"
+
+msgid "Étape"
+msgstr "Étape"
+
+msgid "Tâche"
+msgstr "Tâche"
+
+msgid "Another field with the same name is already defined"
+msgstr "Un autre champ porte déjà ce nom"
+
+msgid "Another form associated with the task is already defined"
+msgstr "Un autre formulaire est déjà associé à cette tâche"
+
+msgid "Unique name for the Model"
+msgstr "Nom unique du modèle"
+
+msgid "Name of the form"
+msgstr "Nom du formulaire"
+
+msgid "Description of the form"
+msgstr "Description du formulaire"
+
+msgid "Forms"
+msgstr "Formulaires"
+
+msgid "Create Form Type"
+msgstr "Créer un type de formulaire"
+
+msgid "Form Types"
+msgstr "Types de formulaires"
+
+msgid "Edit Form"
+msgstr "Modifier le formulaire"
+
+msgid "Form deleted successfully"
+msgstr "Formulaire supprimé"
+
+#, no-python-format
+msgid "50 % ou moins"
+msgstr "50 % ou moins"
+
+msgid "80 à 90 %"
+msgstr "80 à 90 %"
+
+msgid "Plus de 90 %"
+msgstr "Plus de 90 %"
+
+msgid "Agents inactifs depuis 3 mois"
+msgstr "Agents inactifs depuis 3 mois"
+
+msgid "Aucun"
+msgstr "Aucun"
+
+msgid "3 ou 4"
+msgstr "3 ou 4"
+
+msgid "5 et plus"
+msgstr "5 et plus"
+
+msgid "Pièces non envoyées"
+msgstr "Pièces non envoyées"
+
+msgid "Aucune"
+msgstr "Aucune"
+
+msgid "1 à 50"
+msgstr "1 à 50"
+
+msgid "51 à 100"
+msgstr "51 à 100"
+
+msgid "101 à 200"
+msgstr "101 à 200"
+
+msgid "Plus de 200"
+msgstr "Plus de 200"
+
+msgid "introuvable"
+msgstr "introuvable"
+
+msgid "nom seulement ressemblant : {names}"
+msgstr "nom seulement ressemblant : {names}"
+
+msgid "plusieurs localités de la commune ont ce nom"
+msgstr "plusieurs localités de la commune ont ce nom"
+
+msgid "{count} lieux possibles, éloignés l'un de l'autre"
+msgstr "{count} lieux possibles, éloignés l'un de l'autre"
+
+msgid "lieu trop loin de son arrondissement"
+msgstr "lieu trop loin de son arrondissement"
+
+msgid "nombre de tâches"
+msgstr "nombre de tâches"
+
+msgid "nom de la phase"
+msgstr "nom de la phase"
+
+msgid "nom de l'étape"
+msgstr "nom de l'étape"
+
+msgid "nom de la localité"
+msgstr "nom de la localité"
+
+msgid "formulaire"
+msgstr "formulaire"
+
+msgid "liste des pièces"
+msgstr "liste des pièces"
+
+msgid "pièces acceptées"
+msgstr "pièces acceptées"
+
+msgid "tous"
+msgstr "tous"
+
+msgid "Agents : {names}"
+msgstr "Agents : {names}"
+
+msgid "Compléter les tâches"
+msgstr "Compléter les tâches"
+
+msgid ""
+"Crée les tâches qui manquent aux agents dans leurs localités, par exemple après "
+"l'ajout d'une tâche au processus. Le travail déjà fait est conservé."
+msgstr ""
+"Crée les tâches qui manquent aux agents dans leurs localités, par exemple après "
+"l'ajout d'une tâche au processus. Le travail déjà fait est conservé."
+
+msgid ""
+"Une tâche existante mise à jour est renvoyée au téléphone de l'agent. S'il l'a aussi "
+"modifiée hors ligne, une seule des deux versions est gardée : préférer un moment où "
+"les agents ont envoyé leur travail."
+msgstr ""
+"Une tâche existante mise à jour est renvoyée au téléphone de l'agent. S'il l'a aussi "
+"modifiée hors ligne, une seule des deux versions est gardée : préférer un moment où "
+"les agents ont envoyé leur travail."
+
+msgid "toutes"
+msgstr "toutes"
+
+msgid "oui"
+msgstr "oui"
+
+msgid "non"
+msgstr "non"
+
+msgid "{summary} ; tâches : {tasks} ; mise à jour des tâches existantes : {update}"
+msgstr "{summary} ; tâches : {tasks} ; mise à jour des tâches existantes : {update}"
+
+msgid "{value} : créer « {name} »"
+msgstr "{value} : créer « {name} »"
+
+msgid "{level} : mettre à jour « {name} » ({fields})"
+msgstr "{level} : mettre à jour « {name} » ({fields})"
+
+msgid "pièce"
+msgstr "pièce"
+
+msgid "restée sur le téléphone"
+msgstr "restée sur le téléphone"
+
+msgid "absente"
+msgstr "absente"
+
+msgid "Rouvrir les tâches sans pièce envoyée"
+msgstr "Rouvrir les tâches sans pièce envoyée"
+
+msgid ""
+"Remet « non terminée » une tâche terminée dont une pièce jointe est restée sur le "
+"téléphone. Les réponses et les pièces reçues sont conservées."
+msgstr ""
+"Remet « non terminée » une tâche terminée dont une pièce jointe est restée sur le "
+"téléphone. Les réponses et les pièces reçues sont conservées."
+
+msgid "Rouvrir ces tâches"
+msgstr "Rouvrir ces tâches"
+
+msgid ""
+"Le pourcentage des agents concernés va baisser, et ils devront terminer ces tâches à "
+"nouveau. À faire quand les agents ont envoyé leur travail, et après les avoir "
+"prévenus."
+msgstr ""
+"Le pourcentage des agents concernés va baisser, et ils devront terminer ces tâches à "
+"nouveau. À faire quand les agents ont envoyé leur travail, et après les avoir "
+"prévenus."
+
+msgid "tâche(s) à rouvrir"
+msgstr "tâche(s) à rouvrir"
+
+msgid "aucune"
+msgstr "aucune"
+
+msgid "{summary} ; tâches exclues : {tasks} ; pièces jamais jointes : {absent}"
+msgstr "{summary} ; tâches exclues : {tasks} ; pièces jamais jointes : {absent}"
+
+msgid ""
+"« {name} » : {count} défaut(s) d'affichage, voir « Corriger les formulaires des tâches"
+" »"
+msgstr ""
+"« {name} » : {count} défaut(s) d'affichage, voir « Corriger les formulaires des tâches"
+" »"
+
+msgid "Vérifier les données"
+msgstr "Vérifier les données"
+
+msgid ""
+"Compare le processus et les comptes des agents entre MySQL et CouchDB, et contrôle les"
+" formulaires des tâches. Lecture seule : rien n'est modifié."
+msgstr ""
+"Compare le processus et les comptes des agents entre MySQL et CouchDB, et contrôle les"
+" formulaires des tâches. Lecture seule : rien n'est modifié."
+
+msgid "différence(s)"
+msgstr "différence(s)"
+
+msgid "Projets, phases, étapes et tâches"
+msgstr "Projets, phases, étapes et tâches"
+
+msgid "Formulaires des tâches"
+msgstr "Formulaires des tâches"
+
+msgid "Comptes et bases des agents"
+msgstr "Comptes et bases des agents"
+
+msgid "Corriger les formulaires des tâches"
+msgstr "Corriger les formulaires des tâches"
+
+msgid ""
+"Corrige l'affichage des formulaires sur le téléphone : « undefined » après un libellé,"
+" « (optional) » en anglais, libellés jamais affichés dans les listes. Seul le "
+"formulaire change : les réponses, les pièces et l'état des tâches sont conservés."
+msgstr ""
+"Corrige l'affichage des formulaires sur le téléphone : « undefined » après un libellé,"
+" « (optional) » en anglais, libellés jamais affichés dans les listes. Seul le "
+"formulaire change : les réponses, les pièces et l'état des tâches sont conservés."
+
+msgid "Corriger ces formulaires"
+msgstr "Corriger ces formulaires"
+
+msgid ""
+"Chaque tâche corrigée est renvoyée au téléphone de l'agent. S'il l'a aussi modifiée "
+"hors ligne, une seule des deux versions est gardée : préférer un moment où les agents "
+"ont envoyé leur travail."
+msgstr ""
+"Chaque tâche corrigée est renvoyée au téléphone de l'agent. S'il l'a aussi modifiée "
+"hors ligne, une seule des deux versions est gardée : préférer un moment où les agents "
+"ont envoyé leur travail."
+
+msgid "formulaire(s) à corriger"
+msgstr "formulaire(s) à corriger"
+
+msgid "{value} ; tâches terminées : {completed}"
+msgstr "{value} ; tâches terminées : {completed}"
+
+msgid "Modèles des tâches"
+msgstr "Modèles des tâches"
+
+msgid "{count} correction(s)"
+msgstr "{count} correction(s)"
+
+msgid "« {task} » dans MySQL : {names}"
+msgstr "« {task} » dans MySQL : {names}"
+
+msgid "Créer des comptes de formation"
+msgstr "Créer des comptes de formation"
+
+msgid ""
+"Crée des comptes d'essai avec le rôle et les localités d'un agent existant, sans son "
+"travail. Ils ne comptent pas dans les statistiques."
+msgstr ""
+"Crée des comptes d'essai avec le rôle et les localités d'un agent existant, sans son "
+"travail. Ils ne comptent pas dans les statistiques."
+
+msgid "Créer ces comptes"
+msgstr "Créer ces comptes"
+
+msgid "compte(s) à créer"
+msgstr "compte(s) à créer"
+
+msgid "Sur le modèle de {username}"
+msgstr "Sur le modèle de {username}"
+
+msgid "L'agent choisi comme modèle n'existe plus."
+msgstr "L'agent choisi comme modèle n'existe plus."
+
+msgid "{target} : rôle {role}, {levels} localité(s)"
+msgstr "{target} : rôle {role}, {levels} localité(s)"
+
+msgid "Supprimer des comptes de formation"
+msgstr "Supprimer des comptes de formation"
+
+msgid ""
+"Supprime les comptes de formation choisis et toutes leurs données. Les vrais agents ne"
+" sont pas proposés."
+msgstr ""
+"Supprime les comptes de formation choisis et toutes leurs données. Les vrais agents ne"
+" sont pas proposés."
+
+msgid "Supprimer définitivement"
+msgstr "Supprimer définitivement"
+
+msgid "La suppression est définitive : les données ne peuvent pas être reprises."
+msgstr "La suppression est définitive : les données ne peuvent pas être reprises."
+
+msgid "compte(s) à supprimer"
+msgstr "compte(s) à supprimer"
+
+msgid "Ce compte de formation n'existe plus."
+msgstr "Ce compte de formation n'existe plus."
+
+msgid "CouchDB n'a pas tout supprimé."
+msgstr "CouchDB n'a pas tout supprimé."
+
+msgid "{agent} : {value} tâche(s), dont {value2} commencée(s)"
+msgstr "{agent} : {value} tâche(s), dont {value2} commencée(s)"
+
+msgid "Cette commune n'existe plus."
+msgstr "Cette commune n'existe plus."
+
+msgid "Remplir les positions des localités"
+msgstr "Remplir les positions des localités"
+
+msgid ""
+"Cherche les communes, arrondissements et villages dans des sources publiques (GeoNames"
+" et OpenStreetMap, déjà dans l'application) et enregistre une position approximative "
+"quand le lieu est sûr. Une position déjà connue ne change pas."
+msgstr ""
+"Cherche les communes, arrondissements et villages dans des sources publiques (GeoNames"
+" et OpenStreetMap, déjà dans l'application) et enregistre une position approximative "
+"quand le lieu est sûr. Une position déjà connue ne change pas."
+
+msgid "Enregistrer ces positions"
+msgstr "Enregistrer ces positions"
+
+msgid "position(s) trouvée(s)"
+msgstr "position(s) trouvée(s)"
+
+msgid "{level} ({type}) : {latitude}, {longitude}, « {value} » dans {source}"
+msgstr "{level} ({type}) : {latitude}, {longitude}, « {value} » dans {source}"
+
+msgid "Localités sans position"
+msgstr "Localités sans position"
+
+msgid ""
+"Liste les localités qui n'ont pas de position et ce que les sources publiques en "
+"disent. Lecture seule : rien n'est modifié."
+msgstr ""
+"Liste les localités qui n'ont pas de position et ce que les sources publiques en "
+"disent. Lecture seule : rien n'est modifié."
+
+msgid "localité(s) sans position"
+msgstr "localité(s) sans position"
+
+msgid "trouvée, à enregistrer avec « Remplir les positions »"
+msgstr "trouvée, à enregistrer avec « Remplir les positions »"
+
+msgid "Agents"
+msgstr "Agents"
+
+msgid "Vide : tous les agents, sauf les comptes de test et de formation."
+msgstr "Vide : tous les agents, sauf les comptes de test et de formation."
+
+msgid "Mettre aussi à jour les tâches existantes (noms, formulaires, pièces)"
+msgstr "Mettre aussi à jour les tâches existantes (noms, formulaires, pièces)"
+
+msgid "Seulement ces tâches"
+msgstr "Seulement ces tâches"
+
+msgid "Vide : toutes les tâches du rôle de l'agent."
+msgstr "Vide : toutes les tâches du rôle de l'agent."
+
+msgid "Rouvrir aussi les tâches dont une pièce n'a jamais été jointe"
+msgstr "Rouvrir aussi les tâches dont une pièce n'a jamais été jointe"
+
+msgid "Beaucoup de tâches : certaines pièces sont peut-être facultatives."
+msgstr "Beaucoup de tâches : certaines pièces sont peut-être facultatives."
+
+msgid "Sauf ces tâches"
+msgstr "Sauf ces tâches"
+
+msgid "Par exemple celles où une pièce est facultative."
+msgstr "Par exemple celles où une pièce est facultative."
+
+msgid "Pour qui"
+msgstr "Pour qui"
+
+msgid "Comptes de test et de formation seulement, pour vérifier"
+msgstr "Comptes de test et de formation seulement, pour vérifier"
+
+msgid "Modèles des tâches et tous les agents"
+msgstr "Modèles des tâches et tous les agents"
+
+msgid "Commencez par les comptes de test et regardez le résultat sur un téléphone."
+msgstr "Commencez par les comptes de test et regardez le résultat sur un téléphone."
+
+msgid "Corriger aussi les tâches déjà terminées"
+msgstr "Corriger aussi les tâches déjà terminées"
+
+msgid "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
+msgstr "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
+
+msgid "Même rôle et mêmes localités que"
+msgstr "Même rôle et mêmes localités que"
+
+msgid "Nombre de comptes"
+msgstr "Nombre de comptes"
+
+msgid "Mot de passe de ces comptes"
+msgstr "Mot de passe de ces comptes"
+
+msgid "Comptes de formation"
+msgstr "Comptes de formation"
+
+msgid "Cette vérification ne modifie rien."
+msgstr "Cette vérification ne modifie rien."
+
+msgid "L'essai n'est pas terminé."
+msgstr "L'essai n'est pas terminé."
+
+msgid "L'essai a été fait par un autre compte : refaites-le avec le vôtre."
+msgstr "L'essai a été fait par un autre compte : refaites-le avec le vôtre."
+
+msgid "Cet essai a déjà été exécuté."
+msgstr "Cet essai a déjà été exécuté."
+
+msgid "Cet essai date de plus d'une heure : refaites-le."
+msgstr "Cet essai date de plus d'une heure : refaites-le."
+
+msgid "Il n'y a rien à faire."
+msgstr "Il n'y a rien à faire."
+
+msgid "Une autre commande est en cours. Réessayez quand elle sera terminée."
+msgstr "Une autre commande est en cours. Réessayez quand elle sera terminée."
+
+msgid "Erreur du serveur, rien n'est confirmé pour cette ligne."
+msgstr "Erreur du serveur, rien n'est confirmé pour cette ligne."
+
+msgid "Entretien"
+msgstr "Entretien"
+
+msgid "En cours"
+msgstr "En cours"
+
+msgid "Interrompu"
+msgstr "Interrompu"
+
+msgid "Approximative"
+msgstr "Approximative"
+
+msgid "Validée"
+msgstr "Validée"
+
+msgid "Phases"
+msgstr "Phases"
+
+msgid "Créer une phase"
+msgstr "Créer une phase"
+
+msgid "Modifier la phase"
+msgstr "Modifier la phase"
+
+msgid "Supprimer la phase"
+msgstr "Supprimer la phase"
+
+msgid "Détail de la phase"
+msgstr "Détail de la phase"
+
+msgid "phase(s)"
+msgstr "phase(s)"
+
+msgid "étape(s)"
+msgstr "étape(s)"
+
+msgid "tâche(s)"
+msgstr "tâche(s)"
+
+msgid "Ce nom est déjà utilisé."
+msgstr "Ce nom est déjà utilisé."
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Responsable"
+msgstr "Responsable"
+
+msgid "Projets"
+msgstr "Projets"
+
+msgid "Créer un projet"
+msgstr "Créer un projet"
+
+msgid "Modifier le projet"
+msgstr "Modifier le projet"
+
+msgid "Supprimer le projet"
+msgstr "Supprimer le projet"
+
+msgid "Tâches"
+msgstr "Tâches"
+
+msgid "Créer une tâche"
+msgstr "Créer une tâche"
+
+msgid "Modifier la tâche"
+msgstr "Modifier la tâche"
+
+msgid "Supprimer la tâche"
+msgstr "Supprimer la tâche"
+
+msgid "Détail de la tâche"
+msgstr "Détail de la tâche"
+
+msgid "Dernière connexion"
+msgstr "Dernière connexion"
+
+msgid "Désactivé"
+msgstr "Désactivé"
+
+msgid "Jamais connecté"
+msgstr "Jamais connecté"
+
+msgid "Éditer"
+msgstr "Éditer"
+
+msgid "Numéro"
+msgstr "Numéro"
+
+msgid "Projet"
+msgstr "Projet"
+
+msgid "Aucune tâche."
+msgstr "Aucune tâche."
+
+msgid "Voir toutes les tâches"
+msgstr "Voir toutes les tâches"
+
+msgid "Aucune étape."
+msgstr "Aucune étape."
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Projet COSO"
+msgstr "Projet COSO"
+
+msgid "Suivi du développement conduit par les communautés"
+msgstr "Suivi du développement conduit par les communautés"
+
+msgid "BAD REQUEST"
+msgstr "MAUVAISE DEMANDE"
+
+msgid "The server could not understand the request due to invalid syntax."
+msgstr "Le serveur n'a pas pu comprendre la demande en raison d'une syntaxe non valide."
+
+msgid "Access Denied"
+msgstr "Accès refusé"
+
+msgid "Full authentication is required to access this resource."
+msgstr "Une authentification complète est requise pour accéder à cette ressource."
+
+msgid "Sorry but we couldn't find this page"
+msgstr "Désolé, mais nous n'avons pas trouvé cette page"
+
+msgid "This page you are looking for does not exist."
+msgstr "La page que vous recherchez n'existe pas."
+
+msgid "Internal Server Error"
+msgstr "Erreur de serveur interne"
+
+msgid ""
+"We track these errors automatically, but if the problem persists feel free to contact "
+"us. In the meantime, try refreshing."
+msgstr ""
+"Nous suivons ces erreurs automatiquement, mais si le problème persiste, n'hésitez pas "
+"à nous contacter.En attendant, essayez d'actualiser."
+
+msgid "Effacer les filtres"
+msgstr "Effacer les filtres"
+
+msgid "Votre compte n'a pas accès au tableau de bord"
+msgstr "Votre compte n'a pas accès au tableau de bord"
+
+msgid "Demandez à un administrateur de lui donner un rôle."
+msgstr "Demandez à un administrateur de lui donner un rôle."
+
+msgid "Se déconnecter"
+msgstr "Se déconnecter"
+
+msgid "Précédent"
+msgstr "Précédent"
+
+msgid "Suivant"
+msgstr "Suivant"
+
+msgid "Carte par commune"
+msgstr "Carte par commune"
+
+#, python-format
+msgid "Carte : %(label)s, mêmes chiffres que le tableau"
+msgstr "Carte : %(label)s, mêmes chiffres que le tableau"
+
+msgid "(position approximative)"
+msgstr "(position approximative)"
+
+msgid "Aucune tâche"
+msgstr "Aucune tâche"
+
+msgid "Un point par village, position approximative en pointillé."
+msgstr "Un point par village, position approximative en pointillé."
+
+#, python-format
+msgid "%(n)s village sans position connue."
+msgid_plural "%(n)s villages sans position connue."
+msgstr[0] "%(n)s village sans position connue."
+msgstr[1] "%(n)s villages sans position connue."
+
+msgid "Choisissez une commune pour voir ses villages."
+msgstr "Choisissez une commune pour voir ses villages."
+
+msgid "Inactifs"
+msgstr "Inactifs"
+
+msgid "Pièces"
+msgstr "Pièces"
+
+#, python-format
+msgid "%(n)s agent inactif sur %(total)s"
+msgid_plural "%(n)s agents inactifs sur %(total)s"
+msgstr[0] "%(n)s agent inactif sur %(total)s"
+msgstr[1] "%(n)s agents inactifs sur %(total)s"
+
+#, python-format
+msgid "%(n)s pièce non envoyée"
+msgid_plural "%(n)s pièces non envoyées"
+msgstr[0] "%(n)s pièce non envoyée"
+msgstr[1] "%(n)s pièces non envoyées"
+
+msgid "aucune tâche"
+msgstr "aucune tâche"
+
+#, python-format
+msgid ""
+"Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
+msgstr ""
+"Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
+
+#, python-format
+msgid "%(value)s %% des tâches sont terminées"
+msgstr "%(value)s %% des tâches sont terminées"
+
+#, python-format
+msgid "%(done)s sur %(total)s"
+msgstr "%(done)s sur %(total)s"
+
+msgid "tous les départements"
+msgstr "tous les départements"
+
+msgid "Villages"
+msgstr "Villages"
+
+msgid "agents actifs ces 30 derniers jours"
+msgstr "agents actifs ces 30 derniers jours"
+
+msgid "Voir les agents"
+msgstr "Voir les agents"
+
+msgid "agents qui ont tout terminé"
+msgstr "agents qui ont tout terminé"
+
+msgid "sans activité depuis 3 mois"
+msgstr "sans activité depuis 3 mois"
+
+msgid "sans activité depuis 6 mois"
+msgstr "sans activité depuis 6 mois"
+
+#, python-format
+msgid "agents à 30 %% ou moins"
+msgstr "agents à 30 %% ou moins"
+
+msgid "pièces restées sur un téléphone"
+msgstr "pièces restées sur un téléphone"
+
+msgid "Progression par localité"
+msgstr "Progression par localité"
+
+msgid "FC (villages)"
+msgstr "FC (villages)"
+
+msgid "SC (arrondissements)"
+msgstr "SC (arrondissements)"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Agents selon leur progression"
+msgstr "Agents selon leur progression"
+
+#, python-format
+msgid ""
+"Dont %(n)s agent à 100 %%. La progression porte sur toutes les localités de l'agent."
+msgid_plural ""
+"Dont %(n)s agents à 100 %%. La progression porte sur toutes les localités de l'agent."
+msgstr[0] ""
+"Dont %(n)s agent à 100 %%. La progression porte sur toutes les localités de l'agent."
+msgstr[1] ""
+"Dont %(n)s agents à 100 %%. La progression porte sur toutes les localités de l'agent."
+
+msgid "Agents actifs par mois"
+msgstr "Agents actifs par mois"
+
+msgid "12 derniers mois"
+msgstr "12 derniers mois"
+
+msgid "aucun"
+msgstr "aucun"
+
+msgid "Tableau de tous les mois, hommes et femmes"
+msgstr "Tableau de tous les mois, hommes et femmes"
+
+msgid "Mois"
+msgstr "Mois"
+
+msgid "SC (masculin)"
+msgstr "SC (masculin)"
+
+msgid "SC (féminin)"
+msgstr "SC (féminin)"
+
+msgid "FC (masculin)"
+msgstr "FC (masculin)"
+
+msgid "FC (féminin)"
+msgstr "FC (féminin)"
+
+msgid "Aucune activité sur les 12 derniers mois."
+msgstr "Aucune activité sur les 12 derniers mois."
+
+#, python-format
+msgid "Travail sur une tâche : %(day)s."
+msgstr "Travail sur une tâche : %(day)s."
+
+#, python-format
+msgid "Connexion ou ouverture de l'application : %(day)s."
+msgstr "Connexion ou ouverture de l'application : %(day)s."
+
+#, python-format
+msgid "Détail des %(n)s mois actifs"
+msgstr "Détail des %(n)s mois actifs"
+
+msgid "Tâches terminées"
+msgstr "Tâches terminées"
+
+msgid "Jours actifs"
+msgstr "Jours actifs"
+
+msgid ""
+"Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur"
+" une tâche."
+msgstr ""
+"Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur"
+" une tâche."
+
+msgid ""
+"La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures."
+msgstr ""
+"La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures."
+
+msgid "Add administrative levels"
+msgstr "Ajouter des niveaux administratifs"
+
+msgid "ADD"
+msgstr "AJOUTER"
+
+msgid "SAVE"
+msgstr "ENREGISTRER"
+
+msgid "Click to select location"
+msgstr "Cliquez pour sélectionner un lieu"
+
+msgid "Données non lues"
+msgstr "Données non lues"
+
+msgid "✓ Terminé"
+msgstr "✓ Terminé"
+
+#, python-format
+msgid "Inactif %(n)s mois"
+msgstr "Inactif %(n)s mois"
+
+msgid "Jamais actif"
+msgstr "Jamais actif"
+
+msgid "Compte désactivé"
+msgstr "Compte désactivé"
+
+msgid "Aucun agent ne correspond à ces filtres."
+msgstr "Aucun agent ne correspond à ces filtres."
+
+msgid "agent"
+msgstr "agent"
+
+msgid "Oui"
+msgstr "Oui"
+
+msgid "Non"
+msgstr "Non"
+
+msgid "Vérifier le fichier"
+msgstr "Vérifier le fichier"
+
+msgid "Télécharger le modèle"
+msgstr "Télécharger le modèle"
+
+msgid ""
+"Une ligne par localité. La vérification n'enregistre rien : les agents sont créés "
+"après votre confirmation."
+msgstr ""
+"Une ligne par localité. La vérification n'enregistre rien : les agents sont créés "
+"après votre confirmation."
+
+msgid "à créer,"
+msgstr "à créer,"
+
+msgid "déjà existant(s),"
+msgstr "déjà existant(s),"
+
+msgid "à corriger (ignoré(s) si vous continuez)."
+msgstr "à corriger (ignoré(s) si vous continuez)."
+
+msgid "Mot de passe des nouveaux comptes"
+msgstr "Mot de passe des nouveaux comptes"
+
+msgid "Un mot de passe différent pour chaque agent (recommandé)"
+msgstr "Un mot de passe différent pour chaque agent (recommandé)"
+
+msgid "Le même pour tous :"
+msgstr "Le même pour tous :"
+
+msgid "Un mot de passe se change ensuite dans la page « Éditer » de l'agent."
+msgstr "Un mot de passe se change ensuite dans la page « Éditer » de l'agent."
+
+#, python-format
+msgid "Enregistrer %(n)s agent(s) %(role)s"
+msgstr "Enregistrer %(n)s agent(s) %(role)s"
+
+msgid "Télécharger les mots de passe"
+msgstr "Télécharger les mots de passe"
+
+msgid "Identifiant"
+msgstr "Identifiant"
+
+#, python-format
+msgid "ligne(s) %(lines)s"
+msgstr "ligne(s) %(lines)s"
+
+msgid "À corriger"
+msgstr "À corriger"
+
+msgid "Existe déjà, rien à ajouter"
+msgstr "Existe déjà, rien à ajouter"
+
+msgid "Existe déjà, localités à ajouter"
+msgstr "Existe déjà, localités à ajouter"
+
+msgid "À créer"
+msgstr "À créer"
+
+msgid "Saisir le mot de passe commun."
+msgstr "Saisir le mot de passe commun."
+
+msgid "Enregistrement"
+msgstr "Enregistrement"
+
+msgid "Réponse illisible du serveur : vérifier cet agent dans la liste."
+msgstr "Réponse illisible du serveur : vérifier cet agent dans la liste."
+
+msgid "Échec :"
+msgstr "Échec :"
+
+msgid "Créé, mot de passe :"
+msgstr "Créé, mot de passe :"
+
+msgid "Localités ajoutées, tâches créées :"
+msgstr "Localités ajoutées, tâches créées :"
+
+msgid "Agents enregistrés :"
+msgstr "Agents enregistrés :"
+
+msgid "Échecs :"
+msgstr "Échecs :"
+
+msgid ""
+"Téléchargez les mots de passe avant de quitter la page : ils ne seront plus affichés."
+msgstr ""
+"Téléchargez les mots de passe avant de quitter la page : ils ne seront plus affichés."
+
+msgid "Importer un fichier Excel"
+msgstr "Importer un fichier Excel"
+
+msgid "Créer un agent"
+msgstr "Créer un agent"
+
+msgid "Nom, identifiant ou localité"
+msgstr "Nom, identifiant ou localité"
+
+msgid "Rechercher un agent"
+msgstr "Rechercher un agent"
+
+msgid "Code agent"
+msgstr "Code agent"
+
+msgid "Compte"
+msgstr "Compte"
+
+msgid "Actif,Désactivé"
+msgstr "Actif,Désactivé"
+
+#, python-format
+msgid "%(done)s tâches terminées sur %(total)s"
+msgstr "%(done)s tâches terminées sur %(total)s"
+
+msgid "Les données de cet agent n'ont pas pu être lues."
+msgstr "Les données de cet agent n'ont pas pu être lues."
+
+msgid "À vérifier"
+msgstr "À vérifier"
+
+#, python-format
+msgid "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
+msgstr "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
+
+msgid "Aucune activité connue."
+msgstr "Aucune activité connue."
+
+#, python-format
+msgid "%(n)s pièce jointe encore sur le téléphone, jamais envoyée."
+msgid_plural "%(n)s pièces jointes encore sur le téléphone, jamais envoyées."
+msgstr[0] "%(n)s pièce jointe encore sur le téléphone, jamais envoyée."
+msgstr[1] "%(n)s pièces jointes encore sur le téléphone, jamais envoyées."
+
+msgid "✓ Terminée"
+msgstr "✓ Terminée"
+
+msgid "Terminée le"
+msgstr "Terminée le"
+
+msgid "Restée sur le téléphone"
+msgstr "Restée sur le téléphone"
+
+msgid "Pièce absente"
+msgstr "Pièce absente"
+
+msgid "Ouvrir le PDF"
+msgstr "Ouvrir le PDF"
+
+msgid "Aucune pièce jointe"
+msgstr "Aucune pièce jointe"
+
+msgid "Aucune tâche ne correspond à ces filtres."
+msgstr "Aucune tâche ne correspond à ces filtres."
+
+msgid "tâche"
+msgstr "tâche"
+
+msgid "Facilitator not assigned"
+msgstr "Agent non désigné"
+
+msgid "Tel"
+msgstr "Tél"
+
+msgid "Add Form"
+msgstr "Ajouter un formulaire"
+
+msgid "Add Field"
+msgstr "Ajouter un champ"
+
+msgid "DELETE"
+msgstr "SUPPRIMER"
+
+msgid "Delete this field?"
+msgstr "Supprimer ce champ ?"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Yes, Delete"
+msgstr "Oui, supprimer"
+
+msgid "Add More"
+msgstr "Ajouter"
+
+msgid "Submit"
+msgstr "Envoyer"
+
+msgid "Form Name"
+msgstr "Nom du formulaire"
+
+msgid "Couch Id"
+msgstr "Identifiant CouchDB"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Edit"
+msgstr "Éditer"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Create Form"
+msgstr "Créer un formulaire"
+
+msgid "Search by name"
+msgstr "Recherche par nom"
+
+msgid "Update Form"
+msgstr "Modifier le formulaire"
+
+msgid "Fields"
+msgstr "Champs"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Copyright"
+msgstr "Droit d'auteur"
+
+msgid "All rights reserved"
+msgstr "Tous droits réservés"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Logout"
+msgstr "Se déconnecter"
+
+msgid "Menu principal"
+msgstr "Menu principal"
+
+msgid "Suivi"
+msgstr "Suivi"
+
+msgid "Évolution par zone"
+msgstr "Évolution par zone"
+
+msgid "Processus"
+msgstr "Processus"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid ""
+"Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
+msgstr ""
+"Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
+
+msgid "Retirer"
+msgstr "Retirer"
+
+msgid "Faire un essai, sans rien écrire"
+msgstr "Faire un essai, sans rien écrire"
+
+msgid "Annuler"
+msgstr "Annuler"
+
+msgid ""
+"Chaque commande commence par un essai qui n'écrit rien. Vous lisez le résultat, puis "
+"vous confirmez."
+msgstr ""
+"Chaque commande commence par un essai qui n'écrit rien. Vous lisez le résultat, puis "
+"vous confirmez."
+
+msgid "Préparer"
+msgstr "Préparer"
+
+msgid "Lancer la vérification"
+msgstr "Lancer la vérification"
+
+msgid "Faire un essai"
+msgstr "Faire un essai"
+
+msgid "Journal"
+msgstr "Journal"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Commande"
+msgstr "Commande"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Par"
+msgstr "Par"
+
+msgid "Résultat"
+msgstr "Résultat"
+
+msgid "Essai,Exécution"
+msgstr "Essai,Exécution"
+
+#, python-format
+msgid "%(n)s erreur"
+msgid_plural "%(n)s erreurs"
+msgstr[0] "%(n)s erreur"
+msgstr[1] "%(n)s erreurs"
+
+msgid "Aucune commande lancée."
+msgstr "Aucune commande lancée."
+
+msgid "Plus récentes"
+msgstr "Plus récentes"
+
+msgid "Plus anciennes"
+msgstr "Plus anciennes"
+
+msgid "Vérification"
+msgstr "Vérification"
+
+msgid "Essai : rien n'a été écrit"
+msgstr "Essai : rien n'a été écrit"
+
+msgid "Exécution"
+msgstr "Exécution"
+
+msgid "Gardez cette page ouverte jusqu'à la fin."
+msgstr "Gardez cette page ouverte jusqu'à la fin."
+
+msgid "changement(s) enregistré(s)"
+msgstr "changement(s) enregistré(s)"
+
+#, python-format
+msgid "%(n)s élément(s) examiné(s), %(errors)s erreur(s)."
+msgstr "%(n)s élément(s) examiné(s), %(errors)s erreur(s)."
+
+#, python-format
+msgid ""
+"Interrompu avant la fin : %(n)s élément(s) non traité(s). Refaites un essai pour "
+"continuer."
+msgstr ""
+"Interrompu avant la fin : %(n)s élément(s) non traité(s). Refaites un essai pour "
+"continuer."
+
+msgid "Voir l'exécution"
+msgstr "Voir l'exécution"
+
+msgid "Voir l'essai"
+msgstr "Voir l'essai"
+
+msgid "Rien à signaler."
+msgstr "Rien à signaler."
+
+msgid "Connexion perdue. Rechargez la page pour continuer."
+msgstr "Connexion perdue. Rechargez la page pour continuer."
+
+msgid "Aucune phase."
+msgstr "Aucune phase."
+
+msgid "Monter"
+msgstr "Monter"
+
+msgid "Descendre"
+msgstr "Descendre"
+
+msgid "Supprimer"
+msgstr "Supprimer"
+
+#, python-format
+msgid "Supprimer définitivement « %(name)s » ?"
+msgstr "Supprimer définitivement « %(name)s » ?"
+
+msgid "Seront aussi supprimées :"
+msgstr "Seront aussi supprimées :"
+
+msgid "Enregistrer"
+msgstr "Enregistrer"
+
+msgid "Aucun projet."
+msgstr "Aucun projet."
+
+msgid "Nom de la tâche"
+msgstr "Nom de la tâche"
+
+msgid "Rechercher une tâche"
+msgstr "Rechercher une tâche"
+
+#, python-format
+msgid "%(n)s tâche"
+msgid_plural "%(n)s tâches"
+msgstr[0] "%(n)s tâche"
+msgstr[1] "%(n)s tâches"
+
+msgid ""
+"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
+"lus."
+msgstr ""
+"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
+"lus."
+
+msgid "Formulaire"
+msgstr "Formulaire"
+
+msgid "Question"
+msgstr "Question"
+
+msgid "Réponse"
+msgstr "Réponse"
+
+msgid "Facultatif"
+msgstr "Facultatif"
+
+msgid "Aucune question dans cette tâche."
+msgstr "Aucune question dans cette tâche."
+
+msgid "Pièces demandées"
+msgstr "Pièces demandées"
+
+msgid "Aucune pièce."
+msgstr "Aucune pièce."
+
+msgid "Aucun agent"
+msgstr "Aucun agent"
+
+#, python-format
+msgid "%(n)s agent"
+msgid_plural "%(n)s agents"
+msgstr[0] "%(n)s agent"
+msgstr[1] "%(n)s agents"
+
+msgid "Localités au-dessus"
+msgstr "Localités au-dessus"
+
+msgid "Bénin"
+msgstr "Bénin"
+
+msgid "Aucune tâche avec ce filtre."
+msgstr "Aucune tâche avec ce filtre."
+
+#, python-format
+msgid "Localités de %(name)s"
+msgstr "Localités de %(name)s"
+
+#, python-format
+msgid "Tâches de %(name)s"
+msgstr "Tâches de %(name)s"
+
+msgid "Agent affecté"
+msgstr "Agent affecté"
+
+#, python-format
+msgid "Tâche %(id)s (absente du modèle)"
+msgstr "Tâche %(id)s (absente du modèle)"
+
+msgid "Non terminée"
+msgstr "Non terminée"
+
+msgid "Aucune tâche avec ce statut."
+msgstr "Aucune tâche avec ce statut."
+
+msgid "jamais"
+msgstr "jamais"
+
+msgid "aujourd'hui"
+msgstr "aujourd'hui"
+
+msgid "hier"
+msgstr "hier"
+
+msgid "il y a {days} jours"
+msgstr "il y a {days} jours"
+
+msgid "il y a {value} mois"
+msgstr "il y a {value} mois"
+
+msgid "il y a {value} ans"
+msgstr "il y a {value} ans"
+
+msgid "sans agent"
+msgstr "sans agent"
+
+msgid "avec plusieurs agents"
+msgstr "avec plusieurs agents"
+
+msgid "Toutes"
+msgstr "Toutes"
+
+msgid "Non terminées"
+msgstr "Non terminées"
+
+msgid "{label} : absent de CouchDB"
+msgstr "{label} : absent de CouchDB"
+
+msgid "{label} : {field} différent, MySQL {value!r}, CouchDB {value2!r}"
+msgstr "{label} : {field} différent, MySQL {value!r}, CouchDB {value2!r}"
+
+msgid "{doc_type} {doc_id} : absent de MySQL"
+msgstr "{doc_type} {doc_id} : absent de MySQL"
+
+msgid "agent {facilitator} : base {name} absente"
+msgstr "agent {facilitator} : base {name} absente"
+
+msgid "agent {facilitator} : fiche absente de {name}"
+msgstr "agent {facilitator} : fiche absente de {name}"
+
+msgid "agent {facilitator} : compte CouchDB absent"
+msgstr "agent {facilitator} : compte CouchDB absent"
+
+msgid "base {name} : aucun agent dans MySQL"
+msgstr "base {name} : aucun agent dans MySQL"
+
+msgid "Related Couchdb id"
+msgstr "Identifiant CouchDB associé"
+
+msgid "Unique identifier for the field"
+msgstr "Identifiant unique du champ"
+
+msgid "Field Label"
+msgstr "Libellé du champ"
+
+msgid "Type of field"
+msgstr "Type du champ"
+
+msgid "{name} : « (optional) » remplacé par « (facultatif) »"
+msgstr "{name} : « (optional) » remplacé par « (facultatif) »"
+
+msgid "{name} : texte manquant ({names})"
+msgstr "{name} : texte manquant ({names})"
+
+msgid "{name} : libellé de « {real} » relié à son champ"
+msgstr "{name} : libellé de « {real} » relié à son champ"
+
+msgid "{name} : libellé de « {real} », un champ qui n'existe pas"
+msgstr "{name} : libellé de « {real} », un champ qui n'existe pas"
+
+msgid "{name} : « {key} » est obligatoire mais n'existe pas"
+msgstr "{name} : « {key} » est obligatoire mais n'existe pas"
+
+msgid "{name} : libellé de « {key} », un champ qui n'existe pas"
+msgstr "{name} : libellé de « {key} », un champ qui n'existe pas"
+
+msgid "{name} : libellé « {label} » remis sur son champ"
+msgstr "{name} : libellé « {label} » remis sur son champ"
+
+msgid "Texte"
+msgstr "Texte"
+
+msgid "Nombre"
+msgstr "Nombre"
+
+msgid "Nombre entier"
+msgstr "Nombre entier"
+
+msgid "Oui ou non"
+msgstr "Oui ou non"
+
+msgid "Liste à remplir"
+msgstr "Liste à remplir"
+
+msgid "Groupe"
+msgstr "Groupe"
+
+msgid "Choix : {names}"
+msgstr "Choix : {names}"

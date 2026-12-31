@@ -1,4 +1,4 @@
-{% load custom_tags %}
+{% load custom_tags i18n %}
 {% for row in rows %}
     {% with task=row.task %}
     <details class="task">
@@ -6,14 +6,14 @@
             <span class="sub">{{ row.number|join:"." }}</span>
             <span>{{ task.name }}<span class="sub">{{ task.administrative_level_name }}, {{ task.activity_name }}</span></span>
             <span>
-                {% if row.not_sent %}<span class="label bad">Pièce non envoyée</span>{% endif %}
-                {% if task.completed %}<span class="label good">✓ Terminée</span>{% else %}<span class="label">À faire</span>{% endif %}
+                {% if row.not_sent %}<span class="label bad">{% translate 'Pièce non envoyée' %}</span>{% endif %}
+                {% if task.completed %}<span class="label good">{% translate '✓ Terminée' %}</span>{% else %}<span class="label">{% translate 'À faire' %}</span>{% endif %}
             </span>
         </summary>
         <div class="detail">
             <dl>
-                <dt>Phase</dt><dd>{{ task.phase_name }}</dd>
-                <dt>Terminée le</dt><dd>{{ row.completed_date|date:"d/m/Y H:i"|default:"-" }}</dd>
+                <dt>{% translate 'Phase' %}</dt><dd>{{ task.phase_name }}</dd>
+                <dt>{% translate 'Terminée le' %}</dt><dd>{{ row.completed_date|date:"d/m/Y H:i"|default:"-" }}</dd>
             </dl>
             {% for fields in task|structureTheFieldsLabels %}
                 {% for field in fields.values %}{% include "facilitators/form_field.html" %}{% endfor %}
@@ -24,23 +24,23 @@
                     <li>
                         <span class="sub">{{ attachment.name }}</span>
                         {% if attachment|not_sent %}
-                            <span class="label bad">Restée sur le téléphone</span>
+                            <span class="label bad">{% translate 'Restée sur le téléphone' %}</span>
                         {% elif not uri %}
-                            <span class="label">Pièce absente</span>
+                            <span class="label">{% translate 'Pièce absente' %}</span>
                         {% else %}
                             {% url 'dashboard:facilitators:serve_minio_file' uri as url %}
-                            <a href="{{ url }}" target="_blank" rel="noopener">{% if ".pdf" in uri %}<i class="fa fa-file-pdf"></i> Ouvrir le PDF{% else %}<img src="{{ url }}" alt="{{ attachment.name }}" loading="lazy">{% endif %}</a>
+                            <a href="{{ url }}" target="_blank" rel="noopener">{% if ".pdf" in uri %}<i class="fa fa-file-pdf"></i> {% translate 'Ouvrir le PDF' %}{% else %}<img src="{{ url }}" alt="{{ attachment.name }}" loading="lazy">{% endif %}</a>
                         {% endif %}
                     </li>
                     {% endwith %}
                 {% empty %}
-                    <li class="sub">Aucune pièce jointe</li>
+                    <li class="sub">{% translate 'Aucune pièce jointe' %}</li>
                 {% endfor %}
             </ul>
         </div>
     </details>
     {% endwith %}
 {% empty %}
-    <p>Aucune tâche ne correspond à ces filtres.</p>
+    <p>{% translate 'Aucune tâche ne correspond à ces filtres.' %}</p>
 {% endfor %}
-{% include "common/pager.html" with name="tâche" %}
+{% include "common/pager.html" with name=_("tâche") %}

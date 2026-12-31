@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
 from authentication.permissions import AdminPermissionRequiredMixin
@@ -20,7 +21,7 @@ class MaintenanceMixin(PageMixin, AdminPermissionRequiredMixin):
 
 class CommandListView(MaintenanceMixin, generic.ListView):
     template_name = "maintenance/list.html"
-    title = "Entretien"
+    title = gettext_lazy("Entretien")
     breadcrumb = [{"url": "", "title": title}]
     paginate_by = 20
     # the details are only needed in the page of a run
@@ -52,7 +53,7 @@ class CommandMixin(MaintenanceMixin):
     @property
     def breadcrumb(self):
         return [
-            {"url": LIST_URL, "title": "Entretien"},
+            {"url": LIST_URL, "title": gettext("Entretien")},
             {"url": "", "title": self.title},
         ]
 

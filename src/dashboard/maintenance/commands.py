@@ -10,6 +10,7 @@ from collections import Counter
 from datetime import datetime
 
 from django.contrib.auth.hashers import make_password
+from django.utils.translation import gettext, gettext_lazy
 
 from authentication.models import Facilitator
 from cdd.constants import ADMINISTRATIVE_LEVEL_TYPE
@@ -39,13 +40,13 @@ FIELD_NAMES = {
     "description": "description",
     "order": "position",
     "sql_id": "identifiant",
-    "total_tasks": "nombre de tâches",
-    "phase_name": "nom de la phase",
-    "activity_name": "nom de l'étape",
-    "administrative_level_name": "nom de la localité",
-    "form": "formulaire",
-    "attachments": "liste des pièces",
-    "support_attachments": "pièces acceptées",
+    "total_tasks": gettext_lazy("nombre de tâches"),
+    "phase_name": gettext_lazy("nom de la phase"),
+    "activity_name": gettext_lazy("nom de l'étape"),
+    "administrative_level_name": gettext_lazy("nom de la localité"),
+    "form": gettext_lazy("formulaire"),
+    "attachments": gettext_lazy("liste des pièces"),
+    "support_attachments": gettext_lazy("pièces acceptées"),
 }
 
 
@@ -81,8 +82,8 @@ class AgentsCommand(Command):
 
     def summary(self, form):
         agents = form.cleaned_data["agents"]
-        names = ", ".join(agent.username for agent in agents) or "tous"
-        return f"Agents : {names}"
+        names = ", ".join(agent.username for agent in agents) or gettext("tous")
+        return gettext("Agents : {names}").format(names=names)
 
     def targets(self, options):
         # an agent chosen by name can be a test account
@@ -99,7 +100,7 @@ class AgentsCommand(Command):
     def get_agent(self, target):
         agent = Facilitator.objects.filter(pk=target).first()
         if agent is None:
-            raise AgentError("Cet agent n'existe plus.")
+            raise AgentError(gettext("Cet agent n'existe plus."))
         return agent
 
 
@@ -109,13 +110,13 @@ def level_names(assigned):
 
 class CompleteTasks(AgentsCommand):
     key = "completer-taches"
-    title = "Compléter les tâches"
-    description = (
+    title = gettext_lazy("Compléter les tâches")
+    description = gettext_lazy(
         "Crée les tâches qui manquent aux agents dans leurs localités, par exemple "
         "après l'ajout d'une tâche au processus. Le travail déjà fait est conservé."
     )
-    action = "Compléter les tâches"
-    warning = (
+    action = gettext_lazy("Compléter les tâches")
+    warning = gettext_lazy(
         "Une tâche existante mise à jour est renvoyée au téléphone de l'agent. S'il l'a "
         "aussi modifiée hors ligne, une seule des deux versions est gardée : préférer "
         "un moment où les agents ont envoyé leur travail."
@@ -126,12 +127,13 @@ class CompleteTasks(AgentsCommand):
         return {**super().get_options(form), "update": form.cleaned_data["update"]}
 
     def summary(self, form):
-        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or "toutes"
-        update = "oui" if form.cleaned_data["update"] else "non"
-        return (
-            f"{super().summary(form)} ; tâches : {tasks} ; "
-            f"mise à jour des tâches existantes : {update}"
+        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or gettext(
+            "toutes"
         )
+        update = gettext("oui") if form.cleaned_data["update"] else gettext("non")
+        return gettext(
+            "{summary} ; tâches : {tasks} ; mise à jour des tâches existantes : {update}"
+        ).format(summary=super().summary(form), tasks=tasks, update=update)
 
     def run(self, target, options, write):
         agent = self.get_agent(target)
@@ -142,13 +144,19 @@ class CompleteTasks(AgentsCommand):
         plan = plan_tasks(agent, assigned, tasks, update=options["update"])
         names = level_names(assigned)
         lines = [
-            f"{names[str(doc['administrative_level_id'])]} : créer « {doc['name']} »"
+            gettext("{value} : créer « {name} »").format(
+                value=names[str(doc["administrative_level_id"])], name=doc["name"]
+            )
             for doc in plan.new_tasks
         ]
         for doc, values in plan.changed:
             level = names.get(str(doc.get("administrative_level_id")), "")
-            fields = ", ".join(FIELD_NAMES.get(field, field) for field in values)
-            lines.append(f"{level} : mettre à jour « {doc['name']} » ({fields})")
+            fields = ", ".join(str(FIELD_NAMES.get(field, field)) for field in values)
+            lines.append(
+                gettext("{level} : mettre à jour « {name} » ({fields})").format(
+                    level=level, name=doc["name"], fields=fields
+                )
+            )
         if write:
             plan.write()
             statistics.forget_agent(agent.no_sql_db_name)
@@ -165,26 +173,26 @@ def missing_files(task, absent=True):
         file = (attachment or {}).get("attachment")
         uri = file.get("uri") if isinstance(file, dict) else None
         if uri.startswith("file:") if uri else absent:
-            name = (attachment or {}).get("name") or "pièce"
-            reason = "restée sur le téléphone" if uri else "absente"
+            name = (attachment or {}).get("name") or gettext("pièce")
+            reason = gettext("restée sur le téléphone") if uri else gettext("absente")
             missing.append(f"{name} ({reason})")
     return missing
 
 
 class ReopenTasks(AgentsCommand):
     key = "rouvrir-taches"
-    title = "Rouvrir les tâches sans pièce envoyée"
-    description = (
+    title = gettext_lazy("Rouvrir les tâches sans pièce envoyée")
+    description = gettext_lazy(
         "Remet « non terminée » une tâche terminée dont une pièce jointe est restée sur le "
         "téléphone. Les réponses et les pièces reçues sont conservées."
     )
-    action = "Rouvrir ces tâches"
-    warning = (
+    action = gettext_lazy("Rouvrir ces tâches")
+    warning = gettext_lazy(
         "Le pourcentage des agents concernés va baisser, et ils devront terminer ces "
         "tâches à nouveau. À faire quand les agents ont envoyé leur travail, et après "
         "les avoir prévenus."
     )
-    unit = "tâche(s) à rouvrir"
+    unit = gettext_lazy("tâche(s) à rouvrir")
     form_class = forms.ReopenTasksForm
     dangerous = True
 
@@ -192,12 +200,13 @@ class ReopenTasks(AgentsCommand):
         return {**super().get_options(form), "absent": form.cleaned_data["absent"]}
 
     def summary(self, form):
-        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or "aucune"
-        absent = "oui" if form.cleaned_data["absent"] else "non"
-        return (
-            f"{super().summary(form)} ; tâches exclues : {tasks} ; "
-            f"pièces jamais jointes : {absent}"
+        tasks = ", ".join(t.name for t in form.cleaned_data["tasks"]) or gettext(
+            "aucune"
         )
+        absent = gettext("oui") if form.cleaned_data["absent"] else gettext("non")
+        return gettext(
+            "{summary} ; tâches exclues : {tasks} ; pièces jamais jointes : {absent}"
+        ).format(summary=super().summary(form), tasks=tasks, absent=absent)
 
     def run(self, target, options, write):
         agent = self.get_agent(target)
@@ -240,8 +249,9 @@ def check_forms():
         _, fixes, remarks = repair_form(task.get("form"))
         if fixes:
             yield (
-                f"« {task['name']} » : {len(fixes)} défaut(s) d'affichage, voir "
-                "« Corriger les formulaires des tâches »"
+                gettext(
+                    "« {name} » : {count} défaut(s) d'affichage, voir « Corriger les formulaires des tâches »"
+                ).format(name=task["name"], count=len(fixes))
             )
         for remark in remarks:
             yield f"« {task['name']} » : {remark}"
@@ -249,20 +259,20 @@ def check_forms():
 
 class CheckData(Command):
     key = "verifier-donnees"
-    title = "Vérifier les données"
-    description = (
+    title = gettext_lazy("Vérifier les données")
+    description = gettext_lazy(
         "Compare le processus et les comptes des agents entre MySQL et CouchDB, et "
         "contrôle les formulaires des tâches. "
         "Lecture seule : rien n'est modifié."
     )
-    unit = "différence(s)"
+    unit = gettext_lazy("différence(s)")
     read_only = True
 
     def targets(self, options):
         return [
-            ["process", "Projets, phases, étapes et tâches"],
-            ["forms", "Formulaires des tâches"],
-            ["agents", "Comptes et bases des agents"],
+            ["process", gettext("Projets, phases, étapes et tâches")],
+            ["forms", gettext("Formulaires des tâches")],
+            ["agents", gettext("Comptes et bases des agents")],
         ]
 
     def run(self, target, options, write):
@@ -277,19 +287,19 @@ class CheckData(Command):
 
 class RepairForms(Command):
     key = "corriger-formulaires"
-    title = "Corriger les formulaires des tâches"
-    description = (
+    title = gettext_lazy("Corriger les formulaires des tâches")
+    description = gettext_lazy(
         "Corrige l'affichage des formulaires sur le téléphone : « undefined » après un "
         "libellé, « (optional) » en anglais, libellés jamais affichés dans les listes. Seul le formulaire change : "
         "les réponses, les pièces et l'état des tâches sont conservés."
     )
-    action = "Corriger ces formulaires"
-    warning = (
+    action = gettext_lazy("Corriger ces formulaires")
+    warning = gettext_lazy(
         "Chaque tâche corrigée est renvoyée au téléphone de l'agent. S'il l'a aussi "
         "modifiée hors ligne, une seule des deux versions est gardée : préférer un "
         "moment où les agents ont envoyé leur travail."
     )
-    unit = "formulaire(s) à corriger"
+    unit = gettext_lazy("formulaire(s) à corriger")
     form_class = forms.RepairFormsForm
 
     MODELS = "models"
@@ -299,15 +309,17 @@ class RepairForms(Command):
 
     def summary(self, form):
         scopes = dict(form.fields["scope"].choices)
-        completed = "oui" if form.cleaned_data["completed"] else "non"
-        return f"{scopes[form.cleaned_data['scope']]} ; tâches terminées : {completed}"
+        completed = gettext("oui") if form.cleaned_data["completed"] else gettext("non")
+        return gettext("{value} ; tâches terminées : {completed}").format(
+            value=scopes[form.cleaned_data["scope"]], completed=completed
+        )
 
     def targets(self, options):
         agents, models = Facilitator.objects.all(), []
         if options["scope"] == forms.RepairFormsForm.TEST:
             agents = agents.exclude(pk__in=statistics.real_agents().values("pk"))
         else:
-            models = [[self.MODELS, "Modèles des tâches"]]
+            models = [[self.MODELS, gettext("Modèles des tâches")]]
         return models + [
             [agent.pk, f"{agent.username} ({agent.role})"]
             for agent in agents.order_by("username")
@@ -318,7 +330,7 @@ class RepairForms(Command):
             return self.repair_models(write)
         agent = Facilitator.objects.filter(pk=target).first()
         if agent is None:
-            raise AgentError("Cet agent n'existe plus.")
+            raise AgentError(gettext("Cet agent n'existe plus."))
         in_detail = options["scope"] == forms.RepairFormsForm.TEST
         db = NoSQLClient().get_db(agent.no_sql_db_name)
         changed, lines = [], []
@@ -328,7 +340,11 @@ class RepairForms(Command):
             form, fixes, _ = repair_form(task.get("form"))
             if fixes:
                 changed.append((task, {"form": form}))
-                text = " ; ".join(fixes) if in_detail else f"{len(fixes)} correction(s)"
+                text = (
+                    " ; ".join(fixes)
+                    if in_detail
+                    else gettext("{count} correction(s)").format(count=len(fixes))
+                )
                 level = task.get("administrative_level_name")
                 lines.append(f"{level} : « {task['name']} », {text}")
         if write:
@@ -349,7 +365,11 @@ class RepairForms(Command):
             task.form, fixes, _ = repair_form(task.form)
             if fixes:
                 rows.append(task)
-                lines.append(f"« {task.name} » dans MySQL : {' ; '.join(fixes)}")
+                lines.append(
+                    gettext("« {task} » dans MySQL : {names}").format(
+                        task=task.name, names=" ; ".join(fixes)
+                    )
+                )
         if write:
             TaskPlan(db, [], changed).write()
             # not save(): it would also write the whole document
@@ -359,13 +379,13 @@ class RepairForms(Command):
 
 class CreateTrainingAccounts(Command):
     key = "creer-comptes-formation"
-    title = "Créer des comptes de formation"
-    description = (
+    title = gettext_lazy("Créer des comptes de formation")
+    description = gettext_lazy(
         "Crée des comptes d'essai avec le rôle et les localités d'un agent existant, "
         "sans son travail. Ils ne comptent pas dans les statistiques."
     )
-    action = "Créer ces comptes"
-    unit = "compte(s) à créer"
+    action = gettext_lazy("Créer ces comptes")
+    unit = gettext_lazy("compte(s) à créer")
     form_class = forms.TrainingAccountsForm
 
     def get_options(self, form):
@@ -376,7 +396,9 @@ class CreateTrainingAccounts(Command):
         }
 
     def summary(self, form):
-        return f"Sur le modèle de {form.cleaned_data['model'].username}"
+        return gettext("Sur le modèle de {username}").format(
+            username=form.cleaned_data["model"].username
+        )
 
     def targets(self, options):
         used = Facilitator.objects.filter(username__istartswith="formation")
@@ -392,9 +414,9 @@ class CreateTrainingAccounts(Command):
     def run(self, target, options, write):
         model = Facilitator.objects.filter(pk=options["model"]).first()
         if model is None:
-            raise AgentError("L'agent choisi comme modèle n'existe plus.")
+            raise AgentError(gettext("L'agent choisi comme modèle n'existe plus."))
         if Facilitator.objects.filter(username=target).exists():
-            raise AgentError("Ce nom d'utilisateur est déjà utilisé.")
+            raise AgentError(gettext("Ce nom d'utilisateur est déjà utilisé."))
         assigned = get_agent_doc(model).get("administrative_levels") or []
         levels = len(working_level_ids(model.role, assigned))
         if write:
@@ -411,21 +433,25 @@ class CreateTrainingAccounts(Command):
                 },
                 training_mode=True,
             )
-        return 1, [f"{target} : rôle {model.role}, {levels} localité(s)"]
+        return 1, [
+            gettext("{target} : rôle {role}, {levels} localité(s)").format(
+                target=target, role=model.role, levels=levels
+            )
+        ]
 
 
 class DeleteTrainingAccounts(Command):
     key = "supprimer-comptes-formation"
-    title = "Supprimer des comptes de formation"
-    description = (
+    title = gettext_lazy("Supprimer des comptes de formation")
+    description = gettext_lazy(
         "Supprime les comptes de formation choisis et toutes leurs données. "
         "Les vrais agents ne sont pas proposés."
     )
-    action = "Supprimer définitivement"
-    warning = (
+    action = gettext_lazy("Supprimer définitivement")
+    warning = gettext_lazy(
         "La suppression est définitive : les données ne peuvent pas être reprises."
     )
-    unit = "compte(s) à supprimer"
+    unit = gettext_lazy("compte(s) à supprimer")
     form_class = forms.DeleteTrainingAccountsForm
     dangerous = True
 
@@ -444,7 +470,7 @@ class DeleteTrainingAccounts(Command):
     def run(self, target, options, write):
         agent = Facilitator.objects.filter(training_mode=True, pk=target).first()
         if agent is None:
-            raise AgentError("Ce compte de formation n'existe plus.")
+            raise AgentError(gettext("Ce compte de formation n'existe plus."))
         name = agent.no_sql_db_name
         nsc = NoSQLClient()
         exists = name in nsc.get_dbs()
@@ -455,12 +481,13 @@ class DeleteTrainingAccounts(Command):
             nsc.delete_user(agent.no_sql_user, name if exists else None)
             if pop_failures():
                 # the account stays in the list, to try again
-                raise AgentError("CouchDB n'a pas tout supprimé.")
+                raise AgentError(gettext("CouchDB n'a pas tout supprimé."))
             agent.delete()
             statistics.forget_agent(name)
         return 1, [
-            f"{agent.username} : {sum(count.values())} tâche(s), "
-            f"dont {count[True]} commencée(s)"
+            gettext("{agent} : {value} tâche(s), dont {value2} commencée(s)").format(
+                agent=agent.username, value=sum(count.values()), value2=count[True]
+            )
         ]
 
 
@@ -475,7 +502,7 @@ class PositionsCommand(Command):
         """[(locality, Match)] of the localities without a position."""
         levels = statistics.get_levels()
         if target not in levels:
-            raise AgentError("Cette commune n'existe plus.")
+            raise AgentError(gettext("Cette commune n'existe plus."))
         matches = places.match_commune(levels[target], levels)
         known = set(
             LevelPosition.objects.filter(
@@ -487,14 +514,14 @@ class PositionsCommand(Command):
 
 class FillPositions(PositionsCommand):
     key = "remplir-positions"
-    title = "Remplir les positions des localités"
-    description = (
+    title = gettext_lazy("Remplir les positions des localités")
+    description = gettext_lazy(
         "Cherche les communes, arrondissements et villages dans des sources publiques "
         "(GeoNames et OpenStreetMap, déjà dans l'application) et enregistre une position "
         "approximative quand le lieu est sûr. Une position déjà connue ne change pas."
     )
-    action = "Enregistrer ces positions"
-    unit = "position(s) trouvée(s)"
+    action = gettext_lazy("Enregistrer ces positions")
+    unit = gettext_lazy("position(s) trouvée(s)")
 
     def run(self, target, options, write):
         found = [(level, m.place) for level, m in self.get_missing(target) if m.place]
@@ -512,26 +539,37 @@ class FillPositions(PositionsCommand):
                 ignore_conflicts=True,
             )
         return len(found), [
-            f"{level.name} ({level.type}) : {place.latitude}, {place.longitude}, "
-            f"« {place.names[0]} » dans {place.source}"
+            gettext(
+                "{level} ({type}) : {latitude}, {longitude}, « {value} » dans {source}"
+            ).format(
+                level=level.name,
+                type=gettext(level.type),
+                latitude=place.latitude,
+                longitude=place.longitude,
+                value=place.names[0],
+                source=place.source,
+            )
             for level, place in found
         ]
 
 
 class ListMissingPositions(PositionsCommand):
     key = "localites-sans-position"
-    title = "Localités sans position"
-    description = (
+    title = gettext_lazy("Localités sans position")
+    description = gettext_lazy(
         "Liste les localités qui n'ont pas de position et ce que les sources publiques "
         "en disent. Lecture seule : rien n'est modifié."
     )
-    unit = "localité(s) sans position"
+    unit = gettext_lazy("localité(s) sans position")
     read_only = True
 
     def run(self, target, options, write):
         lines = [
-            f"{level.name} ({level.type}) : "
-            + (match.reason or "trouvée, à enregistrer avec « Remplir les positions »")
+            f"{level.name} ({gettext(level.type)}) : "
+            + (
+                match.reason
+                or gettext("trouvée, à enregistrer avec « Remplir les positions »")
+            )
             for level, match in self.get_missing(target)
         ]
         return len(lines), lines

@@ -1,0 +1,1835 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 10:50+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Unauthorized access with the credentials provided."
+msgstr "Unauthorized access with the credentials provided."
+
+#, python-format
+msgid ""
+"Select a file size less than or equal to %(max_size)s. The selected file size is "
+"%(size)s."
+msgstr ""
+"Select a file size less than or equal to %(max_size)s. The selected file size is "
+"%(size)s."
+
+msgid "Default value: ChangeItNow[code]"
+msgstr "Default value: ChangeItNow[code]"
+
+msgid "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+msgstr "Too many login attempts. Try again in 15 minutes."
+
+msgid "username"
+msgstr "username"
+
+msgid "password"
+msgstr "password"
+
+msgid "code"
+msgstr "code"
+
+msgid "active"
+msgstr "active"
+
+msgid "test mode"
+msgstr "test mode"
+
+msgid "Facilitator"
+msgstr "Facilitator"
+
+msgid "Facilitators"
+msgstr "Agents"
+
+msgid "Administrateur principal"
+msgstr "Main administrator"
+
+msgid "Administrateur"
+msgstr "Administrator"
+
+msgid "Consultation"
+msgstr "Read only"
+
+msgid "Aucun accès"
+msgstr "No access"
+
+msgid "Page not found"
+msgstr "Page not found"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Invalid data. Expected a dictionary, but got {datatype}."
+msgstr "Invalid data. Expected a dictionary, but got {datatype}."
+
+msgid "Unable to log in with provided credentials."
+msgstr "Unable to log in with provided credentials."
+
+msgid "Must include \"username\" and \"password\"."
+msgstr "Must include \"username\" and \"password\"."
+
+msgid "Département"
+msgstr "Department"
+
+msgid "Commune"
+msgstr "Commune"
+
+msgid "Arrondissement"
+msgstr "Arrondissement"
+
+msgid "Village"
+msgstr "Village"
+
+msgid "département"
+msgstr "department"
+
+msgid "commune"
+msgstr "commune"
+
+msgid "arrondissement"
+msgstr "arrondissement"
+
+msgid "village"
+msgstr "village"
+
+msgid "arrondissements"
+msgstr "arrondissements"
+
+msgid "villages"
+msgstr "villages"
+
+msgid "Assistant coordonnateur spécialiste du dcc"
+msgstr "Assistant coordinator, CDD specialist"
+
+msgid "Formateur en gestion à la base"
+msgstr "Grassroots management trainer"
+
+msgid "Superviseur communal"
+msgstr "Commune supervisor"
+
+msgid "Facilitateur technique"
+msgstr "Technical facilitator"
+
+msgid "Facilitateur communautaire"
+msgstr "Community facilitator"
+
+msgid ""
+"Attention : la modification n'a pas été entièrement enregistrée pour l'application "
+"mobile. Réessayez, puis prévenez l'administrateur si le message revient."
+msgstr ""
+"Warning: the change was not completely saved for the mobile application. Try again, "
+"then tell the administrator if the message comes back."
+
+msgid "English"
+msgstr "English"
+
+msgid "French"
+msgstr "French"
+
+msgid "Consultation : voit tout, ne modifie rien"
+msgstr "Read only: sees everything, changes nothing"
+
+msgid "Administrateur : voit et modifie tout"
+msgstr "Administrator: sees and changes everything"
+
+msgid "Rôle"
+msgstr "Role"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Au moins 8 caractères, pas uniquement des chiffres."
+msgstr "At least 8 characters, not only digits."
+
+msgid "Prénoms"
+msgstr "First names"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "E-mail (identifiant de connexion)"
+msgstr "E-mail (used to log in)"
+
+msgid "Compte actif"
+msgstr "Active account"
+
+msgid "Décocher au lieu de supprimer un compte."
+msgstr "Untick instead of deleting an account."
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid "Laisser vide pour le garder."
+msgstr "Leave empty to keep the current one."
+
+msgid "Un compte utilise déjà cet e-mail."
+msgstr "An account already uses this e-mail."
+
+msgid "Comptes du tableau de bord"
+msgstr "Dashboard accounts"
+
+msgid "Compte {email} enregistré."
+msgstr "Account {email} saved."
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
+msgid "Comptes"
+msgstr "Accounts"
+
+msgid "Modifier le compte"
+msgstr "Edit the account"
+
+msgid "Étapes"
+msgstr "Steps"
+
+msgid "Créer une étape"
+msgstr "Create a step"
+
+msgid "Modifier l'étape"
+msgstr "Edit the step"
+
+msgid "Supprimer l'étape"
+msgstr "Delete the step"
+
+msgid "Détail de l'étape"
+msgstr "Step details"
+
+msgid "Certaines tâches n'ont pas pu être enregistrées."
+msgstr "Some tasks could not be saved."
+
+msgid "Le modèle des tâches est incomplet dans CouchDB."
+msgstr "The task model is incomplete in CouchDB."
+
+msgid "La fiche de cet agent est absente de CouchDB."
+msgstr "The record of this agent is missing from CouchDB."
+
+msgid "Cet agent a déjà travaillé : son rôle ne peut plus changer."
+msgstr "This agent has already worked: the role can no longer change."
+
+msgid "Email"
+msgstr "Email"
+
+#, no-python-format
+msgid "30 % ou moins"
+msgstr "30% or less"
+
+msgid "30 à 50 %"
+msgstr "30 to 50%"
+
+msgid "50 à 80 %"
+msgstr "50 to 80%"
+
+msgid "Plus de 80 %"
+msgstr "More than 80%"
+
+msgid "Localité inconnue"
+msgstr "Unknown locality"
+
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+msgid "Autres"
+msgstr "Others"
+
+msgid "Tous les statuts"
+msgstr "All statuses"
+
+msgid "Terminées"
+msgstr "Completed"
+
+msgid "À faire"
+msgstr "To do"
+
+msgid "Pièce non envoyée"
+msgstr "File not sent"
+
+msgid "Localité"
+msgstr "Locality"
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Toutes les localités"
+msgstr "All localities"
+
+msgid "Nom et prénoms"
+msgstr "Full name"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Genre"
+msgstr "Title"
+
+msgid "Confirmation du mot de passe"
+msgstr "Confirm the password"
+
+msgid "Choisissez au moins une localité."
+msgstr "Choose at least one locality."
+
+msgid "La liste des localités est illisible."
+msgstr "The list of localities cannot be read."
+
+msgid "Un agent {role} doit avoir au moins un niveau « {value} »."
+msgstr "An agent {role} must have at least one “{value}” level."
+
+msgid "Les deux mots de passe sont différents."
+msgstr "The two passwords are different."
+
+msgid "Nom d'utilisateur"
+msgstr "Username"
+
+msgid "Ce nom d'utilisateur est déjà utilisé."
+msgstr "This username is already used."
+
+msgid "Une localité n'existe plus."
+msgstr "A locality no longer exists."
+
+msgid ""
+"Un compte désactivé ne peut plus se connecter. Un téléphone déjà connecté continue "
+"d'envoyer son travail."
+msgstr ""
+"A disabled account can no longer log in. A phone which is already logged in keeps "
+"sending its work."
+
+msgid "Le rôle ne peut changer que si l'agent n'a commencé aucune tâche."
+msgstr "The role can only change if the agent has not started any task."
+
+msgid "Fichier Excel (.xlsx)"
+msgstr "Excel file (.xlsx)"
+
+msgid "Ce fichier dépasse 2 Mo."
+msgstr "This file is larger than 2 MB."
+
+msgid "Tous les rôles"
+msgstr "All roles"
+
+msgid "Ce fichier n'est pas un fichier Excel (.xlsx)."
+msgstr "This file is not an Excel file (.xlsx)."
+
+msgid "Colonnes manquantes : "
+msgstr "Missing columns: "
+
+msgid "Le fichier dépasse {MAX_ROWS} lignes."
+msgstr "The file has more than {MAX_ROWS} lines."
+
+msgid "Le fichier ne contient aucune ligne."
+msgstr "The file contains no line."
+
+msgid "ligne {line} : {type_} non renseigné"
+msgstr "line {line}: {type_} is empty"
+
+msgid "ligne {line} : {type_} « {asked} » introuvable"
+msgstr "line {line}: {type_} “{asked}” not found"
+
+msgid " dans {previous}"
+msgstr " in {previous}"
+
+msgid " (peut-être {name})"
+msgstr " (maybe {name})"
+
+msgid "remplir la colonne IDENTIFIANT"
+msgstr "fill in the column IDENTIFIANT"
+
+msgid "plusieurs agents existants portent ce nom : {advice}"
+msgstr "several existing agents have this name: {advice}"
+
+msgid ""
+"{username} porte le même nom avec un autre téléphone : {advice} (« {username} » si "
+"c'est la même personne)"
+msgstr ""
+"{username} has the same name with another phone number: {advice} (“{username}” if it "
+"is the same person)"
+
+msgid "nom non renseigné"
+msgstr "the name is empty"
+
+msgid ""
+"plusieurs téléphones pour ce nom : s'il s'agit de deux personnes, remplir la colonne "
+"IDENTIFIANT"
+msgstr ""
+"several phone numbers for this name: if they are two people, fill in the column "
+"IDENTIFIANT"
+
+msgid "{level} : déjà confié à {names}"
+msgstr "{level}: already assigned to {names}"
+
+msgid "cet agent existe avec le rôle {role}"
+msgstr "this agent exists with the role {role}"
+
+msgid "SEXE : indiquer Masculin ou Féminin"
+msgstr "SEXE: enter Masculin (male) or Féminin (female)"
+
+msgid "identifiant {wanted} déjà pris par un autre agent"
+msgstr "username {wanted} already taken by another agent"
+
+msgid "L'aperçu a expiré : envoyer le fichier de nouveau."
+msgstr "The preview has expired: send the file again."
+
+msgid "Cet agent n'existe plus."
+msgstr "This agent no longer exists."
+
+msgid "L'identifiant {username} est déjà utilisé."
+msgstr "The username {username} is already used."
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Sans activité depuis 3 mois"
+msgstr "No activity for 3 months"
+
+msgid "Depuis 6 mois"
+msgstr "For 6 months"
+
+msgid "Pièces restées sur le téléphone"
+msgstr "Files still on the phone"
+
+msgid "Terminé"
+msgstr "Completed"
+
+msgid "Comptes de test"
+msgstr "Test accounts"
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Zone"
+msgstr "Area"
+
+msgid "Localités"
+msgstr "Localities"
+
+msgid "Progression"
+msgstr "Progress"
+
+msgid "Dernière activité"
+msgstr "Last activity"
+
+msgid "État"
+msgstr "State"
+
+msgid "Fiche de l'agent"
+msgstr "Agent record"
+
+msgid "Tâches terminées par mois"
+msgstr "Tasks completed by month"
+
+msgid "Jours actifs par mois"
+msgstr "Active days by month"
+
+msgid "Create Facilitator"
+msgstr "Create an agent"
+
+msgid "{error} L'agent n'a pas été créé."
+msgstr "{error} The agent has not been created."
+
+msgid "Agent {agent} créé avec ses tâches."
+msgstr "Agent {agent} created with the tasks."
+
+msgid "Importer des agents"
+msgstr "Import agents"
+
+msgid "Edit Facilitator"
+msgstr "Edit the agent"
+
+msgid "Agent {agent} modifié."
+msgstr "Agent {agent} updated."
+
+msgid " {created} tâche(s) ajoutée(s)."
+msgstr " {created} task(s) added."
+
+msgid "Tous les départements"
+msgstr "All departments"
+
+msgid "Toutes les communes"
+msgstr "All communes"
+
+msgid "Tous les arrondissements"
+msgstr "All arrondissements"
+
+msgid "Tous les villages"
+msgstr "All villages"
+
+msgid "Toutes les phases"
+msgstr "All phases"
+
+msgid "Toutes les étapes"
+msgstr "All steps"
+
+msgid "Toutes les tâches"
+msgstr "All tasks"
+
+msgid "Phase"
+msgstr "Phase"
+
+msgid "Étape"
+msgstr "Step"
+
+msgid "Tâche"
+msgstr "Task"
+
+msgid "Another field with the same name is already defined"
+msgstr "Another field with the same name is already defined"
+
+msgid "Another form associated with the task is already defined"
+msgstr "Another form associated with the task is already defined"
+
+msgid "Unique name for the Model"
+msgstr "Unique name for the Model"
+
+msgid "Name of the form"
+msgstr "Name of the form"
+
+msgid "Description of the form"
+msgstr "Description of the form"
+
+msgid "Forms"
+msgstr "Forms"
+
+msgid "Create Form Type"
+msgstr "Create Form Type"
+
+msgid "Form Types"
+msgstr "Form Types"
+
+msgid "Edit Form"
+msgstr "Edit Form"
+
+msgid "Form deleted successfully"
+msgstr "Form deleted successfully"
+
+#, no-python-format
+msgid "50 % ou moins"
+msgstr "50% or less"
+
+msgid "80 à 90 %"
+msgstr "80 to 90%"
+
+msgid "Plus de 90 %"
+msgstr "More than 90%"
+
+msgid "Agents inactifs depuis 3 mois"
+msgstr "Agents inactive for 3 months"
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "3 ou 4"
+msgstr "3 or 4"
+
+msgid "5 et plus"
+msgstr "5 or more"
+
+msgid "Pièces non envoyées"
+msgstr "Files not sent"
+
+msgid "Aucune"
+msgstr "None"
+
+msgid "1 à 50"
+msgstr "1 to 50"
+
+msgid "51 à 100"
+msgstr "51 to 100"
+
+msgid "101 à 200"
+msgstr "101 to 200"
+
+msgid "Plus de 200"
+msgstr "More than 200"
+
+msgid "introuvable"
+msgstr "not found"
+
+msgid "nom seulement ressemblant : {names}"
+msgstr "only a similar name: {names}"
+
+msgid "plusieurs localités de la commune ont ce nom"
+msgstr "several localities of the commune have this name"
+
+msgid "{count} lieux possibles, éloignés l'un de l'autre"
+msgstr "{count} possible places, far from each other"
+
+msgid "lieu trop loin de son arrondissement"
+msgstr "place too far from its arrondissement"
+
+msgid "nombre de tâches"
+msgstr "number of tasks"
+
+msgid "nom de la phase"
+msgstr "name of the phase"
+
+msgid "nom de l'étape"
+msgstr "name of the step"
+
+msgid "nom de la localité"
+msgstr "name of the locality"
+
+msgid "formulaire"
+msgstr "form"
+
+msgid "liste des pièces"
+msgstr "list of files"
+
+msgid "pièces acceptées"
+msgstr "accepted files"
+
+msgid "tous"
+msgstr "all"
+
+msgid "Agents : {names}"
+msgstr "Agents: {names}"
+
+msgid "Compléter les tâches"
+msgstr "Complete the tasks"
+
+msgid ""
+"Crée les tâches qui manquent aux agents dans leurs localités, par exemple après "
+"l'ajout d'une tâche au processus. Le travail déjà fait est conservé."
+msgstr ""
+"Creates the tasks that agents lack in their localities, for example after a task is "
+"added to the process. The work already done is kept."
+
+msgid ""
+"Une tâche existante mise à jour est renvoyée au téléphone de l'agent. S'il l'a aussi "
+"modifiée hors ligne, une seule des deux versions est gardée : préférer un moment où "
+"les agents ont envoyé leur travail."
+msgstr ""
+"An existing task that is updated is sent again to the agent's phone. If it was also "
+"changed offline, only one of the two versions is kept: prefer a time when the agents "
+"have sent their work."
+
+msgid "toutes"
+msgstr "all"
+
+msgid "oui"
+msgstr "yes"
+
+msgid "non"
+msgstr "no"
+
+msgid "{summary} ; tâches : {tasks} ; mise à jour des tâches existantes : {update}"
+msgstr "{summary}; tasks: {tasks}; update of the existing tasks: {update}"
+
+msgid "{value} : créer « {name} »"
+msgstr "{value}: create “{name}”"
+
+msgid "{level} : mettre à jour « {name} » ({fields})"
+msgstr "{level}: update “{name}” ({fields})"
+
+msgid "pièce"
+msgstr "file"
+
+msgid "restée sur le téléphone"
+msgstr "still on the phone"
+
+msgid "absente"
+msgstr "missing"
+
+msgid "Rouvrir les tâches sans pièce envoyée"
+msgstr "Reopen the tasks without a sent file"
+
+msgid ""
+"Remet « non terminée » une tâche terminée dont une pièce jointe est restée sur le "
+"téléphone. Les réponses et les pièces reçues sont conservées."
+msgstr ""
+"Sets back to “not completed” a completed task with an attached file still on the "
+"phone. The answers and the received files are kept."
+
+msgid "Rouvrir ces tâches"
+msgstr "Reopen these tasks"
+
+msgid ""
+"Le pourcentage des agents concernés va baisser, et ils devront terminer ces tâches à "
+"nouveau. À faire quand les agents ont envoyé leur travail, et après les avoir "
+"prévenus."
+msgstr ""
+"The percentage of these agents will go down, and they will have to complete these "
+"tasks again. Do it when the agents have sent their work, and after telling them."
+
+msgid "tâche(s) à rouvrir"
+msgstr "task(s) to reopen"
+
+msgid "aucune"
+msgstr "none"
+
+msgid "{summary} ; tâches exclues : {tasks} ; pièces jamais jointes : {absent}"
+msgstr "{summary}; excluded tasks: {tasks}; files never attached: {absent}"
+
+msgid ""
+"« {name} » : {count} défaut(s) d'affichage, voir « Corriger les formulaires des tâches"
+" »"
+msgstr "“{name}”: {count} display defect(s), see “Fix the task forms”"
+
+msgid "Vérifier les données"
+msgstr "Check the data"
+
+msgid ""
+"Compare le processus et les comptes des agents entre MySQL et CouchDB, et contrôle les"
+" formulaires des tâches. Lecture seule : rien n'est modifié."
+msgstr ""
+"Compares the process and the agent accounts between MySQL and CouchDB, and checks the "
+"task forms. Read only: nothing is changed."
+
+msgid "différence(s)"
+msgstr "difference(s)"
+
+msgid "Projets, phases, étapes et tâches"
+msgstr "Projects, phases, steps and tasks"
+
+msgid "Formulaires des tâches"
+msgstr "Task forms"
+
+msgid "Comptes et bases des agents"
+msgstr "Accounts and databases of the agents"
+
+msgid "Corriger les formulaires des tâches"
+msgstr "Fix the task forms"
+
+msgid ""
+"Corrige l'affichage des formulaires sur le téléphone : « undefined » après un libellé,"
+" « (optional) » en anglais, libellés jamais affichés dans les listes. Seul le "
+"formulaire change : les réponses, les pièces et l'état des tâches sont conservés."
+msgstr ""
+"Fixes the display of the forms on the phone: “undefined” after a label, “(optional)” "
+"in English, labels never shown in the lists. Only the form changes: the answers, the "
+"files and the state of the tasks are kept."
+
+msgid "Corriger ces formulaires"
+msgstr "Fix these forms"
+
+msgid ""
+"Chaque tâche corrigée est renvoyée au téléphone de l'agent. S'il l'a aussi modifiée "
+"hors ligne, une seule des deux versions est gardée : préférer un moment où les agents "
+"ont envoyé leur travail."
+msgstr ""
+"Each fixed task is sent again to the agent's phone. If it was also changed offline, "
+"only one of the two versions is kept: prefer a time when the agents have sent their "
+"work."
+
+msgid "formulaire(s) à corriger"
+msgstr "form(s) to fix"
+
+msgid "{value} ; tâches terminées : {completed}"
+msgstr "{value}; completed tasks: {completed}"
+
+msgid "Modèles des tâches"
+msgstr "Task models"
+
+msgid "{count} correction(s)"
+msgstr "{count} fix(es)"
+
+msgid "« {task} » dans MySQL : {names}"
+msgstr "“{task}” in MySQL: {names}"
+
+msgid "Créer des comptes de formation"
+msgstr "Create training accounts"
+
+msgid ""
+"Crée des comptes d'essai avec le rôle et les localités d'un agent existant, sans son "
+"travail. Ils ne comptent pas dans les statistiques."
+msgstr ""
+"Creates trial accounts with the role and the localities of an existing agent, without "
+"the work done. They are not counted in the statistics."
+
+msgid "Créer ces comptes"
+msgstr "Create these accounts"
+
+msgid "compte(s) à créer"
+msgstr "account(s) to create"
+
+msgid "Sur le modèle de {username}"
+msgstr "Based on {username}"
+
+msgid "L'agent choisi comme modèle n'existe plus."
+msgstr "The agent chosen as a model no longer exists."
+
+msgid "{target} : rôle {role}, {levels} localité(s)"
+msgstr "{target}: role {role}, {levels} localities"
+
+msgid "Supprimer des comptes de formation"
+msgstr "Delete training accounts"
+
+msgid ""
+"Supprime les comptes de formation choisis et toutes leurs données. Les vrais agents ne"
+" sont pas proposés."
+msgstr ""
+"Deletes the chosen training accounts and all their data. Real agents are not listed."
+
+msgid "Supprimer définitivement"
+msgstr "Delete permanently"
+
+msgid "La suppression est définitive : les données ne peuvent pas être reprises."
+msgstr "The deletion is permanent: the data cannot be recovered."
+
+msgid "compte(s) à supprimer"
+msgstr "account(s) to delete"
+
+msgid "Ce compte de formation n'existe plus."
+msgstr "This training account no longer exists."
+
+msgid "CouchDB n'a pas tout supprimé."
+msgstr "CouchDB has not deleted everything."
+
+msgid "{agent} : {value} tâche(s), dont {value2} commencée(s)"
+msgstr "{agent}: {value} task(s), {value2} of them started"
+
+msgid "Cette commune n'existe plus."
+msgstr "This commune no longer exists."
+
+msgid "Remplir les positions des localités"
+msgstr "Fill in the positions of the localities"
+
+msgid ""
+"Cherche les communes, arrondissements et villages dans des sources publiques (GeoNames"
+" et OpenStreetMap, déjà dans l'application) et enregistre une position approximative "
+"quand le lieu est sûr. Une position déjà connue ne change pas."
+msgstr ""
+"Looks for the communes, arrondissements and villages in public sources (GeoNames and "
+"OpenStreetMap, already in the application) and saves an approximate position when the "
+"place is certain. A position already known does not change."
+
+msgid "Enregistrer ces positions"
+msgstr "Save these positions"
+
+msgid "position(s) trouvée(s)"
+msgstr "position(s) found"
+
+msgid "{level} ({type}) : {latitude}, {longitude}, « {value} » dans {source}"
+msgstr "{level} ({type}): {latitude}, {longitude}, “{value}” in {source}"
+
+msgid "Localités sans position"
+msgstr "Localities without a position"
+
+msgid ""
+"Liste les localités qui n'ont pas de position et ce que les sources publiques en "
+"disent. Lecture seule : rien n'est modifié."
+msgstr ""
+"Lists the localities which have no position and what the public sources say about "
+"them. Read only: nothing is changed."
+
+msgid "localité(s) sans position"
+msgstr "localities without a position"
+
+msgid "trouvée, à enregistrer avec « Remplir les positions »"
+msgstr "found, to be saved with “Fill in the positions”"
+
+msgid "Agents"
+msgstr "Agents"
+
+msgid "Vide : tous les agents, sauf les comptes de test et de formation."
+msgstr "Empty: all agents, except the test and training accounts."
+
+msgid "Mettre aussi à jour les tâches existantes (noms, formulaires, pièces)"
+msgstr "Also update the existing tasks (names, forms, files)"
+
+msgid "Seulement ces tâches"
+msgstr "Only these tasks"
+
+msgid "Vide : toutes les tâches du rôle de l'agent."
+msgstr "Empty: all the tasks of the agent's role."
+
+msgid "Rouvrir aussi les tâches dont une pièce n'a jamais été jointe"
+msgstr "Also reopen the tasks with a file that was never attached"
+
+msgid "Beaucoup de tâches : certaines pièces sont peut-être facultatives."
+msgstr "Many tasks: some files may be optional."
+
+msgid "Sauf ces tâches"
+msgstr "Except these tasks"
+
+msgid "Par exemple celles où une pièce est facultative."
+msgstr "For example the ones where a file is optional."
+
+msgid "Pour qui"
+msgstr "For whom"
+
+msgid "Comptes de test et de formation seulement, pour vérifier"
+msgstr "Test and training accounts only, to check"
+
+msgid "Modèles des tâches et tous les agents"
+msgstr "Task models and all agents"
+
+msgid "Commencez par les comptes de test et regardez le résultat sur un téléphone."
+msgstr "Start with the test accounts and look at the result on a phone."
+
+msgid "Corriger aussi les tâches déjà terminées"
+msgstr "Also fix the tasks already completed"
+
+msgid "Sans cette option, seules les tâches à faire sont renvoyées aux téléphones."
+msgstr "Without this option, only the tasks to do are sent again to the phones."
+
+msgid "Même rôle et mêmes localités que"
+msgstr "Same role and same localities as"
+
+msgid "Nombre de comptes"
+msgstr "Number of accounts"
+
+msgid "Mot de passe de ces comptes"
+msgstr "Password of these accounts"
+
+msgid "Comptes de formation"
+msgstr "Training accounts"
+
+msgid "Cette vérification ne modifie rien."
+msgstr "This check changes nothing."
+
+msgid "L'essai n'est pas terminé."
+msgstr "The trial is not finished."
+
+msgid "L'essai a été fait par un autre compte : refaites-le avec le vôtre."
+msgstr "The trial was made by another account: do it again with yours."
+
+msgid "Cet essai a déjà été exécuté."
+msgstr "This trial has already been applied."
+
+msgid "Cet essai date de plus d'une heure : refaites-le."
+msgstr "This trial is more than one hour old: do it again."
+
+msgid "Il n'y a rien à faire."
+msgstr "There is nothing to do."
+
+msgid "Une autre commande est en cours. Réessayez quand elle sera terminée."
+msgstr "Another command is running. Try again when it is finished."
+
+msgid "Erreur du serveur, rien n'est confirmé pour cette ligne."
+msgstr "Server error, nothing is confirmed for this line."
+
+msgid "Entretien"
+msgstr "Maintenance"
+
+msgid "En cours"
+msgstr "Running"
+
+msgid "Interrompu"
+msgstr "Stopped"
+
+msgid "Approximative"
+msgstr "Approximate"
+
+msgid "Validée"
+msgstr "Validated"
+
+msgid "Phases"
+msgstr "Phases"
+
+msgid "Créer une phase"
+msgstr "Create a phase"
+
+msgid "Modifier la phase"
+msgstr "Edit the phase"
+
+msgid "Supprimer la phase"
+msgstr "Delete the phase"
+
+msgid "Détail de la phase"
+msgstr "Phase details"
+
+msgid "phase(s)"
+msgstr "phase(s)"
+
+msgid "étape(s)"
+msgstr "step(s)"
+
+msgid "tâche(s)"
+msgstr "task(s)"
+
+msgid "Ce nom est déjà utilisé."
+msgstr "This name is already used."
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Responsable"
+msgstr "In charge"
+
+msgid "Projets"
+msgstr "Projects"
+
+msgid "Créer un projet"
+msgstr "Create a project"
+
+msgid "Modifier le projet"
+msgstr "Edit the project"
+
+msgid "Supprimer le projet"
+msgstr "Delete the project"
+
+msgid "Tâches"
+msgstr "Tasks"
+
+msgid "Créer une tâche"
+msgstr "Create a task"
+
+msgid "Modifier la tâche"
+msgstr "Edit the task"
+
+msgid "Supprimer la tâche"
+msgstr "Delete the task"
+
+msgid "Détail de la tâche"
+msgstr "Task details"
+
+msgid "Dernière connexion"
+msgstr "Last login"
+
+msgid "Désactivé"
+msgstr "Disabled"
+
+msgid "Jamais connecté"
+msgstr "Never logged in"
+
+msgid "Éditer"
+msgstr "Edit"
+
+msgid "Numéro"
+msgstr "Number"
+
+msgid "Projet"
+msgstr "Project"
+
+msgid "Aucune tâche."
+msgstr "No task."
+
+msgid "Voir toutes les tâches"
+msgstr "See all tasks"
+
+msgid "Aucune étape."
+msgstr "No step."
+
+msgid "Log in"
+msgstr "Log in"
+
+msgid "Projet COSO"
+msgstr "COSO project"
+
+msgid "Suivi du développement conduit par les communautés"
+msgstr "Monitoring of community-driven development"
+
+msgid "BAD REQUEST"
+msgstr "BAD REQUEST"
+
+msgid "The server could not understand the request due to invalid syntax."
+msgstr "The server could not understand the request due to invalid syntax."
+
+msgid "Access Denied"
+msgstr "Access Denied"
+
+msgid "Full authentication is required to access this resource."
+msgstr "Full authentication is required to access this resource."
+
+msgid "Sorry but we couldn't find this page"
+msgstr "Sorry but we couldn't find this page"
+
+msgid "This page you are looking for does not exist."
+msgstr "This page you are looking for does not exist."
+
+msgid "Internal Server Error"
+msgstr "Internal Server Error"
+
+msgid ""
+"We track these errors automatically, but if the problem persists feel free to contact "
+"us. In the meantime, try refreshing."
+msgstr ""
+"We track these errors automatically, but if the problem persists feel free to contact "
+"us. In the meantime, try refreshing."
+
+msgid "Effacer les filtres"
+msgstr "Clear the filters"
+
+msgid "Votre compte n'a pas accès au tableau de bord"
+msgstr "Your account has no access to the dashboard"
+
+msgid "Demandez à un administrateur de lui donner un rôle."
+msgstr "Ask an administrator to give it a role."
+
+msgid "Se déconnecter"
+msgstr "Log out"
+
+msgid "Précédent"
+msgstr "Previous"
+
+msgid "Suivant"
+msgstr "Next"
+
+msgid "Carte par commune"
+msgstr "Map by commune"
+
+#, python-format
+msgid "Carte : %(label)s, mêmes chiffres que le tableau"
+msgstr "Map: %(label)s, same figures as the table"
+
+msgid "(position approximative)"
+msgstr "(approximate position)"
+
+msgid "Aucune tâche"
+msgstr "No task"
+
+msgid "Un point par village, position approximative en pointillé."
+msgstr "One dot per village, dashed when the position is approximate."
+
+#, python-format
+msgid "%(n)s village sans position connue."
+msgid_plural "%(n)s villages sans position connue."
+msgstr[0] "%(n)s village without a known position."
+msgstr[1] "%(n)s villages without a known position."
+
+msgid "Choisissez une commune pour voir ses villages."
+msgstr "Choose a commune to see its villages."
+
+msgid "Inactifs"
+msgstr "Inactive"
+
+msgid "Pièces"
+msgstr "Files"
+
+#, python-format
+msgid "%(n)s agent inactif sur %(total)s"
+msgid_plural "%(n)s agents inactifs sur %(total)s"
+msgstr[0] "%(n)s inactive agent out of %(total)s"
+msgstr[1] "%(n)s inactive agents out of %(total)s"
+
+#, python-format
+msgid "%(n)s pièce non envoyée"
+msgid_plural "%(n)s pièces non envoyées"
+msgstr[0] "%(n)s file not sent"
+msgstr[1] "%(n)s files not sent"
+
+msgid "aucune tâche"
+msgstr "no task"
+
+#, python-format
+msgid ""
+"Les données de %(n)s agent(s) n'ont pas pu être lues : les chiffres sont incomplets."
+msgstr "The data of %(n)s agent(s) could not be read: the figures are incomplete."
+
+#, python-format
+msgid "%(value)s %% des tâches sont terminées"
+msgstr "%(value)s%% of the tasks are completed"
+
+#, python-format
+msgid "%(done)s sur %(total)s"
+msgstr "%(done)s out of %(total)s"
+
+msgid "tous les départements"
+msgstr "all departments"
+
+msgid "Villages"
+msgstr "Villages"
+
+msgid "agents actifs ces 30 derniers jours"
+msgstr "agents active in the last 30 days"
+
+msgid "Voir les agents"
+msgstr "See the agents"
+
+msgid "agents qui ont tout terminé"
+msgstr "agents who have completed everything"
+
+msgid "sans activité depuis 3 mois"
+msgstr "without activity for 3 months"
+
+msgid "sans activité depuis 6 mois"
+msgstr "without activity for 6 months"
+
+#, python-format
+msgid "agents à 30 %% ou moins"
+msgstr "agents at 30%% or less"
+
+msgid "pièces restées sur un téléphone"
+msgstr "files still on a phone"
+
+msgid "Progression par localité"
+msgstr "Progress by locality"
+
+msgid "FC (villages)"
+msgstr "FC (villages)"
+
+msgid "SC (arrondissements)"
+msgstr "SC (arrondissements)"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Agents selon leur progression"
+msgstr "Agents by progress"
+
+#, python-format
+msgid ""
+"Dont %(n)s agent à 100 %%. La progression porte sur toutes les localités de l'agent."
+msgid_plural ""
+"Dont %(n)s agents à 100 %%. La progression porte sur toutes les localités de l'agent."
+msgstr[0] ""
+"Including %(n)s agent at 100%%. The progress covers all the localities of the agent."
+msgstr[1] ""
+"Including %(n)s agents at 100%%. The progress covers all the localities of the agent."
+
+msgid "Agents actifs par mois"
+msgstr "Active agents by month"
+
+msgid "12 derniers mois"
+msgstr "Last 12 months"
+
+msgid "aucun"
+msgstr "none"
+
+msgid "Tableau de tous les mois, hommes et femmes"
+msgstr "Table of all months, men and women"
+
+msgid "Mois"
+msgstr "Month"
+
+msgid "SC (masculin)"
+msgstr "SC (male)"
+
+msgid "SC (féminin)"
+msgstr "SC (female)"
+
+msgid "FC (masculin)"
+msgstr "FC (male)"
+
+msgid "FC (féminin)"
+msgstr "FC (female)"
+
+msgid "Aucune activité sur les 12 derniers mois."
+msgstr "No activity in the last 12 months."
+
+#, python-format
+msgid "Travail sur une tâche : %(day)s."
+msgstr "Work on a task: %(day)s."
+
+#, python-format
+msgid "Connexion ou ouverture de l'application : %(day)s."
+msgstr "Login or opening of the application: %(day)s."
+
+#, python-format
+msgid "Détail des %(n)s mois actifs"
+msgstr "Details of the %(n)s active months"
+
+msgid "Tâches terminées"
+msgstr "Tasks completed"
+
+msgid "Jours actifs"
+msgstr "Active days"
+
+msgid ""
+"Un jour est actif si l'agent s'est connecté, a ouvert l'application ou a travaillé sur"
+" une tâche."
+msgstr ""
+"A day is active if the agent logged in, opened the application or worked on a task."
+
+msgid ""
+"La version 1.0.0 de l'application ne signale que les connexions, pas les ouvertures."
+msgstr "Version 1.0.0 of the application only reports logins, not openings."
+
+msgid "Add administrative levels"
+msgstr "Add administrative levels"
+
+msgid "ADD"
+msgstr "ADD"
+
+msgid "SAVE"
+msgstr "SAVE"
+
+msgid "Click to select location"
+msgstr "Click to select location"
+
+msgid "Données non lues"
+msgstr "Data not read"
+
+msgid "✓ Terminé"
+msgstr "✓ Completed"
+
+#, python-format
+msgid "Inactif %(n)s mois"
+msgstr "Inactive for %(n)s months"
+
+msgid "Jamais actif"
+msgstr "Never active"
+
+msgid "Compte désactivé"
+msgstr "Account disabled"
+
+msgid "Aucun agent ne correspond à ces filtres."
+msgstr "No agent matches these filters."
+
+msgid "agent"
+msgstr "agent"
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Vérifier le fichier"
+msgstr "Check the file"
+
+msgid "Télécharger le modèle"
+msgstr "Download the template"
+
+msgid ""
+"Une ligne par localité. La vérification n'enregistre rien : les agents sont créés "
+"après votre confirmation."
+msgstr ""
+"One line per locality. The check saves nothing: the agents are created after your "
+"confirmation."
+
+msgid "à créer,"
+msgstr "to create,"
+
+msgid "déjà existant(s),"
+msgstr "already existing,"
+
+msgid "à corriger (ignoré(s) si vous continuez)."
+msgstr "to correct (ignored if you continue)."
+
+msgid "Mot de passe des nouveaux comptes"
+msgstr "Password of the new accounts"
+
+msgid "Un mot de passe différent pour chaque agent (recommandé)"
+msgstr "A different password for each agent (recommended)"
+
+msgid "Le même pour tous :"
+msgstr "The same for everyone:"
+
+msgid "Un mot de passe se change ensuite dans la page « Éditer » de l'agent."
+msgstr "A password can be changed later in the “Edit” page of the agent."
+
+#, python-format
+msgid "Enregistrer %(n)s agent(s) %(role)s"
+msgstr "Save %(n)s agent(s) %(role)s"
+
+msgid "Télécharger les mots de passe"
+msgstr "Download the passwords"
+
+msgid "Identifiant"
+msgstr "Username"
+
+#, python-format
+msgid "ligne(s) %(lines)s"
+msgstr "line(s) %(lines)s"
+
+msgid "À corriger"
+msgstr "To correct"
+
+msgid "Existe déjà, rien à ajouter"
+msgstr "Already exists, nothing to add"
+
+msgid "Existe déjà, localités à ajouter"
+msgstr "Already exists, localities to add"
+
+msgid "À créer"
+msgstr "To create"
+
+msgid "Saisir le mot de passe commun."
+msgstr "Enter the common password."
+
+msgid "Enregistrement"
+msgstr "Saving"
+
+msgid "Réponse illisible du serveur : vérifier cet agent dans la liste."
+msgstr "Unreadable answer from the server: check this agent in the list."
+
+msgid "Échec :"
+msgstr "Failure:"
+
+msgid "Créé, mot de passe :"
+msgstr "Created, password:"
+
+msgid "Localités ajoutées, tâches créées :"
+msgstr "Localities added, tasks created:"
+
+msgid "Agents enregistrés :"
+msgstr "Agents saved:"
+
+msgid "Échecs :"
+msgstr "Failures:"
+
+msgid ""
+"Téléchargez les mots de passe avant de quitter la page : ils ne seront plus affichés."
+msgstr "Download the passwords before leaving the page: they will not be shown again."
+
+msgid "Importer un fichier Excel"
+msgstr "Import an Excel file"
+
+msgid "Créer un agent"
+msgstr "Create an agent"
+
+msgid "Nom, identifiant ou localité"
+msgstr "Name, username or locality"
+
+msgid "Rechercher un agent"
+msgstr "Search for an agent"
+
+msgid "Code agent"
+msgstr "Agent code"
+
+msgid "Compte"
+msgstr "Account"
+
+msgid "Actif,Désactivé"
+msgstr "Active,Disabled"
+
+#, python-format
+msgid "%(done)s tâches terminées sur %(total)s"
+msgstr "%(done)s tasks completed out of %(total)s"
+
+msgid "Les données de cet agent n'ont pas pu être lues."
+msgstr "The data of this agent could not be read."
+
+msgid "À vérifier"
+msgstr "To check"
+
+#, python-format
+msgid "Aucune activité depuis plus de %(n)s mois (dernière : %(day)s)."
+msgstr "No activity for more than %(n)s months (last one: %(day)s)."
+
+msgid "Aucune activité connue."
+msgstr "No known activity."
+
+#, python-format
+msgid "%(n)s pièce jointe encore sur le téléphone, jamais envoyée."
+msgid_plural "%(n)s pièces jointes encore sur le téléphone, jamais envoyées."
+msgstr[0] "%(n)s attached file still on the phone, never sent."
+msgstr[1] "%(n)s attached files still on the phone, never sent."
+
+msgid "✓ Terminée"
+msgstr "✓ Completed"
+
+msgid "Terminée le"
+msgstr "Completed on"
+
+msgid "Restée sur le téléphone"
+msgstr "Still on the phone"
+
+msgid "Pièce absente"
+msgstr "File missing"
+
+msgid "Ouvrir le PDF"
+msgstr "Open the PDF"
+
+msgid "Aucune pièce jointe"
+msgstr "No attached file"
+
+msgid "Aucune tâche ne correspond à ces filtres."
+msgstr "No task matches these filters."
+
+msgid "tâche"
+msgstr "task"
+
+msgid "Facilitator not assigned"
+msgstr "Facilitator not assigned"
+
+msgid "Tel"
+msgstr "Tel"
+
+msgid "Add Form"
+msgstr "Add Form"
+
+msgid "Add Field"
+msgstr "Add Field"
+
+msgid "DELETE"
+msgstr "DELETE"
+
+msgid "Delete this field?"
+msgstr "Delete this field?"
+
+msgid "Close"
+msgstr "Close"
+
+msgid "Yes, Delete"
+msgstr "Yes, Delete"
+
+msgid "Add More"
+msgstr "Add More"
+
+msgid "Submit"
+msgstr "Submit"
+
+msgid "Form Name"
+msgstr "Form Name"
+
+msgid "Couch Id"
+msgstr "Couch Id"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Create Form"
+msgstr "Create Form"
+
+msgid "Search by name"
+msgstr "Search by name"
+
+msgid "Update Form"
+msgstr "Update Form"
+
+msgid "Fields"
+msgstr "Fields"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Copyright"
+msgstr "Copyright"
+
+msgid "All rights reserved"
+msgstr "All rights reserved"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Menu principal"
+msgstr "Main menu"
+
+msgid "Suivi"
+msgstr "Monitoring"
+
+msgid "Évolution par zone"
+msgstr "Progress by area"
+
+msgid "Processus"
+msgstr "Process"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid ""
+"Les données n'ont pas pu être chargées. Vérifiez la connexion, puis rechargez la page."
+msgstr "The data could not be loaded. Check the connection, then reload the page."
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Faire un essai, sans rien écrire"
+msgstr "Make a trial, without writing anything"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid ""
+"Chaque commande commence par un essai qui n'écrit rien. Vous lisez le résultat, puis "
+"vous confirmez."
+msgstr ""
+"Each command starts with a trial which writes nothing. You read the result, then you "
+"confirm."
+
+msgid "Préparer"
+msgstr "Prepare"
+
+msgid "Lancer la vérification"
+msgstr "Start the check"
+
+msgid "Faire un essai"
+msgstr "Make a trial"
+
+msgid "Journal"
+msgstr "Log"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Commande"
+msgstr "Command"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Par"
+msgstr "By"
+
+msgid "Résultat"
+msgstr "Result"
+
+msgid "Essai,Exécution"
+msgstr "Trial,Execution"
+
+#, python-format
+msgid "%(n)s erreur"
+msgid_plural "%(n)s erreurs"
+msgstr[0] "%(n)s error"
+msgstr[1] "%(n)s errors"
+
+msgid "Aucune commande lancée."
+msgstr "No command started."
+
+msgid "Plus récentes"
+msgstr "Newer"
+
+msgid "Plus anciennes"
+msgstr "Older"
+
+msgid "Vérification"
+msgstr "Check"
+
+msgid "Essai : rien n'a été écrit"
+msgstr "Trial: nothing was written"
+
+msgid "Exécution"
+msgstr "Execution"
+
+msgid "Gardez cette page ouverte jusqu'à la fin."
+msgstr "Keep this page open until the end."
+
+msgid "changement(s) enregistré(s)"
+msgstr "change(s) saved"
+
+#, python-format
+msgid "%(n)s élément(s) examiné(s), %(errors)s erreur(s)."
+msgstr "%(n)s item(s) examined, %(errors)s error(s)."
+
+#, python-format
+msgid ""
+"Interrompu avant la fin : %(n)s élément(s) non traité(s). Refaites un essai pour "
+"continuer."
+msgstr ""
+"Stopped before the end: %(n)s item(s) not treated. Make another trial to continue."
+
+msgid "Voir l'exécution"
+msgstr "See the execution"
+
+msgid "Voir l'essai"
+msgstr "See the trial"
+
+msgid "Rien à signaler."
+msgstr "Nothing to report."
+
+msgid "Connexion perdue. Rechargez la page pour continuer."
+msgstr "Connection lost. Reload the page to continue."
+
+msgid "Aucune phase."
+msgstr "No phase."
+
+msgid "Monter"
+msgstr "Move up"
+
+msgid "Descendre"
+msgstr "Move down"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+#, python-format
+msgid "Supprimer définitivement « %(name)s » ?"
+msgstr "Permanently delete “%(name)s”?"
+
+msgid "Seront aussi supprimées :"
+msgstr "Will also be deleted:"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Aucun projet."
+msgstr "No project."
+
+msgid "Nom de la tâche"
+msgstr "Name of the task"
+
+msgid "Rechercher une tâche"
+msgstr "Search for a task"
+
+#, python-format
+msgid "%(n)s tâche"
+msgid_plural "%(n)s tâches"
+msgstr[0] "%(n)s task"
+msgstr[1] "%(n)s tasks"
+
+msgid ""
+"Cette tâche est absente de CouchDB : son formulaire et ses pièces ne peuvent pas être "
+"lus."
+msgstr "This task is missing from CouchDB: its form and its files cannot be read."
+
+msgid "Formulaire"
+msgstr "Form"
+
+msgid "Question"
+msgstr "Question"
+
+msgid "Réponse"
+msgstr "Answer"
+
+msgid "Facultatif"
+msgstr "Optional"
+
+msgid "Aucune question dans cette tâche."
+msgstr "No question in this task."
+
+msgid "Pièces demandées"
+msgstr "Requested files"
+
+msgid "Aucune pièce."
+msgstr "No file."
+
+msgid "Aucun agent"
+msgstr "No agent"
+
+#, python-format
+msgid "%(n)s agent"
+msgid_plural "%(n)s agents"
+msgstr[0] "%(n)s agent"
+msgstr[1] "%(n)s agents"
+
+msgid "Localités au-dessus"
+msgstr "Localities above"
+
+msgid "Bénin"
+msgstr "Benin"
+
+msgid "Aucune tâche avec ce filtre."
+msgstr "No task with this filter."
+
+#, python-format
+msgid "Localités de %(name)s"
+msgstr "Localities of %(name)s"
+
+#, python-format
+msgid "Tâches de %(name)s"
+msgstr "Tasks of %(name)s"
+
+msgid "Agent affecté"
+msgstr "Assigned agent"
+
+#, python-format
+msgid "Tâche %(id)s (absente du modèle)"
+msgstr "Task %(id)s (missing from the model)"
+
+msgid "Non terminée"
+msgstr "Not completed"
+
+msgid "Aucune tâche avec ce statut."
+msgstr "No task with this status."
+
+msgid "jamais"
+msgstr "never"
+
+msgid "aujourd'hui"
+msgstr "today"
+
+msgid "hier"
+msgstr "yesterday"
+
+msgid "il y a {days} jours"
+msgstr "{days} days ago"
+
+msgid "il y a {value} mois"
+msgstr "{value} months ago"
+
+msgid "il y a {value} ans"
+msgstr "{value} years ago"
+
+msgid "sans agent"
+msgstr "without an agent"
+
+msgid "avec plusieurs agents"
+msgstr "with several agents"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Non terminées"
+msgstr "Not completed"
+
+msgid "{label} : absent de CouchDB"
+msgstr "{label}: missing from CouchDB"
+
+msgid "{label} : {field} différent, MySQL {value!r}, CouchDB {value2!r}"
+msgstr "{label}: {field} is different, MySQL {value!r}, CouchDB {value2!r}"
+
+msgid "{doc_type} {doc_id} : absent de MySQL"
+msgstr "{doc_type} {doc_id}: missing from MySQL"
+
+msgid "agent {facilitator} : base {name} absente"
+msgstr "agent {facilitator}: database {name} missing"
+
+msgid "agent {facilitator} : fiche absente de {name}"
+msgstr "agent {facilitator}: record missing from {name}"
+
+msgid "agent {facilitator} : compte CouchDB absent"
+msgstr "agent {facilitator}: CouchDB account missing"
+
+msgid "base {name} : aucun agent dans MySQL"
+msgstr "database {name}: no agent in MySQL"
+
+msgid "Related Couchdb id"
+msgstr "Related Couchdb id"
+
+msgid "Unique identifier for the field"
+msgstr "Unique identifier for the field"
+
+msgid "Field Label"
+msgstr "Field Label"
+
+msgid "Type of field"
+msgstr "Type of field"
+
+msgid "{name} : « (optional) » remplacé par « (facultatif) »"
+msgstr "{name}: “(optional)” replaced with “(facultatif)”"
+
+msgid "{name} : texte manquant ({names})"
+msgstr "{name}: missing text ({names})"
+
+msgid "{name} : libellé de « {real} » relié à son champ"
+msgstr "{name}: label of “{real}” linked to its field"
+
+msgid "{name} : libellé de « {real} », un champ qui n'existe pas"
+msgstr "{name}: label of “{real}”, a field that does not exist"
+
+msgid "{name} : « {key} » est obligatoire mais n'existe pas"
+msgstr "{name}: “{key}” is required but does not exist"
+
+msgid "{name} : libellé de « {key} », un champ qui n'existe pas"
+msgstr "{name}: label of “{key}”, a field that does not exist"
+
+msgid "{name} : libellé « {label} » remis sur son champ"
+msgstr "{name}: label “{label}” put back on its field"
+
+msgid "Texte"
+msgstr "Text"
+
+msgid "Nombre"
+msgstr "Number"
+
+msgid "Nombre entier"
+msgstr "Whole number"
+
+msgid "Oui ou non"
+msgstr "Yes or no"
+
+msgid "Liste à remplir"
+msgstr "List to fill in"
+
+msgid "Groupe"
+msgstr "Group"
+
+msgid "Choix : {names}"
+msgstr "Choice: {names}"

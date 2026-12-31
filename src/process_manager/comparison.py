@@ -1,5 +1,7 @@
 """Comparison of MySQL and CouchDB. Read only: nothing is ever changed."""
 
+from django.utils.translation import gettext
+
 from authentication.models import Facilitator
 from no_sql_client import NoSQLClient
 from process_manager.models import Activity, Phase, Project, Task
@@ -33,7 +35,7 @@ def compare_process():
             label = f"{doc_type} {obj.pk} ({obj.name})"
             doc = docs.get(obj.couch_id)
             if doc is None:
-                yield f"{label} : absent de CouchDB"
+                yield gettext("{label} : absent de CouchDB").format(label=label)
                 continue
             expected = {field: getattr(obj, field) for field in fields}
             expected["sql_id"] = obj.pk
@@ -41,13 +43,18 @@ def compare_process():
             for field, value in expected.items():
                 if doc.get(field) != value:
                     yield (
-                        f"{label} : {field} différent, "
-                        f"MySQL {value!r}, CouchDB {doc.get(field)!r}"
+                        gettext(
+                            "{label} : {field} différent, MySQL {value!r}, CouchDB {value2!r}"
+                        ).format(
+                            label=label, field=field, value=value, value2=doc.get(field)
+                        )
                     )
         known = {obj.couch_id for obj in objects}
         for doc_id, doc in docs.items():
             if doc.get("type") == doc_type and doc_id not in known:
-                yield f"{doc_type} {doc_id} : absent de MySQL"
+                yield gettext("{doc_type} {doc_id} : absent de MySQL").format(
+                    doc_type=doc_type, doc_id=doc_id
+                )
 
 
 def compare_facilitators():
@@ -59,12 +66,18 @@ def compare_facilitators():
     for facilitator in facilitators:
         name = facilitator.no_sql_db_name
         if name not in databases:
-            yield f"agent {facilitator.username} : base {name} absente"
+            yield gettext("agent {facilitator} : base {name} absente").format(
+                facilitator=facilitator.username, name=name
+            )
         elif not nsc.get_db(name).get_query_result({"type": "facilitator"})[:]:
-            yield f"agent {facilitator.username} : fiche absente de {name}"
+            yield gettext("agent {facilitator} : fiche absente de {name}").format(
+                facilitator=facilitator.username, name=name
+            )
         if f"org.couchdb.user:{facilitator.no_sql_user}" not in users:
-            yield f"agent {facilitator.username} : compte CouchDB absent"
+            yield gettext("agent {facilitator} : compte CouchDB absent").format(
+                facilitator=facilitator.username
+            )
     known = {facilitator.no_sql_db_name for facilitator in facilitators}
     for name in sorted(databases - known):
         if name.startswith("facilitator_"):
-            yield f"base {name} : aucun agent dans MySQL"
+            yield gettext("base {name} : aucun agent dans MySQL").format(name=name)

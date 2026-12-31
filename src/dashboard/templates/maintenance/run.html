@@ -1,22 +1,22 @@
 {% extends 'layouts/base.html' %}
-{% load tz %}
+{% load tz i18n %}
 
 {% block content %}
     <div class="panel">
             <h2>
-                {% if command.read_only %}Vérification{% elif run.is_trial %}Essai : rien n'a été écrit{% else %}Exécution{% endif %}
+                {% if command.read_only %}{% translate 'Vérification' %}{% elif run.is_trial %}{% translate "Essai : rien n'a été écrit" %}{% else %}{% translate 'Exécution' %}{% endif %}
                 <small>({{ run.get_status_display|lower }})</small>
             </h2>
             <p>{{ run.created_at|timezone:"Africa/Porto-Novo"|date:"d/m/Y H:i" }}, {{ run.user_name }}{% if run.summary %}<br>{{ run.summary }}{% endif %}</p>
             {% if run.status == "running" %}
                 <p id="progress" class="count" role="status">{{ run.treated }} / {{ run.size }}</p>
-                {% if drives %}<p>Gardez cette page ouverte jusqu'à la fin.</p>{% endif %}
+                {% if drives %}<p>{% translate "Gardez cette page ouverte jusqu'à la fin." %}</p>{% endif %}
             {% else %}
                 <p>
                     <strong>{{ run.changes }}</strong>
-                    {% if run.is_trial %}{{ command.unit }}{% else %}changement(s) enregistré(s){% endif %},
-                    {{ run.treated }} élément(s) examiné(s), {{ run.errors }} erreur(s).
-                    {% if run.status == "stopped" %}Interrompu avant la fin : {{ run.waiting|length }} élément(s) non traité(s). Refaites un essai pour continuer.{% endif %}
+                    {% if run.is_trial %}{{ command.unit }}{% else %}{% translate 'changement(s) enregistré(s)' %}{% endif %},
+                    {% blocktranslate with n=run.treated errors=run.errors %}{{ n }} élément(s) examiné(s), {{ errors }} erreur(s).{% endblocktranslate %}
+                    {% if run.status == "stopped" %}{% blocktranslate with n=run.waiting|length %}Interrompu avant la fin : {{ n }} élément(s) non traité(s). Refaites un essai pour continuer.{% endblocktranslate %}{% endif %}
                 </p>
                 {% if run.is_trial and not command.read_only %}
                     {% if refusal %}
@@ -29,8 +29,8 @@
                         </form>
                     {% endif %}
                 {% endif %}
-                {% if run.execution %}<a href="{% url 'dashboard:maintenance:run' run.execution.pk %}">Voir l'exécution</a>{% endif %}
-                {% if run.trial %}<a href="{% url 'dashboard:maintenance:run' run.trial.pk %}">Voir l'essai</a>{% endif %}
+                {% if run.execution %}<a href="{% url 'dashboard:maintenance:run' run.execution.pk %}">{% translate "Voir l'exécution" %}</a>{% endif %}
+                {% if run.trial %}<a href="{% url 'dashboard:maintenance:run' run.trial.pk %}">{% translate "Voir l'essai" %}</a>{% endif %}
             {% endif %}
     </div>
     {% if run.status != "running" %}
@@ -47,7 +47,7 @@
                         </ul>
                     </details>
                 {% empty %}
-                    <p>Rien à signaler.</p>
+                    <p>{% translate 'Rien à signaler.' %}</p>
                 {% endfor %}
         </div>
     {% endif %}
@@ -71,7 +71,7 @@
                         progress.textContent = `${state.treated} / ${state.size}, ${state.changes} {{ command.unit }}`;
                         running = state.running;
                     } catch (error) {
-                        progress.textContent = "Connexion perdue. Rechargez la page pour continuer.";
+                        progress.textContent = "{% translate 'Connexion perdue. Rechargez la page pour continuer.' %}";
                         return;
                     }
                 }

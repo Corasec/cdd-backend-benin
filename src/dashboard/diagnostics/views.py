@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy
 from django.views import generic
 
 from authentication.activity import local_today
@@ -21,19 +22,19 @@ from dashboard.utils import strip_accents
 
 RECENT_DAYS = 30
 BANDS = [  # label, more than, up to
-    ("30 % ou moins", -1, 30),
-    ("30 à 50 %", 30, 50),
-    ("50 à 80 %", 50, 80),
-    ("Plus de 80 %", 80, 100),
+    (gettext_lazy("30 % ou moins"), -1, 30),
+    (gettext_lazy("30 à 50 %"), 30, 50),
+    (gettext_lazy("50 à 80 %"), 50, 80),
+    (gettext_lazy("Plus de 80 %"), 80, 100),
 ]
-UNKNOWN = "Localité inconnue"
+UNKNOWN = gettext_lazy("Localité inconnue")
 
 
 class DashboardDiagnosticsCDDView(PageMixin, LoginRequiredMixin, generic.TemplateView):
     """The filters; the figures and the map are loaded by the browser."""
 
     template_name = "diagnostics/diagnostics.html"
-    title = "Diagnostics"
+    title = gettext_lazy("Diagnostics")
     active_level1 = "diagnostics"
 
     def get_context_data(self, **kwargs):
@@ -229,7 +230,7 @@ class DiagnosticsResultsView(
             parts = [
                 ("fc", "FC", fc),
                 ("sc", "SC", sc),
-                ("other", "Autres", count["total"] - fc - sc),
+                ("other", gettext("Autres"), count["total"] - fc - sc),
             ]
             columns.append(
                 {
