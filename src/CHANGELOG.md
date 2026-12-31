@@ -2,7 +2,7 @@
 
 List of features add to the project
 
-## Prochaine version
+## v1.5.0 - 2026-12-31
 
 - Nouvelle présentation de tout le site : couleurs plus douces, nom de chaque filtre affiché au-dessus, onglets,
   chiffres clés avec une icône, statistiques et carte en bleu.

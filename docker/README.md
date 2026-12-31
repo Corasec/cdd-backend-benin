@@ -80,6 +80,19 @@ Les fichiers statiques sont renouvelés à chaque démarrage. Seule exception, u
 
 ## Notes de version
 
+### v1.5.0 (depuis la v1.4.1)
+
+**Trois migrations** : `fieldwork.0001` à `fieldwork.0003` (nouvelles tables seulement). Aucune variable à ajouter.
+Sauvegarder la base MySQL avant la mise à jour. Un retour à la v1.4.1 ne demande pas de les défaire.
+
+- Le site lit le travail des agents dans MySQL. **Après la mise à jour** : lancer une première copie, puis ajouter la ligne
+  de cron (« Copie du travail des agents dans MySQL », plus haut). Avant cette copie, les pages sont vides et le disent.
+- Nouvelle présentation, menu latéral masquable, miniatures des photos.
+- Photos reçues réduites à 1 600 pixels avant d'être stockées.
+- « À vérifier » : versions cachées des tâches reçues en deux versions.
+- Comptes : actions sur plusieurs comptes. Pièces jointes visibles sur chaque tâche.
+- Application mobile 1.0.0 : aucun changement attendu.
+
 ### v1.4.1 (depuis la v1.4.0)
 
 - Migrations appliquées au démarrage, sans commande à lancer.
