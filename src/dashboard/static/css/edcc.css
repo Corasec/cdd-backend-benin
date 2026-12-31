@@ -31,6 +31,7 @@ body { color: var(--ink); }
 .app-menu .nav-sidebar .nav-link.active { background: var(--yellow) !important; color: var(--ink) !important; }
 .app-menu .account { margin-top: auto; padding: 16px 12px 0; color: #d5e5dc; font-size: 13px; white-space: nowrap; overflow: hidden; }
 .app-menu .account b { display: block; color: #fff; font-size: 14px; }
+.app-menu .account a { display: block; margin-top: 6px; color: #fff; text-decoration: underline; }
 .sidebar-collapse .app-menu:not(:hover) .account, .sidebar-collapse .app-menu:not(:hover) .brand span { display: none; }
 
 /* blocks */

@@ -114,6 +114,7 @@ class EnglishPagesTests(StatisticsTestCase):
             ("accounts:create", [], {}),
             ("maintenance:list", [], {}),
             ("history:list", [], {}),
+            ("authentication:my_password", [], {}),
             ("history:results", [], {}),
             ("maintenance:run", [run.pk], {}),
         ]

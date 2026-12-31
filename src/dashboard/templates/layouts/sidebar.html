@@ -38,6 +38,7 @@
         <div class="account">
             <b>{{ user.get_full_name|default:user.username }}</b>
             {{ user|role_name }}
+            <a href="{% url 'dashboard:authentication:my_password' %}"{% if active_level1 == "my_password" %} aria-current="page"{% endif %}>{% translate 'Mon mot de passe' %}</a>
         </div>
     </div>
 </aside>
